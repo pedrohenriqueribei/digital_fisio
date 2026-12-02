@@ -1,134 +1,344 @@
-export type UserRole =
-  | 'patient'
-  | 'psychologist'
-  | 'therapist'
-  | 'psychoanalyst'
-  | 'pastor'
-  | 'professional';
+export type ProfessionalType =
+  | 'physiotherapist'
+  | 'chiropractor'
+  | 'occupational_therapist'
+  | 'massage_therapist'
+  | 'acupuncturist'
+  | 'personal_trainer'
+  | 'physiologist'
+  | 'nutritionist'
+  | 'podiatrist'
+  | 'speech_therapist'
+  | 'physical_evaluator'
+  | 'yoga_instructor'
+  | 'osteopath';
 
-export type ProfessionalType = 'psychologist' | 'therapist' | 'psychoanalyst' | 'pastor';
+export type UserRole = 'patient' | ProfessionalType | 'professional';
 
-export type CareCategory = 'therapy' | 'biblical';
+export type CareCategory = 'rehabilitation' | 'wellness';
 
 export interface ProfessionalTypeMeta {
   type: ProfessionalType;
   label: string;
   pluralLabel: string;
+  shortDesc: string;
   category: CareCategory;
   categoryLabel: string;
   credentialLabel: string;
+  credentialShort: string;
   credentialPlaceholder: string;
+  requiresCredential: boolean;
   description: string;
   defaultRate: number;
+  defaultDuration: number;
   defaultApproaches: string[];
 }
 
+export const PROFESSIONAL_TYPES_ORDER: ProfessionalType[] = [
+  'physiotherapist',
+  'chiropractor',
+  'osteopath',
+  'occupational_therapist',
+  'massage_therapist',
+  'acupuncturist',
+  'personal_trainer',
+  'physiologist',
+  'nutritionist',
+  'podiatrist',
+  'speech_therapist',
+  'physical_evaluator',
+  'yoga_instructor',
+];
+
 export const MAIN_APPROACH_OPTIONS: string[] = [
-  'Análise do Comportamento',
-  'Terapia Cognitivo-Comportamental (TCC)',
-  'Terapia do Esquema (TE)',
-  'Terapia de Aceitação e Compromisso (ACT)',
-  'Terapia Comportamental Dialética (DBT)',
-  'Psicoterapia Analítica Funcional (FAP)',
-  'Terapia Cognitiva Baseada em Mindfulness (MBCT)',
-  'Terapia Focada na Compaixão (TFC)',
-  'Psicanálise (Freudiana, Lacaniana, Winnicottiana, Kleiniana)',
-  'Psicologia Analítica (Junguiana)',
-  'Psicologia Individual (Adleriana)',
-  'Psicoterapia Breve Psicodinâmica',
-  'Abordagem Centrada na Pessoa (ACP)',
-  'Gestalt-terapia',
-  'Psicologia Fenomenológico-Existencial',
-  'Logoterapia',
-  'Psicodrama',
-  'Terapia Sistêmica (Familiar e de Casal)',
-  'Terapia Narrativa',
-  'Terapia Focada nas Emoções (EFT)',
+  'Fisioterapia Ortopédica & Traumatológica',
+  'Fisioterapia Esportiva & Biomecânica',
+  'Fisioterapia Neurofuncional',
+  'Fisioterapia Pélvica & Saúde da Mulher',
+  'Fisioterapia Respiratória & Cardiopulmonar',
+  'RPG (Reeducação Postural Global) & Pilates Clínico',
+  'Quiropraxia Clínica & Ajustes Vertebrais',
+  'Osteopatia Estrutural, Visceral e Craniana',
+  'Terapia Manual & Liberação Miofascial',
+  'Terapia Ocupacional & Reabilitação de AVDs',
+  'Acupuntura & Medicina Tradicional Chinesa',
+  'Massoterapia Terapêutica & Desportiva',
+  'Fonoaudiologia Clínica, Voz & Motricidade Orofacial',
+  'Podologia Clínica, Biomecânica & Órteses',
+  'Nutrição Clínica, Esportiva & Funcional',
+  'Fisiologia do Exercício & Prescrição Baseada em Evidências',
+  'Treinamento Funcional, Força & Hipertrofia',
+  'Avaliação Física, Cineantropometria & Postural',
+  'Hatha Yoga, Vinyasa & Respiração Restaurativa',
 ];
 
 export const PROFESSIONAL_TYPES_CONFIG: Record<ProfessionalType, ProfessionalTypeMeta> = {
-  psychologist: {
-    type: 'psychologist',
-    label: 'Psicólogo(a)',
-    pluralLabel: 'Psicólogos',
-    category: 'therapy',
-    categoryLabel: 'Terapia Psicológica & Comportamental',
-    credentialLabel: 'Registro Profissional (CRP)',
-    credentialPlaceholder: 'Ex: CRP 06/138420',
-    description: 'Atendimento clínico científico em saúde mental, psicodiagnóstico e psicoterapia com registro ativo no Conselho de Psicologia.',
+  physiotherapist: {
+    type: 'physiotherapist',
+    label: 'Fisioterapeuta',
+    pluralLabel: 'Fisioterapeutas',
+    shortDesc: 'Reabilitação física & CREFITO',
+    category: 'rehabilitation',
+    categoryLabel: 'Fisioterapia & Reabilitação Clínica',
+    credentialLabel: 'Registro Profissional (CREFITO)',
+    credentialShort: 'CREFITO',
+    credentialPlaceholder: 'Ex: CREFITO-3/245890-F',
+    requiresCredential: true,
+    description: 'Diagnóstico cinesiológico funcional, reabilitação ortopédica, esportiva, neurofuncional, respiratória e prevenção de lesões.',
     defaultRate: 180,
+    defaultDuration: 50,
     defaultApproaches: [
-      'Terapia Cognitivo-Comportamental (TCC)',
-      'Gestalt-terapia',
-      'Fenomenologia Existencial',
-      'Humanista / ACP',
-      'Terapia de Esquemas',
+      'Fisioterapia Ortopédica & Traumatológica',
+      'Fisioterapia Esportiva & Biomecânica',
+      'RPG (Reeducação Postural Global) & Pilates Clínico',
+      'Terapia Manual & Liberação Miofascial',
+      'Fisioterapia Neurofuncional',
     ],
   },
-  therapist: {
-    type: 'therapist',
-    label: 'Terapeuta',
-    pluralLabel: 'Terapeutas',
-    category: 'therapy',
-    categoryLabel: 'Terapia Emocional & Integrativa',
-    credentialLabel: 'Registro / Certificação Profissional',
-    credentialPlaceholder: 'Ex: CRT 52140 / Registro Terapêutico',
-    description: 'Acompanhamento focado em regulação emocional, comportamento, desenvolvimento pessoal e práticas integrativas de bem-estar.',
-    defaultRate: 150,
-    defaultApproaches: [
-      'Terapia Emocional e Comportamental',
-      'Terapia Integrativa / Holística',
-      'Inteligência Emocional & Mindfulness',
-      'Gestão do Estresse & Burnout',
-      'Programação Neurolinguística (PNL)',
-    ],
-  },
-  psychoanalyst: {
-    type: 'psychoanalyst',
-    label: 'Psicanalista',
-    pluralLabel: 'Psicanalistas',
-    category: 'therapy',
-    categoryLabel: 'Terapia Psicanalítica & Inconsciente',
-    credentialLabel: 'Sociedade / Registro de Psicanálise',
-    credentialPlaceholder: 'Ex: Membro da Sociedade Psicanalítica / ABP 4120',
-    description: 'Investigação aprofundada dos processos inconscientes, análise de sintomas profundos, luto, angústias e história do sujeito.',
+  chiropractor: {
+    type: 'chiropractor',
+    label: 'Quiropraxista',
+    pluralLabel: 'Quiropraxistas',
+    shortDesc: 'Coluna, articulações & ajustes',
+    category: 'rehabilitation',
+    categoryLabel: 'Quiropraxia & Alinhamento Vertebral',
+    credentialLabel: 'Registro ABQ / Certificação em Quiropraxia',
+    credentialShort: 'ABQ / Reg.',
+    credentialPlaceholder: 'Ex: ABQ 1042 / Bacharel em Quiropraxia',
+    requiresCredential: false,
+    description: 'Diagnóstico, tratamento e prevenção de disfunções neuromusculoesqueléticas e desalinhamentos da coluna vertebral.',
     defaultRate: 200,
+    defaultDuration: 45,
     defaultApproaches: [
-      'Psicanálise Freudiana',
-      'Psicanálise Lacaniana',
-      'Elaboração de Traumas & Luto',
-      'Análise de Conflitos Inconscientes',
-      'Psicopatologia Psicanalítica',
+      'Quiropraxia Clínica & Ajustes Vertebrais',
+      'Terapia Manual & Liberação Miofascial',
+      'Fisioterapia Ortopédica & Traumatológica',
     ],
   },
-  pastor: {
-    type: 'pastor',
-    label: 'Pastor(a) / Conselheiro(a) Bíblico(a)',
-    pluralLabel: 'Pastores & Conselheiros Bíblicos',
-    category: 'biblical',
-    categoryLabel: 'Aconselhamento Bíblico & Pastoral',
-    credentialLabel: 'Registro Pastoral / Ministério ou Igreja',
-    credentialPlaceholder: 'Ex: Convenção Pastoral / Ministério Fé & Família',
-    description: 'Aconselhamento à luz dos princípios bíblicos, acolhimento espiritual, restauração familiar e orientação de vida cristã.',
-    defaultRate: 120,
+  osteopath: {
+    type: 'osteopath',
+    label: 'Osteopata',
+    pluralLabel: 'Osteopatas',
+    shortDesc: 'Osteopatia estrutural & visceral',
+    category: 'rehabilitation',
+    categoryLabel: 'Osteopatia & Terapia Manual',
+    credentialLabel: 'Registro CREFITO / RBrO (Osteopatia)',
+    credentialShort: 'CREFITO / RBrO',
+    credentialPlaceholder: 'Ex: CREFITO-3/198420-F · RBrO',
+    requiresCredential: false,
+    description: 'Abordagem manual integrativa atuando sobre mobilidade articular, fáscias, sistema visceral e craniano.',
+    defaultRate: 220,
+    defaultDuration: 50,
     defaultApproaches: [
-      'Aconselhamento Bíblico das Escrituras',
-      'Aconselhamento Pré-Matrimonial & Casais',
-      'Fortalecimento Espiritual & Fé',
-      'Superação de Luto & Crises Existenciais',
-      'Orientação Familiar e Juventude',
+      'Osteopatia Estrutural, Visceral e Craniana',
+      'Terapia Manual & Liberação Miofascial',
+      'RPG (Reeducação Postural Global) & Pilates Clínico',
+    ],
+  },
+  occupational_therapist: {
+    type: 'occupational_therapist',
+    label: 'Terapeuta Ocupacional',
+    pluralLabel: 'Terapeutas Ocupacionais',
+    shortDesc: 'Autonomia, AVDs & ergonomia',
+    category: 'rehabilitation',
+    categoryLabel: 'Terapia Ocupacional & Funcionalidade',
+    credentialLabel: 'Registro Profissional (CREFITO - TO)',
+    credentialShort: 'CREFITO-TO',
+    credentialPlaceholder: 'Ex: CREFITO-3/18420-TO',
+    requiresCredential: true,
+    description: 'Promoção de autonomia, reabilitação motora fina, adaptação ergonômica, integração sensorial e atividades da vida diária.',
+    defaultRate: 170,
+    defaultDuration: 50,
+    defaultApproaches: [
+      'Terapia Ocupacional & Reabilitação de AVDs',
+      'Fisioterapia Neurofuncional',
+    ],
+  },
+  massage_therapist: {
+    type: 'massage_therapist',
+    label: 'Massoterapeuta',
+    pluralLabel: 'Massoterapeutas',
+    shortDesc: 'Massagem terapêutica & recovery',
+    category: 'rehabilitation',
+    categoryLabel: 'Massoterapia & Recuperação Muscular',
+    credentialLabel: 'Certificação Técnica / Registro Profissional',
+    credentialShort: 'Certificação',
+    credentialPlaceholder: 'Ex: Técnico em Massoterapia · CRT 44210',
+    requiresCredential: false,
+    description: 'Técnicas manuais de alívio de dor miofascial, drenagem linfática, recuperação muscular pós-treino e relaxamento.',
+    defaultRate: 140,
+    defaultDuration: 50,
+    defaultApproaches: [
+      'Massoterapia Terapêutica & Desportiva',
+      'Terapia Manual & Liberação Miofascial',
+    ],
+  },
+  acupuncturist: {
+    type: 'acupuncturist',
+    label: 'Acupunturista',
+    pluralLabel: 'Acupunturistas',
+    shortDesc: 'Acupuntura, dor & MTC',
+    category: 'rehabilitation',
+    categoryLabel: 'Acupuntura & Medicina Integrativa',
+    credentialLabel: 'Registro / Especialização em Acupuntura',
+    credentialShort: 'Reg. MTC',
+    credentialPlaceholder: 'Ex: CREFITO-Acupuntura / CRA 3102',
+    requiresCredential: false,
+    description: 'Analgesia, controle de dor crônica, modulação inflamatória e reequilíbrio sistêmico pela Medicina Tradicional Chinesa.',
+    defaultRate: 160,
+    defaultDuration: 50,
+    defaultApproaches: [
+      'Acupuntura & Medicina Tradicional Chinesa',
+      'Terapia Manual & Liberação Miofascial',
+    ],
+  },
+  podiatrist: {
+    type: 'podiatrist',
+    label: 'Podólogo(a)',
+    pluralLabel: 'Podólogos',
+    shortDesc: 'Saúde dos pés, pisada & órteses',
+    category: 'rehabilitation',
+    categoryLabel: 'Podologia Clínica & Biomecânica',
+    credentialLabel: 'Registro Técnico / Graduação em Podologia',
+    credentialShort: 'Reg. Podologia',
+    credentialPlaceholder: 'Ex: ABP 2241 / Tecnólogo em Podologia',
+    requiresCredential: false,
+    description: 'Cuidados clínicos dos pés, prevenção de lesões em atletas e diabéticos, órteses ungueais e análise da pisada.',
+    defaultRate: 130,
+    defaultDuration: 45,
+    defaultApproaches: [
+      'Podologia Clínica, Biomecânica & Órteses',
+    ],
+  },
+  speech_therapist: {
+    type: 'speech_therapist',
+    label: 'Fonoaudiólogo(a)',
+    pluralLabel: 'Fonoaudiólogos',
+    shortDesc: 'Fala, deglutição, voz & CRFa',
+    category: 'rehabilitation',
+    categoryLabel: 'Fonoaudiologia & Motricidade',
+    credentialLabel: 'Registro Profissional (CRFa)',
+    credentialShort: 'CRFa',
+    credentialPlaceholder: 'Ex: CRFa 2-19480',
+    requiresCredential: true,
+    description: 'Reabilitação da comunicação, voz, motricidade orofacial, disfagia, DTM e reabilitação auditiva.',
+    defaultRate: 170,
+    defaultDuration: 50,
+    defaultApproaches: [
+      'Fonoaudiologia Clínica, Voz & Motricidade Orofacial',
+    ],
+  },
+  personal_trainer: {
+    type: 'personal_trainer',
+    label: 'Personal Trainer',
+    pluralLabel: 'Personal Trainers',
+    shortDesc: 'Treino personalizado & CREF',
+    category: 'wellness',
+    categoryLabel: 'Treinamento Físico & Condicionamento',
+    credentialLabel: 'Registro Profissional (CREF)',
+    credentialShort: 'CREF',
+    credentialPlaceholder: 'Ex: CREF 098412-G/SP',
+    requiresCredential: true,
+    description: 'Prescrição individualizada de exercício físico, ganho de força, transição pós-reabilitação e prevenção de lesões.',
+    defaultRate: 150,
+    defaultDuration: 60,
+    defaultApproaches: [
+      'Treinamento Funcional, Força & Hipertrofia',
+      'Fisiologia do Exercício & Prescrição Baseada em Evidências',
+    ],
+  },
+  physiologist: {
+    type: 'physiologist',
+    label: 'Fisiologista',
+    pluralLabel: 'Fisiologistas',
+    shortDesc: 'Fisiologia do exercício & performance',
+    category: 'wellness',
+    categoryLabel: 'Fisiologia do Exercício & Saúde Metabólica',
+    credentialLabel: 'Registro Profissional (CREF / Especialidade)',
+    credentialShort: 'CREF / Fisiol.',
+    credentialPlaceholder: 'Ex: CREF 054120-G/SP · Esp. Fisiologia',
+    requiresCredential: false,
+    description: 'Controle de carga, limiares metabólicos, ergoespirometria, prescrição clínica para grupos especiais e alto rendimento.',
+    defaultRate: 210,
+    defaultDuration: 60,
+    defaultApproaches: [
+      'Fisiologia do Exercício & Prescrição Baseada em Evidências',
+      'Avaliação Física, Cineantropometria & Postural',
+    ],
+  },
+  nutritionist: {
+    type: 'nutritionist',
+    label: 'Nutricionista',
+    pluralLabel: 'Nutricionistas',
+    shortDesc: 'Nutrição clínica, esportiva & CRN',
+    category: 'wellness',
+    categoryLabel: 'Nutrição Clínica & Esportiva',
+    credentialLabel: 'Registro Profissional (CRN)',
+    credentialShort: 'CRN',
+    credentialPlaceholder: 'Ex: CRN-3 54812',
+    requiresCredential: true,
+    description: 'Planejamento alimentar clínico e esportivo, suporte à recuperação tecidual, composição corporal e performance.',
+    defaultRate: 180,
+    defaultDuration: 50,
+    defaultApproaches: [
+      'Nutrição Clínica, Esportiva & Funcional',
+    ],
+  },
+  physical_evaluator: {
+    type: 'physical_evaluator',
+    label: 'Avaliador(a) Físico(a)',
+    pluralLabel: 'Avaliadores Físicos',
+    shortDesc: 'Composição corporal & testes físicos',
+    category: 'wellness',
+    categoryLabel: 'Avaliação Física & Biomecânica',
+    credentialLabel: 'Registro Profissional (CREF / CREFITO)',
+    credentialShort: 'CREF / Aval.',
+    credentialPlaceholder: 'Ex: CREF 087311-G/SP',
+    requiresCredential: false,
+    description: 'Bioimpedância, dobras cutâneas, análise postural computadorizada, testes funcionais e mapeamento de assimetrias.',
+    defaultRate: 140,
+    defaultDuration: 45,
+    defaultApproaches: [
+      'Avaliação Física, Cineantropometria & Postural',
+      'Fisiologia do Exercício & Prescrição Baseada em Evidências',
+    ],
+  },
+  yoga_instructor: {
+    type: 'yoga_instructor',
+    label: 'Instrutor(a) de Yoga',
+    pluralLabel: 'Instrutores de Yoga',
+    shortDesc: 'Mobilidade, respiração & consciência corporal',
+    category: 'wellness',
+    categoryLabel: 'Yoga, Mobilidade & Consciência Corporal',
+    credentialLabel: 'Certificação / Registro Yoga Alliance / RYT',
+    credentialShort: 'RYT / Cert.',
+    credentialPlaceholder: 'Ex: RYT-500 / Formação em Hatha Yoga',
+    requiresCredential: false,
+    description: 'Práticas guiadas de flexibilidade, alinhamento postural, controle respiratório (pranayama) e manejo do estresse corporal.',
+    defaultRate: 130,
+    defaultDuration: 60,
+    defaultApproaches: [
+      'Hatha Yoga, Vinyasa & Respiração Restaurativa',
+      'RPG (Reeducação Postural Global) & Pilates Clínico',
     ],
   },
 };
 
+export const resolveProfessionalType = (roleOrType?: string | null): ProfessionalType => {
+  if (roleOrType && roleOrType in PROFESSIONAL_TYPES_CONFIG) {
+    return roleOrType as ProfessionalType;
+  }
+  return 'physiotherapist';
+};
+
+export const resolveCareCategory = (profType: ProfessionalType): CareCategory => {
+  return PROFESSIONAL_TYPES_CONFIG[profType]?.category || 'rehabilitation';
+};
+
 export const isProfessionalRole = (role?: string | null): boolean => {
-  return (
-    role === 'psychologist' ||
-    role === 'therapist' ||
-    role === 'psychoanalyst' ||
-    role === 'pastor' ||
-    role === 'professional'
-  );
+  if (!role) return false;
+  if (role === 'professional') return true;
+  return role in PROFESSIONAL_TYPES_CONFIG;
 };
 
 export const isProfessionalAcceptingPatients = (user?: User | null): boolean => {
@@ -151,8 +361,8 @@ export interface PatientMatchingProfile {
   maritalStatus: MaritalStatus;
   hasChildren: boolean;
   childrenDetails?: string;
-  reasonsForCare: string[]; // Ex: 'Ansiedade e Pânico', 'Conflitos no Casamento', 'Crise de Meia-Idade', 'Maternidade e Família'
-  personalNote?: string; // Breve relato do motivo da busca
+  reasonsForCare: string[];
+  personalNote?: string;
   preferredCareCategory?: CareCategory | 'both';
   preferredGender?: 'female' | 'male' | 'no_preference';
   completedAt: string;
@@ -164,7 +374,7 @@ export interface ProfessionalMatchingProfile {
   maritalStatus?: MaritalStatus;
   hasChildren?: boolean;
   yearsOfExperience?: number;
-  affinityTags: string[]; // Tags de identificação com as quais mais se identifica
+  affinityTags: string[];
   preferredPatientAgeGroups?: AgeGroup[];
   acceptsNewMatchedPatients?: boolean;
   welcomeIntro?: string;
@@ -174,108 +384,208 @@ export interface ProfessionalMatchingProfile {
 }
 
 export const SUGGESTED_FORMATIONS_BY_TYPE: Record<ProfessionalType, string[]> = {
-  psychologist: [
-    'Graduação em Psicologia',
-    'Pós-Graduação em Saúde Mental',
-    'Mestrado em Psicologia Clínica',
-    'Especialização em Psicoterapia',
-    'Aprimoramento em Hospital Geral',
+  physiotherapist: [
+    'Graduação em Fisioterapia',
+    'Pós-Graduação em Fisioterapia Ortopédica e Traumatológica',
+    'Especialização em Fisioterapia Esportiva (SONAFE)',
+    'Formação Completa em Pilates Clínico & RPG',
+    'Mestrado em Ciências da Reabilitação',
   ],
-  therapist: [
-    'Graduação em Terapias Integrativas',
-    'Formação em Terapia Emocional',
-    'Certificação Internacional em Mindfulness',
-    'Formação em PNL e Coaching Clínico',
-    'Especialização em Práticas Integrativas',
+  chiropractor: [
+    'Bacharelado em Quiropraxia',
+    'Especialização em Quiropraxia Clínica e Esportiva',
+    'Formação em Técnica Thompson / Gonstead / Activator',
+    'Pós-Graduação em Biomecânica da Coluna Vertebral',
   ],
-  psychoanalyst: [
-    'Formação em Teoria e Clínica Psicanalítica',
-    'Graduação em Psicologia ou Filosofia',
-    'Membro de Sociedade Psicanalítica',
-    'Especialização em Psicanálise Lacaniana/Freudiana',
-    'Pós-Graduação em Psicopatologia Psicanalítica',
+  osteopath: [
+    'Formação Completa em Osteopatia (D.O.)',
+    'Graduação em Fisioterapia + Pós-Graduação em Osteopatia',
+    'Especialização em Osteopatia Visceral e Craniana',
+    'Formação em Terapia Manual Integrativa',
   ],
-  pastor: [
-    'Bacharel em Teologia',
-    'Formação em Aconselhamento Bíblico Pastoral',
-    'Pós-Graduação em Família e Sociedade',
-    'Especialização em Cuidado Pastoral de Crises',
-    'Mestrado em Teologia Prática',
+  occupational_therapist: [
+    'Graduação em Terapia Ocupacional',
+    'Especialização em Reabilitação Neurológica e Motora',
+    'Formação em Integração Sensorial & Tecnologia Assistiva',
+    'Pós-Graduação em Ergonomia e Saúde do Trabalhador',
+  ],
+  massage_therapist: [
+    'Formação Técnica em Massoterapia Clínica',
+    'Especialização em Liberação Miofascial & Ventosaterapia',
+    'Certificação em Drenagem Linfática Manual (Método Vodder/Leduc)',
+    'Curso Avançado em Massagem Desportiva e Recovery',
+  ],
+  acupuncturist: [
+    'Pós-Graduação em Acupuntura e Medicina Tradicional Chinesa',
+    'Especialização em Acupuntura Aplicada à Dor Crônica',
+    'Formação em Dry Needling, Eletroacupuntura e Auriculoterapia',
+    'Graduação na Área da Saúde (Fisioterapia / Biomedicina / Enfermagem)',
+  ],
+  personal_trainer: [
+    'Bacharelado em Educação Física',
+    'Pós-Graduação em Treinamento de Força e Biomecânica',
+    'Especialização em Exercício para Grupos Especiais e Reabilitação',
+    'Certificação em Treinamento Funcional e Mobilidade',
+  ],
+  physiologist: [
+    'Pós-Graduação / Mestrado em Fisiologia do Exercício',
+    'Bacharelado em Educação Física ou Fisioterapia',
+    'Especialização em Ergoespirometria e Controle de Carga',
+    'Doutorado em Ciências do Esporte e Saúde Metabólica',
+  ],
+  nutritionist: [
+    'Graduação em Nutrição',
+    'Pós-Graduação em Nutrição Esportiva e Funcional',
+    'Especialização em Nutrição Clínica e Modulação Inflamatória',
+    'Certificação Internacional em Antropometria (ISAK)',
+  ],
+  podiatrist: [
+    'Tecnólogo / Graduação em Podologia',
+    'Técnico em Podologia Clínica',
+    'Especialização em Pé Diabético e Podoposturologia',
+    'Formação em Órteses Ungueais e Biomecânica da Pisada',
+  ],
+  speech_therapist: [
+    'Graduação em Fonoaudiologia',
+    'Especialização em Motricidade Orofacial e DTM',
+    'Pós-Graduação em Disfagia e Fonoaudiologia Hospitalar',
+    'Especialização em Voz Clínica e Ocupacional',
+  ],
+  physical_evaluator: [
+    'Bacharelado em Educação Física ou Fisioterapia',
+    'Especialização em Avaliação Física, Postural e Cineantropometria',
+    'Certificação em Bioimpedância e Análise Biomecânica 2D/3D',
+    'Formação em Triagem Funcional do Movimento (FMS)',
+  ],
+  yoga_instructor: [
+    'Formação de Instrutores de Hatha / Vinyasa Yoga (RYT 200/500)',
+    'Especialização em Yoga Terapêutico e Alinhamento Postural',
+    'Formação em Pranayama, Mobilidade Articular e Meditação',
+    'Pós-Graduação em Yoga, Saúde Integrativa e Biomecânica',
   ],
 };
 
 export const SUGGESTED_SPECIALIZATIONS_BY_TYPE: Record<ProfessionalType, string[]> = {
-  psychologist: [
-    'Terapia Cognitivo-Comportamental (TCC)',
-    'Transtornos de Ansiedade e Pânico',
-    'Neuropsicologia Clínica',
-    'Depressão e Transtornos de Humor',
-    'Terapia de Casal e Família',
-    'Luto e Perdas',
-    'Burnout e Saúde Ocupacional',
-    'Avaliação Psicológica',
+  physiotherapist: [
+    'Dor Lombar, Hérnia de Disco e Coluna',
+    'Reabilitação Pós-Operatória (Joelho, Ombro, Quadril)',
+    'Fisioterapia Esportiva e Retorno ao Esporte',
+    'Pilates Clínico e Reeducação Postural (RPG)',
+    'Fisioterapia Neurofuncional e AVC',
+    'Fisioterapia Pélvica e Saúde da Mulher',
+    'DTM / Dor Orofacial e Cefaleia Cervicogênica',
   ],
-  therapist: [
-    'Regulação Emocional e Redução do Estresse',
-    'Mindfulness e Atenção Plena',
-    'Inteligência Emocional',
-    'Terapia Floral e Práticas Integrativas',
-    'Desenvolvimento Pessoal e Autoestima',
-    'Transição de Carreira e Propósito',
+  chiropractor: [
+    'Hérnia de Disco, Lombalgia e Ciatalgia',
+    'Cervicalgia e Tensão Suboccipital',
+    'Ajuste Quiroprático para Atletas',
+    'Correção de Assimetrias Pélvicas e Posturais',
   ],
-  psychoanalyst: [
-    'Psicanálise Freudiana',
-    'Psicanálise Lacaniana',
-    'Análise de Traumas e Sintomas Inconscientes',
-    'Elaboração de Luto e Angústia',
-    'Psicopatologia do Adulto',
-    'Clínica dos Vínculos e Desejo',
+  osteopath: [
+    'Osteopatia Estrutural e Articular',
+    'Osteopatia Visceral e Distúrbios Gastrointestinais',
+    'Osteopatia Craniana, Enxaqueca e DTM',
+    'Dor Crônica e Cadeias Lesionais',
   ],
-  pastor: [
-    'Aconselhamento Pré-Matrimonial e Conjugal',
-    'Restauração Familiar e Paternidade',
-    'Orientação Bíblica de Crises e Luto',
-    'Fortalecimento Espiritual e Vencendo a Culpa',
-    'Aconselhamento de Jovens e Liderança Cristã',
-    'Cuidado Pastoral com a Saúde Emocional',
+  occupational_therapist: [
+    'Reabilitação de Membros Superiores e Mão',
+    'Independência nas Atividades de Vida Diária (AVDs)',
+    'Ergonomia e Readaptação Laboral (LER/DORT)',
+    'Integração Sensorial e Neurodesenvolvimento',
+  ],
+  massage_therapist: [
+    'Liberação Miofascial e Pontos-Gatilho',
+    'Recovery Muscular Pós-Prova / Pós-Treino',
+    'Drenagem Linfática Manual e Pós-Operatório',
+    'Relaxamento Terapêutico e Alívio de Tensão Cervical',
+  ],
+  acupuncturist: [
+    'Tratamento de Dor Crônica e Fibromialgia',
+    'Acupuntura Esportiva e Recuperação de Tendinites',
+    'Controle de Enxaqueca, Insônia e Estresse',
+    'Eletroacupuntura e Dry Needling',
+  ],
+  personal_trainer: [
+    'Hipertrofia, Força e Composição Corporal',
+    'Transição Pós-Fisioterapia e Prevenção de Lesões',
+    'Condicionamento para Corrida e Esportes',
+    'Treinamento Funcional para Idosos e Longevidade',
+  ],
+  physiologist: [
+    'Prescrição de Exercício para Hipertensão e Diabetes',
+    'Otimização de Limiar Anaeróbio e VO2 Máx',
+    'Periodização e Monitoramento de Fadiga Muscular',
+    'Reabilitação Cardiopulmonar e Metabólica',
+  ],
+  nutritionist: [
+    'Nutrição Esportiva e Suplementação Baseada em Evidências',
+    'Emagrecimento Sustentável e Recomposição Corporal',
+    'Nutrição Anti-Inflamatória e Recuperação Tecidual',
+    'Saúde Intestinal e Nutrição Clínica',
+  ],
+  podiatrist: [
+    'Tratamento de Unha Encravada (Onicocriptose) e Órteses',
+    'Cuidados Preventivos com Pé Diabético',
+    'Podologia Esportiva para Corredores',
+    'Avaliação da Pisada e Palmilhas Posturais',
+  ],
+  speech_therapist: [
+    'Motricidade Orofacial, Respiração e DTM',
+    'Saúde Vocal e Reabilitação da Voz',
+    'Reabilitação de Disfagia e Deglutição',
+    'Fonoaudiologia Neurofuncional e Afasia',
+  ],
+  physical_evaluator: [
+    'Avaliação de Composição Corporal e Dobras Cutâneas',
+    'Avaliação Postural e Fotogrametria Computadorizada',
+    'Testes de Força, Flexibilidade e Simetria Funcional',
+    'Mapeamento de Risco de Lesões para Atletas',
+  ],
+  yoga_instructor: [
+    'Yoga Terapêutico para Dor nas Costas e Postura',
+    'Mobilidade Articular e Flexibilidade Funcional',
+    'Técnicas Respiratórias (Pranayama) e Redução de Estresse',
+    'Yoga Restaurativo e Recuperação Ativa',
   ],
 };
 
 export const CLINICAL_EXPERIENCE_TAGS = [
-  'Ansiedade',
-  'Luto',
-  'Relacionamentos',
-  'Depressão',
-  'Burnout & Estresse',
-  'Conflitos Conjugais',
-  'Maternidade & Paternidade',
-  'Crise de Meia-Idade',
-  'Autoestima',
-  'Transições de Carreira',
-  'Trauma & TEPT',
-  'Regulação Emocional',
-  'Família & Filhos',
-  'Fobias & Pânico',
-  'Desenvolvimento Pessoal',
+  'Dor Lombar & Coluna',
+  'Reabilitação Ortopédica',
+  'Pós-Operatório (Joelho/Ombro)',
+  'Fisioterapia Esportiva',
+  'Postura & RPG / Pilates',
+  'Quiropraxia & Osteopatia',
+  'Dor Crônica & Fibromialgia',
+  'Liberação Miofascial',
+  'Hipertrofia & Condicionamento',
+  'Nutrição Esportiva & Clínica',
+  'Fisiologia & Performance',
+  'Acupuntura & Medicina Chinesa',
+  'Terapia Ocupacional & LER/DORT',
+  'Podologia & Pisada',
+  'Fonoaudiologia & DTM',
+  'Avaliação Física & Biomecânica',
+  'Yoga, Mobilidade & Respiração',
 ] as const;
 
 export interface MatchScoreBreakdown {
-  ageGroupScore: number;    // Peso: 30% (máximo 30 pontos)
-  reasonsScore: number;     // Peso: 30% (máximo 30 pontos)
-  maritalScore: number;     // Peso: 20% (máximo 20 pontos)
-  childrenScore: number;    // Peso: 20% (máximo 20 pontos)
-  totalScore: number;       // Score total: 100% (máximo 100 pontos)
+  ageGroupScore: number;
+  reasonsScore: number;
+  maritalScore: number;
+  childrenScore: number;
+  totalScore: number;
 }
 
 export interface PatientMatchResult {
   patient: User;
-  score: number; // 0 to 100
+  score: number;
   scoreBreakdown: MatchScoreBreakdown;
-  matchHighlights: string[]; // Motivos claros da afinidade (ex: "Mesma faixa etária", "Ambos casados com filhos")
+  matchHighlights: string[];
   sharedTags: string[];
-  matchedClinicalTags?: string[]; // Tags de experiência clínica que coincidem com as demandas do paciente
-  matchedSpecializations?: string[]; // Especializações que coincidem com queixas do paciente
-  matchedFormations?: string[]; // Formações que validam qualificação na queixa
+  matchedClinicalTags?: string[];
+  matchedSpecializations?: string[];
+  matchedFormations?: string[];
 }
 
 export interface ProfileGalleryPhoto {
@@ -306,8 +616,8 @@ export interface OnlineCareToolOption {
 export const ONLINE_CARE_TOOL_OPTIONS: OnlineCareToolOption[] = [
   {
     id: 'native_webrtc',
-    label: 'Sala Virtual Criptografada PsiConnect',
-    description: 'Videochamada WebRTC ponta a ponta direto no navegador, sem instalar aplicativos.',
+    label: 'Sala Virtual Criptografada Digital Fisio',
+    description: 'Videochamada WebRTC ponta a ponta para teleconsultoria, orientação de exercícios e acompanhamento direto no navegador.',
     category: 'video',
   },
   {
@@ -318,32 +628,32 @@ export const ONLINE_CARE_TOOL_OPTIONS: OnlineCareToolOption[] = [
   },
   {
     id: 'clinical_forms',
-    label: 'Formulários Clínicos & Escalas Digitais',
-    description: 'Envio seguro de escalas de acompanhamento (ansiedade, humor e anamnese) com resposta criptografada.',
+    label: 'Formulários Clínicos & Escalas de Dor / Funcionalidade',
+    description: 'Envio seguro de EVA de dor, avaliação postural, anamnese nutricional e questionários funcionais com resposta criptografada.',
     category: 'clinical',
   },
   {
     id: 'mood_tracker',
-    label: 'Diário de Humor & Registro Emocional',
-    description: 'Acompanhamento contínuo de humor, energia e gatilhos entre sessões.',
+    label: 'Diário de Dor, Mobilidade & Bem-Estar',
+    description: 'Acompanhamento contínuo de dor, energia, sono e recuperação entre sessões.',
     category: 'clinical',
   },
   {
     id: 'encrypted_pep',
-    label: 'Prontuário Eletrônico Criptografado (CFP)',
-    description: 'Registros sigilosos protegidos com criptografia em conformidade com a LGPD e Resolução CFP nº 011/2018.',
+    label: 'Prontuário Eletrônico Multidisciplinar Criptografado',
+    description: 'Registros clínicos protegidos com criptografia em conformidade com a LGPD e normativas dos conselhos (COFFITO/CFN/CONFEF/CFFa).',
     category: 'security',
   },
   {
     id: 'session_chat',
     label: 'Chat Privado Durante a Sessão',
-    description: 'Troca de mensagens e links em tempo real dentro da sala protegida.',
+    description: 'Troca de mensagens, links de séries de exercícios e orientações em tempo real na sala protegida.',
     category: 'video',
   },
   {
     id: 'therapeutic_exercises',
-    label: 'Orientações & Tarefas Intersessão',
-    description: 'Plano de atividades práticas, leituras e reflexões compartilhadas após o atendimento.',
+    label: 'Protocolo de Exercícios & Orientações Domiciliares',
+    description: 'Plano de cinesioterapia, alongamentos, postura e orientações nutricionais compartilhadas após o atendimento.',
     category: 'clinical',
   },
 ];
@@ -380,7 +690,7 @@ export interface PatientTestimonial {
 
 export type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
-export const ADMIN_BOOTSTRAP_EMAIL = 'psiconnect.plataforma@gmail.com';
+export const ADMIN_BOOTSTRAP_EMAIL = 'digitalfisio.plataforma@gmail.com';
 
 export interface User {
   id: string;
@@ -397,16 +707,16 @@ export interface User {
   professionalType?: ProfessionalType;
   careCategory?: CareCategory;
   phone?: string;
-  crp?: string; // Registro profissional (CRP para psicólogos ou mantido para compatibilidade)
-  registrationNumber?: string; // Número de registro geral
-  ministryOrChurch?: string; // Denominação/Igreja/Ministério para pastores
+  crp?: string; // Mantido por compatibilidade técnica (armazena CREFITO/CREF/CRN/CRFa/Registro)
+  registrationNumber?: string;
+  ministryOrChurch?: string; // Clínica, estúdio, centro de reabilitação ou instituição vinculada
   bio?: string;
   hourlyRate?: number;
-  sessionDuration?: number; // em minutos (ex: 50)
+  sessionDuration?: number;
   approaches?: string[];
-  formations?: string[]; // Formações acadêmicas e cursos formativos (+ de 1)
-  specializations?: string[]; // Especializações clínicas e áreas de especialidade (+ de 1)
-  clinicalTags?: string[]; // Tags de experiência clínica (ex: Ansiedade, Luto, Relacionamentos)
+  formations?: string[];
+  specializations?: string[];
+  clinicalTags?: string[];
   avatar?: string;
   city?: string;
   state?: string;
@@ -425,9 +735,6 @@ export interface User {
   joinedAt: string;
 }
 
-/**
- * Public-safe projection of a verified professional (stored in /publicProfessionals/{uid} without PII).
- */
 export interface PublicProfessional {
   id: string;
   name: string;
@@ -461,9 +768,6 @@ export interface PublicProfessional {
   joinedAt: string;
 }
 
-/**
- * Anonymized patient matching profile stored in /matchingProfiles/{uid} without PII (no email/phone).
- */
 export interface MatchingProfile {
   id: string;
   patientId: string;
@@ -500,15 +804,15 @@ export interface ClinicCheckin {
 
 export interface AvailabilitySlot {
   id: string;
-  psychologistId: string; // ID do profissional ofertante
-  dayOfWeek: number; // 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
-  startTime: string; // "09:00"
-  endTime: string;   // "10:00"
+  psychologistId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
   isActive: boolean;
-  startDate?: string; // Data inicial do período (YYYY-MM-DD)
-  endDate?: string;   // Data final do período (YYYY-MM-DD)
-  isSocial?: boolean; // Indica se é vaga destinada para atendimento social
-  socialRate?: number; // Honorário social subsidiado opcional (ex: 35, 40 ou 0)
+  startDate?: string;
+  endDate?: string;
+  isSocial?: boolean;
+  socialRate?: number;
 }
 
 export type AppointmentStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
@@ -516,7 +820,7 @@ export type MeetingType = 'native' | 'external';
 
 export interface Appointment {
   id: string;
-  psychologistId: string; // ID do profissional (mantido para compatibilidade técnica)
+  psychologistId: string;
   psychologistName: string;
   psychologistAvatar?: string;
   psychologistCrp?: string;
@@ -526,15 +830,15 @@ export interface Appointment {
   patientName: string;
   patientEmail: string;
   patientPhone?: string;
-  date: string; // formato YYYY-MM-DD
-  time: string; // "14:00"
-  endTime: string; // "14:50"
+  date: string;
+  time: string;
+  endTime: string;
   status: AppointmentStatus;
   meetingType: MeetingType;
   meetingUrl?: string;
   notesFromPatient?: string;
-  isSocial?: boolean; // Consulta em modalidade de atendimento social
-  socialRate?: number; // Valor social cobrado
+  isSocial?: boolean;
+  socialRate?: number;
   createdAt: string;
 }
 
@@ -543,14 +847,14 @@ export interface MedicalRecord {
   appointmentId: string;
   patientId: string;
   patientName: string;
-  psychologistId: string; // ID do profissional responsável
+  psychologistId: string;
   professionalType?: ProfessionalType;
   careCategory?: CareCategory;
   sessionDate: string;
-  chiefComplaint: string; // Queixa principal ou demanda apresentada
-  clinicalEvolution: string; // Evolução clínica ou apontamentos do acolhimento
-  privateNotes: string; // Anotações confidenciais do profissional
-  recommendations?: string; // Orientações / tarefas intersessão / passagens bíblicas
+  chiefComplaint: string;
+  clinicalEvolution: string;
+  privateNotes: string;
+  recommendations?: string;
   updatedAt: string;
 }
 

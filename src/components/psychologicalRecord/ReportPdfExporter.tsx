@@ -22,7 +22,7 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
   >('relatorio_acompanhamento');
 
   const [destinationPurpose, setDestinationPurpose] = useState(
-    'Fins de comprovação de acompanhamento psicoterápico e avaliação do estado clínico.'
+    'Fins de comprovação de acompanhamento clínico e avaliação do estado funcional.'
   );
 
   const [copied, setCopied] = useState(false);
@@ -46,7 +46,7 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
       record.id,
       'exportacao_pdf',
       currentProfessional,
-      `Exportação de documento psicológico formato PDF: "${reportType}".`
+      `Exportação de documento clínico formato PDF: "${reportType}".`
     );
     window.print();
   };
@@ -54,19 +54,19 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
   const getReportTitle = () => {
     switch (reportType) {
       case 'laudo_psicologico':
-        return 'LAUDO PSICOLÓGICO CLÍNICO';
+        return 'LAUDO CLÍNICO CINESIOLÓGICO E FUNCIONAL';
       case 'encaminhamento_psiquiatrico':
-        return 'RELATÓRIO PSICOLÓGICO DE ENCAMINHAMENTO PSIQUIÁTRICO';
+        return 'RELATÓRIO DE ENCAMINHAMENTO INTERDISCIPLINAR';
       case 'relatorio_acompanhamento':
       default:
-        return 'RELATÓRIO PSICOLÓGICO';
+        return 'RELATÓRIO CLÍNICO E FUNCIONAL';
     }
   };
 
   const handleCopyText = () => {
     const reportText = `
 ${getReportTitle()}
-Resolução CFP nº 06/2019
+Resolução COFFITO nº 414/2012 / Conselhos de Saúde & LGPD
 
 1. IDENTIFICAÇÃO
 Paciente: ${record.identification.fullName}
@@ -80,12 +80,12 @@ ${record.initialDemand.chiefComplaint}
 Motivo da busca: ${record.initialDemand.reasonForCare}
 
 3. PROCEDIMENTO
-Foram realizadas ${totalSessions} sessões de psicoterapia clínica entre ${formatDateBR(firstSession?.date || record.createdAt)} e ${formatDateBR(lastSession?.date || todayStr)}.
+Foram realizadas ${totalSessions} sessões de atendimento clínico e funcional entre ${formatDateBR(firstSession?.date || record.createdAt)} e ${formatDateBR(lastSession?.date || todayStr)}.
 Abordagem: ${record.initialAssessment.theoreticalApproach}.
 Técnicas: ${record.therapeuticPlan.strategiesAndTechniques.join(', ')}.
 
 4. ANÁLISE
-Hipótese Diagnóstica: ${record.initialAssessment.diagnosticHypothesis}.
+Hipótese Diagnóstica / Impressão Funcional: ${record.initialAssessment.diagnosticHypothesis}.
 O paciente demonstrou engajamento nas sessões com evolução clínica média de ${avgScore}/5.0.
 
 5. CONCLUSÃO
@@ -114,11 +114,11 @@ ${record.professional.registration}
               <h3 className="text-base font-bold flex items-center gap-2">
                 Exportar Relatório / Laudo em PDF
                 <span className="text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full">
-                  Resolução CFP nº 06/2019
+                  COFFITO / Conselhos de Saúde
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Documento psicológico padronizado com 5 seções obrigatórias e declaração de sigilo
+                Documento clínico padronizado com 5 seções obrigatórias e declaração de sigilo
               </p>
             </div>
           </div>
@@ -159,9 +159,9 @@ ${record.professional.registration}
               onChange={e => setReportType(e.target.value as any)}
               className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
             >
-              <option value="relatorio_acompanhamento">Relatório Psicológico de Acompanhamento</option>
-              <option value="laudo_psicologico">Laudo Psicológico Clínico Completo</option>
-              <option value="encaminhamento_psiquiatrico">Relatório para Encaminhamento Psiquiátrico</option>
+              <option value="relatorio_acompanhamento">Relatório Clínico e Funcional de Acompanhamento</option>
+              <option value="laudo_psicologico">Laudo Funcional / Fisioterapêutico Completo</option>
+              <option value="encaminhamento_psiquiatrico">Relatório para Encaminhamento Médico / Ortopédico</option>
             </select>
           </div>
 
@@ -187,11 +187,11 @@ ${record.professional.registration}
               {getReportTitle()}
             </h1>
             <p className="text-xs text-slate-600 font-sans">
-              Elaborado em estrita conformidade com a <strong>Resolução CFP nº 06/2019</strong> do Conselho Federal de Psicologia
+              Elaborado em estrita conformidade com as diretrizes do <strong>COFFITO (Res. nº 414/2012), CFN, CONFEF, CFFa e LGPD</strong>
             </p>
             <div className="pt-2 flex items-center justify-center gap-2 text-[10px] font-sans font-bold uppercase tracking-wider text-rose-800">
               <Shield className="w-3.5 h-3.5 text-rose-700" />
-              <span>Documento Sigiloso e Confidencial · Vedada a Reprodução Sem Autorização (Art. 9º CEPP)</span>
+              <span>Documento Sigiloso e Confidencial · Vedada a Reprodução Sem Autorização (Sigilo Profissional em Saúde)</span>
             </div>
           </div>
 
@@ -237,7 +237,7 @@ ${record.professional.registration}
               2. Descrição da Demanda
             </h2>
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
-              O paciente buscou atendimento psicoterapêutico clínico em {formatDateBR(record.initialDemand.treatmentStartDate || record.createdAt)}, apresentando como queixa e demanda principal: &ldquo;{record.initialDemand.chiefComplaint}&rdquo;. {record.initialDemand.reasonForCare}
+              O paciente buscou atendimento clínico e reabilitação em {formatDateBR(record.initialDemand.treatmentStartDate || record.createdAt)}, apresentando como queixa e demanda principal: &ldquo;{record.initialDemand.chiefComplaint}&rdquo;. {record.initialDemand.reasonForCare}
             </p>
             {record.history.previousMentalHealth && (
               <p className="text-xs leading-relaxed text-slate-700 text-justify">
@@ -252,10 +252,10 @@ ${record.professional.registration}
               3. Procedimento
             </h2>
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
-              Foram realizadas <strong>{totalSessions} sessões de atendimento psicoterapêutico</strong> no período compreendido entre {formatDateBR(firstSession?.date || record.createdAt)} e {formatDateBR(lastSession?.date || todayStr)}, com frequência {record.therapeuticPlan.sessionFrequency === 'weekly' ? 'semanal' : 'programada'} e duração média de 50 minutos por atendimento.
+              Foram realizadas <strong>{totalSessions} sessões de acompanhamento clínico/funcional</strong> no período compreendido entre {formatDateBR(firstSession?.date || record.createdAt)} e {formatDateBR(lastSession?.date || todayStr)}, com frequência {record.therapeuticPlan.sessionFrequency === 'weekly' ? 'semanal' : 'programada'} e duração média de 50 minutos por atendimento.
             </p>
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
-              O processo clínico foi orientado pelos preceitos científicos da <strong>{record.initialAssessment.theoreticalApproach}</strong>. Utilizaram-se como recursos técnicos e instrumentos privativos: entrevistas clínicas semiestruturadas, psicoeducação, {record.therapeuticPlan.strategiesAndTechniques.join(', ')} e monitoramento sistemático de indicadores emocionais.
+              O processo terapêutico foi orientado pelos preceitos técnicos da <strong>{record.initialAssessment.theoreticalApproach}</strong>. Utilizaram-se como recursos técnicos e instrumentos avaliativos: anamnese clínica, avaliação biomecânica/funcional, {record.therapeuticPlan.strategiesAndTechniques.join(', ')} e monitoramento sistemático de evolução e dor.
             </p>
           </div>
 
@@ -269,11 +269,11 @@ ${record.professional.registration}
                 <strong>Hipótese Diagnóstica / Formulação Clínica:</strong> {record.initialAssessment.diagnosticHypothesis}
               </p>
               <p>
-                Durante o transcorrer dos encontros clínicos, o paciente demonstrou adesão ativa ao plano terapêutico formulado. Os registros sistemáticos de evolução clínica registraram uma média de <strong>{avgScore} na escala de 1 a 5</strong>, indicando trajetória de estabilização e redução progressiva do sofrimento psicológico inicial.
+                Durante o transcorrer dos encontros clínicos, o paciente demonstrou adesão ativa ao plano terapêutico formulado. Os registros sistemáticos de evolução clínica registraram uma média de <strong>{avgScore} na escala de 1 a 5</strong>, indicando trajetória de estabilização e melhora funcional progressiva.
               </p>
               {lastSession && (
                 <p>
-                  Na sessão mais recente ({formatDateBR(lastSession.date)}), o paciente apresentou estado emocional {lastSession.emotionalState.toLowerCase()}, demonstrando maior repertório de enfrentamento, regulação afetiva e capacidade reflexiva sobre as variáveis desencadeadoras de suas queixas.
+                  Na sessão mais recente ({formatDateBR(lastSession.date)}), o paciente apresentou estado funcional {lastSession.emotionalState.toLowerCase()}, demonstrando ganho de autonomia, resposta positiva às condutas e evolução sobre as variáveis associadas às suas queixas.
                 </p>
               )}
             </div>
@@ -287,11 +287,11 @@ ${record.professional.registration}
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
               Com base nos elementos técnicos e clínicos observados, conclui-se que o paciente{' '}
               {record.status === 'discharged'
-                ? 'alcançou os objetivos estipulados no plano terapêutico inicial, recebendo alta clínica por remissão de sintomas.'
-                : 'encontra-se em processo contínuo de psicoterapia, com indicação de continuidade das sessões para consolidação dos ganhos terapêuticos e prevenção de recaídas.'}
+                ? 'alcançou os objetivos estipulados no plano terapêutico inicial, recebendo alta clínica por recuperação funcional.'
+                : 'encontra-se em processo contínuo de acompanhamento terapêutico, com indicação de continuidade das sessões para consolidação dos ganhos funcionais e prevenção de recidivas.'}
             </p>
             <p className="text-xs leading-relaxed text-slate-700">
-              Este relatório tem caráter confidencial e restrito à finalidade a que se destina, sendo vedado o seu uso para outros fins sem prévia autorização expressa do paciente ou de seu responsável legal, sob as penas do Código de Ética Profissional do Psicólogo e da LGPD.
+              Este relatório tem caráter confidencial e restrito à finalidade a que se destina, sendo vedado o seu uso para outros fins sem prévia autorização expressa do paciente ou de seu responsável legal, sob as penas do sigilo profissional em saúde e da LGPD.
             </p>
           </div>
 

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
 import { db } from '../services/firebase';
 import { Appointment, ChatMessage, isProfessionalRole } from '../types';
-import defaultPsychologistAvatar from '../assets/images/avatar_psico_clara_1792608795986.jpg';
+import defaultStudioAvatar from '../assets/images/clinic_telehealth_studio_1795294982620.jpg';
 import {
   collection,
   doc,
@@ -391,7 +391,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
           <div className="flex items-center gap-2 shrink-0">
             <Shield className="w-4 h-4 text-emerald-400" />
             <span className="text-xs font-semibold text-slate-200 hidden sm:inline">
-              Teleconsulta Protegida (WebRTC P2P)
+              Sala Virtual Digital Fisio (WebRTC P2P)
             </span>
           </div>
           <span className="text-slate-600 hidden sm:inline">·</span>
@@ -450,7 +450,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                       </div>
                     ) : (
                       <img
-                        src={appointment.psychologistAvatar || defaultPsychologistAvatar}
+                        src={appointment.psychologistAvatar || defaultStudioAvatar}
                         alt={appointment.psychologistName}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
@@ -693,7 +693,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                 <textarea
                   value={sessionNotes}
                   onChange={e => setSessionNotes(e.target.value)}
-                  placeholder="Registre pontos de atenção, relatos importantes, tarefas prescritas ou hipóteses clínicas..."
+                  placeholder="Registre evolução funcional, escala de dor (EVA), amplitude de movimento, exercícios prescritos ou condutas..."
                   className="flex-1 p-3 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-amber-500 font-sans resize-none leading-relaxed"
                 />
 

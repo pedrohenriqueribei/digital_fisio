@@ -121,7 +121,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
       note: note.trim() || undefined,
     });
 
-    setSuccessMessage('Check-in emocional registrado com sucesso!');
+    setSuccessMessage('Check-in de bem-estar registrado com sucesso!');
     onSaved?.(entry);
 
     setTimeout(() => {
@@ -142,10 +142,10 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
-                Diário de Humor & Bem-Estar
+                Diário de Recuperação & Bem-Estar
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Como você está se sentindo hoje?
+                Como seu corpo e sua disposição estão hoje?
               </p>
             </div>
           </div>
@@ -187,7 +187,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                1. Estado Emocional <span className="text-sky-600">*</span>
+                1. Nível de Conforto & Bem-Estar <span className="text-sky-600">*</span>
               </label>
               <span className="text-xs font-bold text-sky-700 dark:text-sky-400">
                 {MOOD_LEVELS_CONFIG[selectedMood].label}
@@ -274,7 +274,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
           <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                3. O que melhor descreve seu sentimento?
+                3. Sensações Físicas & Disposição
               </label>
               <span className="text-[10px] text-slate-400">
                 {selectedFeelings.length} selecionado(s)
@@ -305,7 +305,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
             <div className="flex items-center gap-2 pt-1">
               <input
                 type="text"
-                placeholder="Outro sentimento..."
+                placeholder="Outra sensação física ou observação..."
                 value={customFeeling}
                 onChange={e => setCustomFeeling(e.target.value)}
                 onKeyDown={e => {
@@ -369,7 +369,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
               id="mood-note"
               rows={3}
               maxLength={300}
-              placeholder="O que aconteceu hoje? Algum aprendizado ou sensação que você gostaria de lembrar na próxima consulta?"
+              placeholder="Como reagiu às sessões, treinos ou orientações hoje? Alguma observação para sua próxima consulta?"
               value={note}
               onChange={e => setNote(e.target.value)}
               className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-sky-500 resize-none"

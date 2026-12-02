@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
-import { User, Appointment, CareCategory, ProfessionalType, PROFESSIONAL_TYPES_CONFIG, isProfessionalAcceptingPatients, PatientInvite } from '../types';
+import {
+  User,
+  Appointment,
+  CareCategory,
+  ProfessionalType,
+  PROFESSIONAL_TYPES_CONFIG,
+  PROFESSIONAL_TYPES_ORDER,
+  resolveProfessionalType,
+  resolveCareCategory,
+  isProfessionalAcceptingPatients,
+  PatientInvite,
+} from '../types';
 import { calculateMatchScore } from '../services/matchingEngine';
 import { BookingModal } from './BookingModal';
 import { ProfessionalSearchCard } from './ProfessionalSearchCard';
@@ -12,7 +23,6 @@ import { PatientMoodTrackerView } from './moodTracker/PatientMoodTrackerView';
 import { DailyMoodQuickCheck } from './moodTracker/DailyMoodQuickCheck';
 import { formatDateBR, getLocalDateYYYYMMDD } from '../utils/dateUtils';
 import {
-
   Search,
   Calendar,
   Clock,
@@ -23,8 +33,8 @@ import {
   ExternalLink,
   PhoneCall,
   UserCheck,
-  BookOpen,
-  Brain,
+  Activity,
+  Dumbbell,
   Heart,
   HeartHandshake,
   Sparkles,
@@ -103,7 +113,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
     });
     return () => unsubscribe();
   }, [user]);
-  // Care category filter: 'all' | 'therapy' | 'biblical'
+  // Care category filter: 'all' | 'rehabilitation' | 'wellness'
   const [categoryFilter, setCategoryFilter] = useState<'all' | CareCategory>('all');
   // Specific professional type filter: 'all' | ProfessionalType
   const [profTypeFilter, setProfTypeFilter] = useState<'all' | ProfessionalType>('all');
@@ -156,27 +166,23 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
 
   const handleBookingSuccess = (newApt: Appointment) => {
     refreshAppointments();
-    setBookingSuccessMsg(`Consulta com ${newApt.psychologistName} agendada para ${formatDateBR(newApt.date)} às ${newApt.time}!`);
+    setBookingSuccessMsg(`Sessão com ${newApt.psychologistName} agendada para ${formatDateBR(newApt.date)} às ${newApt.time}!`);
     setCurrentTab('appointments');
     setTimeout(() => setBookingSuccessMsg(''), 6000);
   };
 
   // Filter professionals according to category, type, price, and search keywords
   const filteredProfessionals = professionals.filter(p => {
-    // Category filter: therapy vs biblical
-    if (categoryFilter === 'therapy') {
-      const isTherapy = p.careCategory === 'therapy' || p.role === 'psychologist' || p.role === 'therapist' || p.role === 'psychoanalyst';
-      if (!isTherapy) return false;
-    } else if (categoryFilter === 'biblical') {
-      const isBiblical = p.careCategory === 'biblical' || p.role === 'pastor' || p.professionalType === 'pastor';
-      if (!isBiblical) return false;
+    const resolvedType = resolveProfessionalType(p.professionalType || p.role);
+    const resolvedCategory = p.careCategory || resolveCareCategory(resolvedType);
+
+    if (categoryFilter !== 'all' && resolvedCategory !== categoryFilter) {
+      return false;
     }
 
     // Specific professional type filter
-    if (profTypeFilter !== 'all') {
-      if (p.professionalType !== profTypeFilter && p.role !== profTypeFilter) {
-        return false;
-      }
+    if (profTypeFilter !== 'all' && resolvedType !== profTypeFilter) {
+      return false;
     }
 
     // Social Care filter
@@ -198,13 +204,15 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
     // Keyword search
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
+      const typeMeta = PROFESSIONAL_TYPES_CONFIG[resolvedType];
+      const matchesTypeLabel = typeMeta.label.toLowerCase().includes(term) || typeMeta.pluralLabel.toLowerCase().includes(term);
       const matchesName = p.name.toLowerCase().includes(term);
       const matchesBio = p.bio?.toLowerCase().includes(term);
-      const matchesChurch = p.ministryOrChurch?.toLowerCase().includes(term);
+      const matchesClinic = p.ministryOrChurch?.toLowerCase().includes(term);
       const matchesReg = p.registrationNumber?.toLowerCase().includes(term) || p.crp?.toLowerCase().includes(term);
       const matchesApproach = p.approaches?.some(a => a.toLowerCase().includes(term));
       const matchesClinicalTag = p.clinicalTags?.some(t => t.toLowerCase().includes(term));
-      if (!matchesName && !matchesBio && !matchesChurch && !matchesReg && !matchesApproach && !matchesClinicalTag) {
+      if (!matchesTypeLabel && !matchesName && !matchesBio && !matchesClinic && !matchesReg && !matchesApproach && !matchesClinicalTag) {
         return false;
       }
     }
@@ -231,14 +239,14 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 md:p-8 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-colors duration-200 min-w-0 max-w-full overflow-hidden">
         <div className="min-w-0">
-          <span className="text-xs font-bold text-sky-800 dark:text-sky-400 uppercase tracking-wider block mb-1">
-            Espaço de Cuidado & Acolhimento
+          <span className="text-xs font-bold text-teal-800 dark:text-teal-400 uppercase tracking-wider block mb-1">
+            Reabilitação Física, Movimento & Saúde Integrada
           </span>
           <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Olá, {user ? user.name.split(' ')[0] : 'Visitante'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
-            Encontre o suporte adequado para o seu momento: <strong>terapia emocional, comportamental e psicológica</strong> com psicólogos, terapeutas e psicanalistas, ou <strong>aconselhamento bíblico</strong> com pastores experientes.
+            Encontre especialistas em <strong>fisioterapia, quiropraxia, osteopatia, terapia ocupacional, acupuntura, podologia, fonoaudiologia e massoterapia</strong> ou programas de <strong>personal training, fisiologia, nutrição, avaliação física e yoga</strong>.
           </p>
         </div>
 
@@ -258,7 +266,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
               currentTab === 'appointments' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Minhas Consultas ({appointments.length})
+            Minhas Sessões ({appointments.length})
           </button>
           <button
             onClick={() => setCurrentTab('patient_forms')}
@@ -266,7 +274,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
               currentTab === 'patient_forms' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+            <FileText className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             <span>Meus Questionários</span>
             {pendingFormsCount > 0 && (
               <span className="px-1.5 py-0.2 bg-amber-400 text-slate-900 rounded-full text-[10px] font-black">
@@ -288,8 +296,8 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
               currentTab === 'mood_tracker' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Smile className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-            <span>Diário de Humor</span>
+            <Smile className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+            <span>Diário de Recuperação</span>
           </button>
         </div>
       </div>
@@ -386,45 +394,49 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   </p>
                 </button>
 
-                {/* Option 2: Terapia Emocional, Comportamental & Psicológica */}
+                {/* Option 2: Reabilitação & Terapias Clínicas */}
                 <button
                   onClick={() => {
-                    setCategoryFilter('therapy');
-                    if (profTypeFilter === 'pastor') setProfTypeFilter('all');
+                    setCategoryFilter('rehabilitation');
+                    if (profTypeFilter !== 'all' && resolveCareCategory(profTypeFilter) !== 'rehabilitation') {
+                      setProfTypeFilter('all');
+                    }
                   }}
                   className={`p-3.5 rounded-xl border text-left transition-all ${
-                    categoryFilter === 'therapy'
+                    categoryFilter === 'rehabilitation'
+                      ? 'border-teal-700 dark:border-teal-500 bg-teal-50/70 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200 ring-1 ring-teal-700 dark:ring-teal-500 font-semibold shadow-xs'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <Activity className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <span className="font-bold text-xs sm:text-sm">Reabilitação & Terapias Clínicas</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    Fisioterapeutas, Quiropraxistas, Osteopatas, T.O., Massoterapeutas, Acupunturistas, Podólogos e Fonoaudiólogos.
+                  </p>
+                </button>
+
+                {/* Option 3: Movimento, Nutrição & Performance */}
+                <button
+                  onClick={() => {
+                    setCategoryFilter('wellness');
+                    if (profTypeFilter !== 'all' && resolveCareCategory(profTypeFilter) !== 'wellness') {
+                      setProfTypeFilter('all');
+                    }
+                  }}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    categoryFilter === 'wellness'
                       ? 'border-sky-700 dark:border-sky-500 bg-sky-50/70 dark:bg-sky-950/60 text-sky-950 dark:text-sky-200 ring-1 ring-sky-700 dark:ring-sky-500 font-semibold shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Brain className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-                    <span className="font-bold text-xs sm:text-sm">Terapia & Saúde Mental</span>
+                    <Dumbbell className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <span className="font-bold text-xs sm:text-sm">Movimento, Nutrição & Yoga</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Terapia emocional, comportamental e psicológica (Psicólogos, Terapeutas e Psicanalistas).
-                  </p>
-                </button>
-
-                {/* Option 3: Aconselhamento Bíblico */}
-                <button
-                  onClick={() => {
-                    setCategoryFilter('biblical');
-                    setProfTypeFilter('pastor');
-                  }}
-                  className={`p-3.5 rounded-xl border text-left transition-all ${
-                    categoryFilter === 'biblical'
-                      ? 'border-amber-700 dark:border-amber-500 bg-amber-50/70 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 ring-1 ring-amber-700 dark:ring-amber-500 font-semibold shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <BookOpen className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-                    <span className="font-bold text-xs sm:text-sm">Aconselhamento Bíblico</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Acolhimento pastoral e suporte espiritual fundamentado nas Sagradas Escrituras (Pastores).
+                    Personal Trainers, Fisiologistas, Nutricionistas, Avaliadores Físicos e Instrutores de Yoga.
                   </p>
                 </button>
               </div>
@@ -439,8 +451,8 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   type="text"
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
-                  placeholder="Buscar por nome, abordagem, igreja ou tema (ex: ansiedade, casamento)..."
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-sky-600 dark:focus:ring-sky-400"
+                  placeholder="Buscar por nome, especialidade, clínica ou queixa (ex: lombar, pilates, nutrição)..."
+                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-teal-600 dark:focus:ring-teal-400"
                 />
               </div>
 
@@ -449,19 +461,25 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                 <select
                   value={profTypeFilter}
                   onChange={e => setProfTypeFilter(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 dark:focus:ring-sky-400"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 dark:focus:ring-teal-400"
                 >
-                  <option value="all" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Todas as Especialidades</option>
-                  {(categoryFilter === 'all' || categoryFilter === 'therapy') && (
-                    <>
-                      <option value="psychologist" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Psicólogos(as) (CRP)</option>
-                      <option value="therapist" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Terapeutas (Emocional / Integrativa)</option>
-                      <option value="psychoanalyst" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Psicanalistas (Análise Clínica)</option>
-                    </>
-                  )}
-                  {(categoryFilter === 'all' || categoryFilter === 'biblical') && (
-                    <option value="pastor" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">Pastores(as) (Aconselhamento Bíblico)</option>
-                  )}
+                  <option value="all" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    Todas as 13 Especialidades
+                  </option>
+                  {PROFESSIONAL_TYPES_ORDER.filter(
+                    t => categoryFilter === 'all' || PROFESSIONAL_TYPES_CONFIG[t].category === categoryFilter
+                  ).map(t => {
+                    const cfg = PROFESSIONAL_TYPES_CONFIG[t];
+                    return (
+                      <option
+                        key={t}
+                        value={t}
+                        className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                      >
+                        {cfg.pluralLabel} ({cfg.credentialShort})
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -596,10 +614,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                Minhas Consultas e Aconselhamentos Agendados
+                Minhas Sessões e Avaliações Agendadas
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Acesse suas teleconsultas online e visualize o histórico de atendimentos terapêuticos e bíblicos.
+                Acesse suas teleconsultas online e visualize o histórico de atendimentos de reabilitação, nutrição e movimento.
               </p>
             </div>
           </div>
@@ -608,7 +626,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
                 <HeartHandshake className="w-4 h-4" />
-                Convites de Acolhimento Recebidos ({invites.filter(i => i.status === 'pending').length})
+                Convites de Acompanhamento Recebidos ({invites.filter(i => i.status === 'pending').length})
               </h3>
               {invites
                 .filter(i => i.status === 'pending')
@@ -659,10 +677,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
           {!user ? (
             <div className="py-12 text-center">
               <UserCheck className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Acesse sua conta para ver suas consultas</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Acesse sua conta para ver suas sessões</p>
               <button
                 onClick={onOpenAuth}
-                className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-lg shadow-xs"
+                className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs"
               >
                 Fazer Login
               </button>
@@ -670,9 +688,9 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
           ) : appointments.length === 0 ? (
             <div className="py-16 text-center">
               <Calendar className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Você ainda não tem consultas agendadas</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Você ainda não tem sessões agendadas</p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-sm mx-auto mb-4">
-                Encontre o profissional ideal para a sua necessidade (psicólogo, terapeuta, psicanalista ou pastor) e agende seu horário com segurança.
+                Encontre o profissional ideal para a sua necessidade (fisioterapeuta, quiropraxista, personal trainer, nutricionista e mais) e agende seu horário com segurança.
               </p>
               <button
                 onClick={() => setCurrentTab('catalog')}
@@ -817,30 +835,30 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
       {/* Tab 3: Orientações & Apoio */}
       {currentTab === 'patient_records' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card: Como escolher entre Terapia e Aconselhamento Bíblico */}
+          {/* Card: Como escolher entre Reabilitação Clínica e Movimento & Nutrição */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <Shield className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+              <Shield className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Qual Modalidade de Cuidado Escolher?
+                Qual Área de Cuidado Escolher?
               </h3>
             </div>
             <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <div className="p-3 bg-sky-50/60 dark:bg-sky-950/50 rounded-xl border border-sky-100 dark:border-sky-800/80">
-                <strong className="text-sky-950 dark:text-sky-200 font-bold block mb-1">
-                  🧠 Terapia Emocional, Comportamental & Psicológica:
+              <div className="p-3 bg-teal-50/60 dark:bg-teal-950/50 rounded-xl border border-teal-100 dark:border-teal-800/80">
+                <strong className="text-teal-950 dark:text-teal-200 font-bold block mb-1">
+                  Reabilitação & Terapias Clínicas:
                 </strong>
                 <p>
-                  Indicada para tratamento de ansiedade, depressão, estresse, fobias, autoconhecimento e padrões cognitivo-comportamentais com psicólogos (CRP), psicanalistas e terapeutas integrativos.
+                  Indicada para tratamento de dores na coluna, lesões ortopédicas, pós-operatório, ergonomia, acupuntura, podologia clínica, motricidade orofacial e terapia manual com fisioterapeutas (CREFITO), quiropraxistas, osteopatas, terapeutas ocupacionais, fonoaudiólogos (CRFa), massoterapeutas e podólogos.
                 </p>
               </div>
 
-              <div className="p-3 bg-amber-50/60 dark:bg-amber-950/50 rounded-xl border border-amber-100 dark:border-amber-800/80">
-                <strong className="text-amber-950 dark:text-amber-200 font-bold block mb-1">
-                  📖 Aconselhamento Bíblico & Pastoral:
+              <div className="p-3 bg-sky-50/60 dark:bg-sky-950/50 rounded-xl border border-sky-100 dark:border-sky-800/80">
+                <strong className="text-sky-950 dark:text-sky-200 font-bold block mb-1">
+                  Movimento, Nutrição & Performance:
                 </strong>
                 <p>
-                  Indicado para pessoas e famílias que buscam orientação espiritual, restauração conjugal à luz da fé, dilemas morais e fortalecimento bíblico com pastores ordenados e conselheiros cristãos.
+                  Indicado para condicionamento físico, prescrição de treinos, composição corporal, plano alimentar esportivo e mobilidade com personal trainers (CREF), fisiologistas, nutricionistas (CRN), avaliadores físicos e instrutores de yoga.
                 </p>
               </div>
             </div>
@@ -851,35 +869,35 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <PhoneCall className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Canais de Apoio Emergencial
+                Canais de Urgência e Emergência
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Teleconsultas e aconselhamentos não substituem prontos-socorros em situações de emergência grave, crise aguda ou risco iminente.
+              Teleatendimentos e sessões de reabilitação não substituem pronto-atendimento hospitalar em situações de trauma agudo, dor torácica, perda súbita de força ou risco imediato.
             </p>
-            <div className="p-4 bg-amber-50 dark:bg-amber-950/50 rounded-xl border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
               <div className="font-bold flex items-center justify-between">
-                <span>CVV - Centro de Valorização da Vida</span>
-                <span className="text-sm font-extrabold text-amber-800 dark:text-amber-300">Ligue 188</span>
+                <span>SAMU - Serviço de Atendimento Móvel de Urgência</span>
+                <span className="text-sm font-extrabold text-rose-700 dark:text-rose-400">Ligue 192</span>
               </div>
-              <p className="text-[11px] text-amber-800 dark:text-amber-300">
-                Atendimento telefônico gratuito, confidencial e 24 horas por dia em todo o território nacional.
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                Emergências médicas, quedas graves, fraturas e urgências cardiorrespiratórias.
               </p>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
-              <span><strong>SAMU:</strong> Ligue 192 em caso de emergência médica imediata.</span>
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/50 rounded-xl border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+              <span><strong>Bombeiros:</strong> Ligue 193 · <strong>CVV (Apoio Emocional):</strong> Ligue 188 (24h gratuito).</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Tab 4: Diário de Humor & Bem-Estar */}
+      {/* Tab 4: Diário de Recuperação, Dor & Bem-Estar */}
       {currentTab === 'mood_tracker' && (
         !user ? (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center shadow-xs">
             <UserCheck className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              Acesse sua conta para registrar e acompanhar seu diário de humor
+              Acesse sua conta para registrar e acompanhar seu diário de recuperação e dor
             </p>
             <button
               onClick={onOpenAuth}

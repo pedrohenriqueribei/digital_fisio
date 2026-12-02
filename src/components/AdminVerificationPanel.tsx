@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
-import { User, PROFESSIONAL_TYPES_CONFIG, ProfessionalType } from '../types';
+import { User, PROFESSIONAL_TYPES_CONFIG, resolveProfessionalType } from '../types';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -130,7 +130,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
               </h1>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Aprove ou recuse registros CRP e credenciais pastorais/terapêuticas antes de liberar acesso ao PEP e catálogo público.
+              Aprove ou recuse registros profissionais (CREFITO, CREF, CRN, CRFa e certificações) antes de liberar acesso ao PEP e catálogo público.
             </p>
           </div>
         </div>
@@ -180,8 +180,8 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
       ) : (
         <div className="space-y-4">
           {pendingUsers.map(item => {
-            const reqType = (item.requestedRole || item.professionalType || 'psychologist') as ProfessionalType;
-            const typeCfg = PROFESSIONAL_TYPES_CONFIG[reqType] || PROFESSIONAL_TYPES_CONFIG.psychologist;
+            const reqType = resolveProfessionalType(item.requestedRole || item.professionalType);
+            const typeCfg = PROFESSIONAL_TYPES_CONFIG[reqType];
             const isBusy = actionLoadingId === item.id;
 
             return (
@@ -245,7 +245,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
                       type="text"
                       value={rejectionReason}
                       onChange={e => setRejectionReason(e.target.value)}
-                      placeholder="Motivo da recusa (ex: CRP não localizado no e-Psi)..."
+                      placeholder="Motivo da recusa (ex: registro CREFITO/CREF/CRN não localizado)..."
                       className="flex-1 px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-700 rounded-lg text-slate-900 dark:text-white"
                     />
                     <button

@@ -1402,7 +1402,7 @@ export const AvailabilityManager: React.FC = () => {
                 />
                 <div>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
-                    Sala Virtual PsiConnect
+                    Sala Virtual Digital Fisio
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 block leading-tight mt-0.5">
                     Ambiente criptografado com vídeo, áudio, chat privativo e bloco de notas.

@@ -15,8 +15,8 @@ export const CONTACT_SUBJECT_OPTIONS: ContactSubjectOption[] = [
   { value: 'support', label: 'Suporte Técnico' },
   { value: 'questions', label: 'Dúvidas Gerais' },
   { value: 'professional', label: 'Cadastro de Profissionais' },
-  { value: 'partnerships', label: 'Parcerias & Convênios' },
-  { value: 'ethics', label: 'Orientações sobre Sigilo & CFP' },
+  { value: 'partnerships', label: 'Parcerias, Clínicas & Estúdios' },
+  { value: 'ethics', label: 'Orientações sobre Sigilo, COFFITO & LGPD' },
   { value: 'other', label: 'Outros Assuntos' }
 ];
 

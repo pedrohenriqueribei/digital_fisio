@@ -130,7 +130,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
       return;
     }
     if (isEditing && !changesSummary.trim()) {
-      setShowError('Em conformidade com as regras do CFP, informe o motivo/resumo da alteração para o histórico de versões.');
+      setShowError('Em conformidade com as normas clínicas (COFFITO/LGPD), informe o motivo/resumo da alteração para o histórico de versões.');
       return;
     }
 
@@ -151,7 +151,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
         startTime,
         endTime,
         modality,
-        emotionalState: emotionalState.trim() || 'Eutímico / Adequado à demanda relatada',
+        emotionalState: emotionalState.trim() || 'Estável / Boa tolerância ao atendimento',
         summaryContent: summaryContent.trim(),
         interventions: interventions.trim(),
         evolutionScore,
@@ -257,26 +257,26 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 onChange={e => setModality(e.target.value as any)}
                 className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
               >
-                <option value="online">Online (Telepsicologia)</option>
-                <option value="presencial">Presencial (Consultório)</option>
+                <option value="online">Online (Teleatendimento / Teleconsulta)</option>
+                <option value="presencial">Presencial (Consultório / Estúdio)</option>
               </select>
             </div>
           </div>
 
-          {/* Estado Emocional Observado */}
+          {/* Estado Funcional Observado */}
           <div>
             <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-              Estado Emocional do Paciente (Observado) *
+              Estado Funcional & Percepção Corporal (Observado) *
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {[
-                'Eutímico',
-                'Ansioso / Agitado',
-                'Depressivo / Embotado',
-                'Choro fácil / Lábil',
-                'Esperançoso / Engajado',
-                'Hostil / Defensivo',
-                'Ambivalente',
+                'Confortável / Sem dor',
+                'Dor leve (EVA 1-3)',
+                'Dor moderada (EVA 4-7)',
+                'Rigidez / Tensão muscular',
+                'Boa amplitude articular',
+                'Fadiga física',
+                'Ótima disposição',
               ].map(tag => (
                 <button
                   type="button"
@@ -295,7 +295,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               required
               value={emotionalState}
               onChange={e => setEmotionalState(e.target.value)}
-              placeholder="Ex: Lúcido, orientado no tempo e espaço, ansioso ao relatar o trabalho..."
+              placeholder="Ex: Boa tolerância à carga, dor lombar EVA 3/10 ao final da sessão..."
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
             />
           </div>
@@ -313,7 +313,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               required
               value={summaryContent}
               onChange={e => setSummaryContent(e.target.value)}
-              placeholder="Descreva as principais temáticas trazidas pelo paciente, relatos factuais, dinâmicas relacionais e afetivas expressadas no atendimento..."
+              placeholder="Descreva os principais achados clínicos, amplitude de movimento, percepção de dor (EVA), resposta funcional e relatos do paciente no atendimento..."
               className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
             />
           </div>
@@ -321,14 +321,14 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
           {/* Intervenções Realizadas */}
           <div>
             <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-              Intervenções e Técnicas Realizadas *
+              Intervenções e Condutas Realizadas *
             </label>
             <textarea
               rows={3}
               required
               value={interventions}
               onChange={e => setInterventions(e.target.value)}
-              placeholder="Descreva as técnicas aplicadas (ex: questionamento socrático, psicoeducação, respiração diafragmática, validação emocional, formulação de hipóteses)..."
+              placeholder="Descreva as condutas aplicadas (ex: cinesioterapia, liberação miofascial, ajuste quiroprático, acupuntura, treino funcional, orientações nutricionais/posturais)..."
               className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
             />
           </div>
@@ -392,7 +392,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 type="text"
                 value={evolutionNotes}
                 onChange={e => setEvolutionNotes(e.target.value)}
-                placeholder="Ex: Paciente relatou melhora do sono e menor reatividade a cobranças..."
+                placeholder="Ex: Paciente relatou redução da dor matinal e maior autonomia na marcha..."
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
               />
             </div>
@@ -412,7 +412,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                   className={`w-4 h-4 ${hasActiveRisk ? 'text-rose-600 animate-bounce' : 'text-slate-400'}`}
                 />
                 <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Avaliação de Riscos (Segurança & Protocolo)
+                  Avaliação de Sinais de Alerta & Segurança Clínica
                 </span>
               </div>
 
@@ -492,7 +492,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
             {hasActiveRisk && (
               <div className="mt-3 pt-3 border-t border-rose-200 space-y-2">
                 <div className="p-2.5 rounded-lg bg-rose-100 text-rose-900 text-[11px] leading-snug">
-                  <strong>Protocolo de Contingência Ativado:</strong> Acionar rede de apoio familiar, fornecer contato CVV 188 e orientar acompanhamento médico/psiquiátrico urgente caso haja agravamento.
+                  <strong>Protocolo de Contingência Ativado:</strong> Acionar rede de apoio familiar, orientar avaliação médica/ortopédica urgente (SAMU 192) ou suporte de crise (CVV 188) conforme gravidade do quadro.
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-rose-900 mb-1">
@@ -502,7 +502,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                     type="text"
                     value={riskObservations}
                     onChange={e => setRiskObservations(e.target.value)}
-                    placeholder="Ex: Contrato de não-autolesão firmado, familiar comunicado com consentimento, contato de emergência checado..."
+                    placeholder="Ex: Restrição temporária de carga, familiar comunicado com consentimento, encaminhamento médico orientado..."
                     className="w-full px-3 py-1.5 bg-white border border-rose-300 rounded-lg text-rose-950 focus:ring-2 focus:ring-rose-500"
                   />
                 </div>
@@ -514,13 +514,13 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-                Tarefas ou Orientações Intersessão
+                Exercícios Domiciliares / Orientações Intersessão
               </label>
               <textarea
                 rows={2}
                 value={nextSessionTasks}
                 onChange={e => setNextSessionTasks(e.target.value)}
-                placeholder="Ex: Preencher RPD, realizar 10 min de respiração 4-7-8, ler capítulo indicado..."
+                placeholder="Ex: Executar série de mobilidade torácica 2x ao dia, manter hidratação, evitar sobrecarga..."
                 className="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
               />
             </div>

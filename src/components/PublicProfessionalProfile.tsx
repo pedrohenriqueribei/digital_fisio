@@ -3,6 +3,8 @@ import {
   User,
   ProfessionalType,
   PROFESSIONAL_TYPES_CONFIG,
+  resolveProfessionalType,
+  resolveCareCategory,
   ONLINE_CARE_TOOL_OPTIONS,
   PatientTestimonial,
   Appointment,
@@ -59,6 +61,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Maximize2,
+  Activity,
 } from 'lucide-react';
 
 interface PublicProfessionalProfileProps {
@@ -153,7 +156,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
   // Testimonial Form states
   const [newRating, setNewRating] = useState<number>(5);
   const [newComment, setNewComment] = useState('');
-  const [newCareType, setNewCareType] = useState('Psicoterapia Individual');
+  const [newCareType, setNewCareType] = useState('Avaliação e Atendimento Clínico');
   const [useInitialsOnly, setUseInitialsOnly] = useState(false);
   const [isSubmittingTestimonial, setIsSubmittingTestimonial] = useState(false);
   const [testimonialFeedback, setTestimonialFeedback] = useState<{
@@ -459,32 +462,21 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
     );
   }
 
-  const pType: ProfessionalType = (professional.professionalType ||
-    (professional.role === 'pastor'
-      ? 'pastor'
-      : professional.role === 'therapist'
-      ? 'therapist'
-      : professional.role === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist')) as ProfessionalType;
-  const profConfig = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.psychologist;
+  const pType: ProfessionalType = resolveProfessionalType(
+    professional.professionalType || professional.role
+  );
+  const profConfig = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.physiotherapist;
+  const careCategory = resolveCareCategory(pType);
   const isAccepting = isProfessionalAcceptingPatients(professional);
   const isOwnProfile = currentUser?.id === professional.id;
   const sessionFee = professional.hourlyRate ?? profConfig.defaultRate;
 
-  const getTypeIcon = () => {
-    switch (pType) {
-      case 'pastor':
-        return <BookOpen className="w-4 h-4 text-amber-700 dark:text-amber-400" />;
-      case 'therapist':
-        return <Leaf className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />;
-      case 'psychoanalyst':
-        return <Compass className="w-4 h-4 text-purple-700 dark:text-purple-400" />;
-      case 'psychologist':
-      default:
-        return <Brain className="w-4 h-4 text-sky-700 dark:text-sky-400" />;
-    }
-  };
+  const getTypeIcon = () =>
+    careCategory === 'rehabilitation' ? (
+      <Activity className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+    ) : (
+      <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+    );
 
   // Resolved online care tools
   const activeToolIds =
@@ -695,7 +687,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     <span className="text-slate-300 dark:text-slate-700">·</span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      Sessão de {professional.sessionDuration || 50} min
+                      Sessão de {professional.sessionDuration || profConfig.defaultDuration} min
                     </span>
                     {avgRating && (
                       <>
@@ -720,7 +712,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
                       {professional.bio ||
-                        'Atendimento clínico humanizado, sigiloso e estruturado para acolher suas demandas com ética e clareza.'}
+                        'Atendimento especializado em reabilitação física, movimento e saúde integrativa com base em evidências.'}
                     </p>
                   </div>
                 )}
@@ -728,7 +720,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 pt-1">
                   <span className="inline-flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Sigilo LGPD & CFP
+                    Sigilo LGPD & Ética Profissional
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Video className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
@@ -849,7 +841,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               </h3>
               <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
                 {professional.bio ||
-                  'Profissional dedicado ao acolhimento humano, escuta qualificada e cuidado ético em saúde emocional e desenvolvimento pessoal.'}
+                  'Profissional dedicado à reabilitação funcional, promoção de movimento seguro, saúde e bem-estar físico com rigor ético.'}
               </p>
             </div>
 
@@ -1067,9 +1059,9 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     Credenciais & Ética Verificadas na Plataforma
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {pType === 'psychologist' && (professional.crp || professional.registrationNumber)
-                      ? `Atuação regulamentada junto ao Conselho Regional de Psicologia (${professional.crp || professional.registrationNumber}), seguindo integralmente o Código de Ética Profissional e a Resolução CFP nº 011/2018.`
-                      : `Atuação verificada na categoria ${profConfig.categoryLabel} com compromisso de sigilo, acolhimento humanizado e boas práticas clínicas.`}
+                    {(professional.crp || professional.registrationNumber)
+                      ? `Atuação com registro profissional ativo (${professional.crp || professional.registrationNumber}), seguindo integralmente o Código de Ética do conselho de classe (COFFITO/CREF/CRN/CFFa) e a LGPD.`
+                      : `Atuação verificada na categoria ${profConfig.categoryLabel} com compromisso de sigilo, avaliação individualizada e boas práticas clínicas.`}
                   </p>
                   {isOwnProfile && onEditOwnProfile && (
                     <button
@@ -1223,7 +1215,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                         type="text"
                         value={newCareType}
                         onChange={e => setNewCareType(e.target.value)}
-                        placeholder="Tipo de atendimento (ex: Psicoterapia, Terapia de Casal)"
+                        placeholder="Tipo de atendimento (ex: Fisioterapia Ortopédica, Quiropraxia, Personal)"
                         className="px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                       />
                       <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
@@ -1422,7 +1414,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 <Lock className="w-3.5 h-3.5" />
-                Sigilo CFP & LGPD
+                Sigilo Clínico & LGPD
               </span>
             </div>
 
@@ -1528,7 +1520,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   </span>
                 </div>
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                  {professional.sessionDuration || 50} min · On-line{linkedUnit || hasCustomInPerson ? ' / Presencial' : ''}
+                  {professional.sessionDuration || profConfig.defaultDuration} min · On-line{linkedUnit || hasCustomInPerson ? ' / Presencial' : ''}
                 </span>
               </div>
 
@@ -1644,8 +1636,8 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 onClick={handleAgendarClick}
                 data-testid="public-profile-book-button"
                 className={`w-full py-3.5 px-4 text-sm font-bold text-white rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                  pType === 'pastor'
-                    ? 'bg-amber-700 hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500'
+                  careCategory === 'wellness'
+                    ? 'bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500'
                     : 'bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500'
                 }`}
               >
@@ -1671,7 +1663,9 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
       <div className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-4 shadow-lg">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-            {selectedTime ? `${formatDateBR(selectedDate)} · ${selectedTime}` : 'Sessão 50 min'}
+            {selectedTime
+              ? `${formatDateBR(selectedDate)} · ${selectedTime}`
+              : `Sessão ${professional.sessionDuration || profConfig.defaultDuration} min`}
           </span>
           <span className="text-base font-bold text-slate-900 dark:text-white tabular-nums">
             R$ {sessionFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -1682,8 +1676,8 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
           disabled={!isAccepting}
           onClick={handleAgendarClick}
           className={`px-6 py-2.5 text-sm font-bold text-white rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 ${
-            pType === 'pastor'
-              ? 'bg-amber-700 hover:bg-amber-800'
+            careCategory === 'wellness'
+              ? 'bg-emerald-700 hover:bg-emerald-800'
               : 'bg-sky-700 hover:bg-sky-800'
           }`}
         >

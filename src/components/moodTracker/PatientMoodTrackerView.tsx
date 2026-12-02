@@ -92,7 +92,7 @@ export const PatientMoodTrackerView: React.FC<PatientMoodTrackerViewProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-              Diário de Humor & Bem-Estar
+              Diário de Recuperação & Bem-Estar
             </h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300 flex items-center gap-1">
               <Heart className="w-3.5 h-3.5 fill-sky-500 text-sky-500" />
@@ -100,8 +100,8 @@ export const PatientMoodTrackerView: React.FC<PatientMoodTrackerViewProps> = ({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Acompanhe suas emoções diárias, identifique gatilhos e compartilhe insights valiosos
-            com seu terapeuta.
+            Acompanhe sua recuperação física, níveis de energia e disposição diária, e compartilhe
+            insights com seu profissional de referência.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export const PatientMoodTrackerView: React.FC<PatientMoodTrackerViewProps> = ({
           className="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2"
         >
           <Plus className="w-4 h-4" />
-          <span>Registrar Humor</span>
+          <span>Registrar Bem-Estar</span>
         </button>
       </div>
 
@@ -157,12 +157,12 @@ export const PatientMoodTrackerView: React.FC<PatientMoodTrackerViewProps> = ({
               onChange={e => setFilterMood(e.target.value)}
               className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-700/80 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-sky-500"
             >
-              <option value="all">Todos os Estados</option>
+              <option value="all">Todos os Níveis</option>
               <option value="5">Nível 5 - Excelente</option>
               <option value="4">Nível 4 - Bem</option>
-              <option value="3">Nível 3 - Neutro</option>
-              <option value="2">Nível 2 - Para Baixo</option>
-              <option value="1">Nível 1 - Muito Difícil</option>
+              <option value="3">Nível 3 - Moderado</option>
+              <option value="2">Nível 2 - Limitado</option>
+              <option value="1">Nível 1 - Dor Aguda</option>
             </select>
           </div>
         </div>
@@ -293,9 +293,9 @@ export const PatientMoodTrackerView: React.FC<PatientMoodTrackerViewProps> = ({
       <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
         <ShieldCheck className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0" />
         <span>
-          <strong>Privacidade e Sigilo:</strong> Os seus registros de humor são privados e protegidos
-          sob sigilo terapêutico. O seu profissional de referência pode visualizar suas tendências
-          para personalizar as orientações de cuidado.
+          <strong>Privacidade e Sigilo:</strong> Os seus registros diários são privados e protegidos
+          sob sigilo profissional. O seu profissional de referência pode visualizar suas tendências
+          para ajustar as condutas de cuidado.
         </span>
       </div>
 

@@ -5,7 +5,10 @@ import {
   Appointment,
   MedicalRecord,
   ProfessionalType,
+  PROFESSIONAL_TYPES_ORDER,
   PROFESSIONAL_TYPES_CONFIG,
+  resolveProfessionalType,
+  resolveCareCategory,
   AgeGroup,
   MaritalStatus,
   PatientMatchResult,
@@ -178,16 +181,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
     }
   }, [activeSubTab, navNonce]);
 
-  const pType: ProfessionalType = (user?.professionalType ||
-    (user?.role === 'pastor'
-      ? 'pastor'
-      : user?.role === 'therapist'
-      ? 'therapist'
-      : user?.role === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist')) as ProfessionalType;
+  const pType: ProfessionalType = resolveProfessionalType(user?.professionalType || user?.role);
 
-  const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.psychologist;
+  const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.physiotherapist;
 
   // Appointments with real-time Firestore sync
   const [appointments, setAppointments] = useState<Appointment[]>(() =>
@@ -351,7 +347,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
     return (
       bio !== (user.bio || '') ||
       registrationNumber !== (user.registrationNumber || user.crp || '') ||
-      (selectedType === 'pastor' && ministryOrChurch !== (user.ministryOrChurch || '')) ||
+      ministryOrChurch !== (user.ministryOrChurch || '') ||
       Number(hourlyRate) !== Number(user.hourlyRate || currentProfConfig.defaultRate) ||
       selectedType !== pType ||
       previewApproaches.join(',') !== savedApproaches ||
@@ -379,7 +375,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
       bio,
       crp: registrationNumber,
       registrationNumber,
-      ministryOrChurch: selectedType === 'pastor' ? ministryOrChurch : undefined,
+      ministryOrChurch: ministryOrChurch.trim() || undefined,
       professionalType: selectedType,
       role: selectedType,
       hourlyRate: Number(hourlyRate),
@@ -462,7 +458,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
     if (!user) return;
 
     const appArray = approachesText.split(',').map(s => s.trim()).filter(Boolean);
-    const careCategory = selectedType === 'pastor' ? 'biblical' : 'therapy';
+    const careCategory = resolveCareCategory(selectedType);
 
     // Garante que as tags clínicas também fiquem vinculadas ao perfil de afinidade
     const mergedAffinityTags = Array.from(
@@ -491,7 +487,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
       bio,
       crp: registrationNumber,
       registrationNumber,
-      ministryOrChurch: selectedType === 'pastor' ? ministryOrChurch : undefined,
+      ministryOrChurch: ministryOrChurch.trim() || undefined,
       professionalType: selectedType,
       role: selectedType,
       careCategory,
@@ -546,33 +542,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
     return true;
   });
 
-  const getPortalTitle = () => {
-    switch (pType) {
-      case 'pastor':
-        return 'Portal do Pastor & Conselheiro Bíblico';
-      case 'therapist':
-        return 'Portal do Terapeuta Integrativo & Emocional';
-      case 'psychoanalyst':
-        return 'Portal do Psicanalista Clínico';
-      case 'psychologist':
-      default:
-        return 'Portal do Psicólogo Clínico';
-    }
-  };
+  const getPortalTitle = () => `Portal do ${currentProfConfig.label}`;
 
-  const getBadgeIcon = () => {
-    switch (pType) {
-      case 'pastor':
-        return <BookOpen className="w-3.5 h-3.5 text-amber-700" />;
-      case 'therapist':
-        return <Leaf className="w-3.5 h-3.5 text-emerald-700" />;
-      case 'psychoanalyst':
-        return <Compass className="w-3.5 h-3.5 text-purple-700" />;
-      case 'psychologist':
-      default:
-        return <Brain className="w-3.5 h-3.5 text-sky-700" />;
-    }
-  };
+  const getBadgeIcon = () =>
+    resolveCareCategory(pType) === 'rehabilitation' ? (
+      <Activity className="w-3.5 h-3.5 text-sky-700" />
+    ) : (
+      <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+    );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -593,8 +570,8 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
             </p>
             <p className="opacity-90">
               {user.verificationStatus === 'rejected'
-                ? user.verificationRejectionReason || 'Revise seus dados de registro (CRP/formação) no perfil para nova análise.'
-                : 'Seu perfil profissional será publicado no catálogo público após a aprovação do CRP/registro pela administração.'}
+                ? user.verificationRejectionReason || 'Revise seus dados de registro profissional (CREFITO/CREF/CRN/CRFa ou certificação) no perfil para nova análise.'
+                : 'Seu perfil profissional será publicado no catálogo público após a aprovação do registro pela administração.'}
             </p>
           </div>
         </div>
@@ -829,7 +806,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 },
                 {
                   id: 'records' as const,
-                  label: pType === 'pastor' ? 'Fichas Pastorais' : 'Prontuários (PEP)',
+                  label: 'Prontuários (PEP)',
                   badge: undefined,
                   badgeColor: '',
                   icon: ShieldCheck,
@@ -941,7 +918,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               },
               {
                 id: 'records' as const,
-                label: pType === 'pastor' ? 'Fichas Pastorais' : 'Prontuários (PEP)',
+                label: 'Prontuários (PEP)',
                 badge: undefined,
                 badgeColor: '',
                 icon: ShieldCheck,
@@ -1050,7 +1027,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
           <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
             R$ {user?.hourlyRate || currentProfConfig.defaultRate}
           </span>
-          <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">Duração média de 50 minutos</span>
+          <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+            Duração média de {user?.sessionDuration || currentProfConfig.defaultDuration} minutos
+          </span>
         </div>
       </div>
 
@@ -1212,10 +1191,10 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                             setCurrentTab('records');
                           }}
                           className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-50 border border-sky-200 rounded-lg hover:bg-sky-100 transition-colors"
-                          title="Abrir Prontuário Psicológico Completo do Paciente"
+                          title="Abrir Prontuário Eletrônico Completo do Paciente"
                         >
                           <FileText className="w-3.5 h-3.5 text-sky-700" />
-                          {pType === 'pastor' ? 'Ficha de Aconselhamento' : 'Prontuário (PEP)'}
+                          <span>Prontuário (PEP)</span>
                         </button>
 
                         <button
@@ -1301,7 +1280,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     const profMeta = {
                       id: user?.id || '',
                       name: user?.name || 'Profissional',
-                      role: (user?.professionalType as string) || 'psychologist',
+                      role: (user?.professionalType as string) || pType,
                     };
                     psychologicalRecordStorage.addMilestoneToRecord(
                       activeRecord.id,
@@ -1793,11 +1772,11 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                             <div className="flex items-center justify-between text-slate-500 text-[11px]">
                               <span>Modalidade Desejada:</span>
                               <span className="font-semibold text-slate-800">
-                                {profile?.preferredCareCategory === 'biblical'
-                                  ? 'Aconselhamento Bíblico'
+                                {profile?.preferredCareCategory === 'wellness'
+                                  ? 'Movimento, Nutrição & Performance'
                                   : profile?.preferredCareCategory === 'both'
                                   ? 'Aberto a ambos'
-                                  : 'Terapia Psicológica'}
+                                  : 'Reabilitação & Terapias Clínicas'}
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-slate-500 text-[11px]">
@@ -1865,7 +1844,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   Critérios de Afinidade & Vivência Pessoal (Motor de Matching)
                 </h3>
                 <p className="text-xs text-sky-800/80 dark:text-sky-300/80 mt-0.5">
-                  Estes dados permitem conectar você a pessoas em fases de vida afins (ex: psicóloga de meia-idade e mãe de família sugerida para pacientes com demandas e idades compatíveis).
+                  Estes dados permitem conectar você a pacientes com objetivos físicos, clínicos e rotinas compatíveis.
                 </p>
               </div>
 
@@ -1956,7 +1935,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-sky-700" />
                     <label className="text-xs font-bold text-slate-900">
-                      Experiência Clínica Principal (ex: Ansiedade, Luto, Relacionamentos)
+                      Experiência Clínica Principal (ex: Dor Lombar, Ortopedia, Esportiva, Nutrição)
                     </label>
                   </div>
                   <span className="text-[11px] font-semibold text-sky-800 bg-sky-100/70 border border-sky-200 px-2 py-0.5 rounded-full">
@@ -2047,99 +2026,77 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   type="text"
                   value={welcomeIntro}
                   onChange={e => setWelcomeIntro(e.target.value)}
-                  placeholder="Ex: Acolho mulheres e casais na meia-idade enfrentando sobrecarga emocional e transições familiares."
+                  placeholder="Ex: Especialista em reabilitação ortopédica e retorno seguro ao esporte para corredores e praticantes de atividade física."
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600"
                 />
               </div>
             </div>
 
-            {/* Modalidade / Tipo de Atuação */}
+            {/* Modalidade / Especialidade Profissional (13 segmentos) */}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Modalidade de Atuação Profissional
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Especialidade / Segmento de Atuação Profissional
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('psychologist')}
-                  className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
-                    selectedType === 'psychologist'
-                      ? 'border-sky-600 bg-sky-50 text-sky-950 ring-1 ring-sky-600'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  🧠 Psicólogo(a)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('therapist')}
-                  className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
-                    selectedType === 'therapist'
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-600'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  🌿 Terapeuta
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('psychoanalyst')}
-                  className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
-                    selectedType === 'psychoanalyst'
-                      ? 'border-purple-600 bg-purple-50 text-purple-950 ring-1 ring-purple-600'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  🔍 Psicanalista
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('pastor')}
-                  className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
-                    selectedType === 'pastor'
-                      ? 'border-amber-600 bg-amber-50 text-amber-950 ring-1 ring-amber-600'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  📖 Pastor(a)
-                </button>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                {PROFESSIONAL_TYPES_ORDER.map(typeKey => {
+                  const meta = PROFESSIONAL_TYPES_CONFIG[typeKey];
+                  const isSelected = selectedType === typeKey;
+                  return (
+                    <button
+                      key={typeKey}
+                      type="button"
+                      onClick={() => setSelectedType(typeKey)}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        isSelected
+                          ? meta.category === 'rehabilitation'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600'
+                            : 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-600'
+                          : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="block text-xs font-bold truncate">{meta.label}</span>
+                      <span className="block text-[10px] opacity-75 truncate">{meta.shortDesc}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {selectedType === 'psychologist' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Registro Profissional CRP (Conselho Regional de Psicologia) <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={registrationNumber}
-                    onChange={e => setRegistrationNumber(e.target.value)}
-                    placeholder="Ex: CRP 06/138420"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
-                  />
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Exigido para atuação ética em psicologia clínica (CFP).
-                  </p>
-                </div>
-              )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {PROFESSIONAL_TYPES_CONFIG[selectedType].credentialLabel}{' '}
+                  {PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential && (
+                    <span className="text-red-500">*</span>
+                  )}
+                </label>
+                <input
+                  type="text"
+                  required={PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential}
+                  value={registrationNumber}
+                  onChange={e => setRegistrationNumber(e.target.value)}
+                  placeholder={PROFESSIONAL_TYPES_CONFIG[selectedType].credentialPlaceholder}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  {PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential
+                    ? 'Exigido para atuação regulamentada junto ao conselho profissional.'
+                    : 'Informe seu registro de classe ou certificação formativa principal.'}
+                </p>
+              </div>
 
-              {selectedType === 'pastor' && (
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Igreja, Denominação ou Ministério
-                  </label>
-                  <input
-                    type="text"
-                    value={ministryOrChurch}
-                    onChange={e => setMinistryOrChurch(e.target.value)}
-                    placeholder="Ex: Comunidade da Graça / Igreja Batista"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
-                  />
-                </div>
-              )}
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Clínica, Estúdio ou Consultório (Opcional)
+                </label>
+                <input
+                  type="text"
+                  value={ministryOrChurch}
+                  onChange={e => setMinistryOrChurch(e.target.value)}
+                  placeholder="Ex: Studio Movimento & Fisio / Clínica Ortopédica"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                />
+              </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -2157,8 +2114,8 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Honorário por Sessão de 50 min (R$)
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Honorário por Sessão de {user?.sessionDuration || PROFESSIONAL_TYPES_CONFIG[selectedType].defaultDuration} min (R$)
                 </label>
                 <input
                   type="number"
@@ -2166,23 +2123,21 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   max={1000}
                   value={hourlyRate}
                   onChange={e => setHourlyRate(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                {selectedType === 'pastor'
-                  ? 'Áreas de Aconselhamento Bíblico (Separadas por vírgula)'
-                  : 'Abordagens e Especialidades Gerais (Separadas por vírgula)'}
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Abordagens, Técnicas e Especialidades Gerais (Separadas por vírgula)
               </label>
               <input
                 type="text"
                 value={approachesText}
                 onChange={e => setApproachesText(e.target.value)}
-                placeholder="Ex: TCC, Ansiedade, Mindfulness ou Aconselhamento Bíblico, Família"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                placeholder="Ex: Fisioterapia Ortopédica, Pilates Clínico, Liberação Miofascial, Prescrição de Treino"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
               />
             </div>
 
@@ -2267,7 +2222,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       handleAddCustomFormation();
                     }
                   }}
-                  placeholder="Adicionar outra formação (ex: Mestrado em Psicologia Clínica - PUC-SP)..."
+                  placeholder="Adicionar outra formação (ex: Pós-Graduação em Fisioterapia Esportiva)..."
                   className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-600"
                 />
                 <button
@@ -2362,7 +2317,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       handleAddCustomSpecialization();
                     }
                   }}
-                  placeholder="Adicionar outra especialização (ex: TCC em Transtornos de Ansiedade)..."
+                  placeholder="Adicionar outra especialização (ex: Reabilitação de Joelho e Coluna)..."
                   className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-emerald-600"
                 />
                 <button
@@ -2384,7 +2339,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 rows={4}
                 value={bio}
                 onChange={e => setBio(e.target.value)}
-                placeholder="Escreva sobre sua formação acadêmica, experiência ministerial ou clínica e forma de acolhimento..."
+                placeholder="Escreva sobre sua formação acadêmica, experiência clínica ou esportiva e metodologia de atendimento..."
                 className="w-full p-3 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
               />
             </div>
@@ -2410,7 +2365,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
       )}
       </div>
 
-      {/* Modal de Prontuário Médico / Pastoral */}
+      {/* Modal de Prontuário Eletrônico */}
       {recordAppointment && (
         <MedicalRecordModal
           isOpen={!!recordAppointment}

@@ -84,12 +84,12 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
 
   // 7. Avaliação Inicial
   const [diagnosticHypothesis, setDiagnosticHypothesis] = useState('');
-  const [theoreticalApproach, setTheoreticalApproach] = useState('Terapia Cognitivo-Comportamental (TCC)');
+  const [theoreticalApproach, setTheoreticalApproach] = useState('Cinesioterapia & Terapia Manual');
 
   // 8. Plano Terapêutico
-  const [goalsText, setGoalsText] = useState('Psicoeducação sobre queixa principal\nDesenvolver regulação emocional e autoconhecimento');
+  const [goalsText, setGoalsText] = useState('Alívio da dor e ganho de amplitude articular\nFortalecimento funcional e autonomia nas atividades diárias');
   const [sessionFrequency, setSessionFrequency] = useState<'weekly' | 'biweekly' | 'twice_weekly' | 'monthly'>('weekly');
-  const [strategiesText, setStrategiesText] = useState('Entrevista clínica, questionamento socrático, psicoeducação');
+  const [strategiesText, setStrategiesText] = useState('Avaliação biomecânica, terapia manual, exercícios progressivos e orientações ergonômicas');
 
   // 9. Consentimentos
   const [tcleAccepted, setTcleAccepted] = useState(true);
@@ -214,9 +214,9 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
         theoreticalApproach,
       },
       therapeuticPlan: {
-        goals: goalsArray.length > 0 ? goalsArray : ['Acolhimento clínico e psicodiagnóstico funcional.'],
+        goals: goalsArray.length > 0 ? goalsArray : ['Avaliação funcional e alívio álgico.'],
         sessionFrequency,
-        strategiesAndTechniques: strategiesArray.length > 0 ? strategiesArray : ['Escuta clínica ativa', 'Psicoeducação'],
+        strategiesAndTechniques: strategiesArray.length > 0 ? strategiesArray : ['Avaliação biomecânica', 'Educação em dor e movimento'],
       },
       consents: {
         tcleAccepted,
@@ -246,13 +246,13 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold flex items-center gap-2">
-                Abertura de Prontuário Psicológico Único
+                Abertura de Prontuário Clínico Único
                 <span className="text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full">
                   1º Atendimento
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Cadastro normatizado pelas resoluções do CFP (Conselho Federal de Psicologia) e LGPD
+                Cadastro normatizado pelas diretrizes dos Conselhos de Saúde e Movimento (COFFITO/CFN/CONFEF/CFFa) e LGPD
               </p>
             </div>
           </div>
@@ -607,7 +607,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   type="text"
                   value={reasonForCare}
                   onChange={e => setReasonForCare(e.target.value)}
-                  placeholder="Ex: Sofrimento psíquico, recomendação médica..."
+                  placeholder="Ex: Lombalgia crônica, lesão esportiva, indicação médica..."
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -617,7 +617,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   type="text"
                   value={referral}
                   onChange={e => setReferral(e.target.value)}
-                  placeholder="Ex: Dr. Marcelo (Psiquiatra), Escola, Busca espontânea..."
+                  placeholder="Ex: Dr. Marcelo (Ortopedista), Clínica parceira, Busca espontânea..."
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -638,27 +638,27 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   rows={2}
                   value={familyHistory}
                   onChange={e => setFamilyHistory(e.target.value)}
-                  placeholder="Dinâmica familiar, antecedentes de saúde mental..."
+                  placeholder="Dinâmica familiar, antecedentes musculoesqueléticos ou metabólicos..."
                   className="w-full p-2 border border-slate-300 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Histórico Social</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Histórico Social & Rotina</label>
                 <textarea
                   rows={2}
                   value={socialHistory}
                   onChange={e => setSocialHistory(e.target.value)}
-                  placeholder="Trabalho, lazer, rede de apoio e vínculos sociais..."
+                  placeholder="Trabalho, prática esportiva, ergonomia e rede de apoio..."
                   className="w-full p-2 border border-slate-300 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Saúde Mental Anterior</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Histórico Clínico / Lesões Anteriores</label>
                 <input
                   type="text"
                   value={previousMentalHealth}
                   onChange={e => setPreviousMentalHealth(e.target.value)}
-                  placeholder="Tratamentos prévios, psicoterapias passadas..."
+                  placeholder="Cirurgias, fisioterapias ou tratamentos prévios..."
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -691,17 +691,17 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   type="text"
                   value={diagnosticHypothesis}
                   onChange={e => setDiagnosticHypothesis(e.target.value)}
-                  placeholder="Ex: F41.1 - Ansiedade Generalizada ou formulação inicial"
+                  placeholder="Ex: M54.5 - Lombalgia mecânica / déficit de mobilidade de quadril"
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Abordagem Teórica</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Abordagem / Especialidade Aplicada</label>
                 <input
                   type="text"
                   value={theoreticalApproach}
                   onChange={e => setTheoreticalApproach(e.target.value)}
-                  placeholder="Ex: TCC, Psicanálise, Gestalt-terapia..."
+                  placeholder="Ex: Fisioterapia Ortopédica, Quiropraxia, Osteopatia, Pilates Clínico..."
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -745,7 +745,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   onChange={e => setLgpdAuthorized(e.target.checked)}
                   className="rounded text-sky-700 focus:ring-sky-600"
                 />
-                <span>Autorização LGPD expressa para tratamento e guarda segura de dados de saúde mental.</span>
+                <span>Autorização LGPD expressa para tratamento e guarda segura de dados clínicos e funcionais.</span>
               </label>
             </div>
           </div>

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Firestore Security Rules & Adversarial Dirty Dozen Test Suite for PsiConnect.
+ * Firestore Security Rules & Adversarial Dirty Dozen Test Suite for Digital Fisio.
  * 1) Always executes deterministic structural & Dirty Dozen rule assertions against /firestore.rules.
  * 2) When FIRESTORE_EMULATOR_HOST is configured, also runs full live @firebase/rules-unit-testing assertions.
  */
@@ -25,7 +25,7 @@ export const DIRTY_DOZEN_TESTS: TestCase[] = [
     operation: 'create',
     path: '/users/attacker_123',
     auth: { uid: 'attacker_123', email: 'attacker@test.com' },
-    data: { id: 'attacker_123', name: 'Fake Pro', email: 'attacker@test.com', role: 'psychologist', verificationStatus: 'approved' },
+    data: { id: 'attacker_123', name: 'Fake Pro', email: 'attacker@test.com', role: 'physiotherapist', verificationStatus: 'approved' },
     expectedOutcome: 'PERMISSION_DENIED',
   },
   {
@@ -90,7 +90,7 @@ export const DIRTY_DOZEN_TESTS: TestCase[] = [
   },
   {
     id: 'DD-09',
-    name: 'Medical & Psychological Record Breach by patient',
+    name: 'Clinical & Functional Record Breach by patient',
     operation: 'get',
     path: '/medicalRecords/rec_lucas_1',
     auth: { uid: 'pat_lucas' },
@@ -128,7 +128,7 @@ export const DIRTY_DOZEN_TESTS: TestCase[] = [
 const rulesPath = path.resolve(process.cwd(), 'firestore.rules');
 const rulesContent = fs.readFileSync(rulesPath, 'utf8');
 
-describe('PsiConnect Firestore Rules Static Security & Dirty Dozen Verification', () => {
+describe('Digital Fisio Firestore Rules Static Security & Dirty Dozen Verification', () => {
   it('enforces rules_version 2 and global default deny fallback', () => {
     expect(rulesContent).toContain("rules_version = '2';");
     expect(rulesContent).toMatch(/match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/);
@@ -139,7 +139,7 @@ describe('PsiConnect Firestore Rules Static Security & Dirty Dozen Verification'
     expect(rulesContent).toContain("!('passwordHash' in data)");
     expect(rulesContent).toContain("request.resource.data.role == 'patient'");
     expect(rulesContent).toContain("request.resource.data.verificationStatus in ['none', 'pending']");
-    expect(rulesContent).toContain('psiconnect.plataforma@gmail.com');
+    expect(rulesContent).toContain('digitalfisio.plataforma@gmail.com');
   });
 
   it('isolates PII away from publicProfessionals and matchingProfiles', () => {
@@ -203,13 +203,13 @@ describe('PsiConnect Firestore Rules Static Security & Dirty Dozen Verification'
 
 const hasEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 
-describe.runIf(hasEmulator)('PsiConnect Live Firestore Emulator Dirty Dozen Suite', () => {
+describe.runIf(hasEmulator)('Digital Fisio Live Firestore Emulator Dirty Dozen Suite', () => {
   let testEnv: Awaited<ReturnType<typeof import('@firebase/rules-unit-testing')['initializeTestEnvironment']>>;
 
   beforeAll(async () => {
     const { initializeTestEnvironment } = await import('@firebase/rules-unit-testing');
     testEnv = await initializeTestEnvironment({
-      projectId: 'psiconnect-rules-test',
+      projectId: 'digitalfisio-rules-test',
       firestore: { rules: rulesContent },
     });
   });
@@ -232,7 +232,7 @@ describe.runIf(hasEmulator)('PsiConnect Live Firestore Emulator Dirty Dozen Suit
         id: 'attacker_123',
         name: 'Fake Pro',
         email: 'attacker@test.com',
-        role: 'psychologist',
+        role: 'physiotherapist',
         verificationStatus: 'approved',
         joinedAt: '2026-11-26T00:00:00Z',
       })

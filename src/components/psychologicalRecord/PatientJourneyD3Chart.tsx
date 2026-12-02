@@ -59,7 +59,7 @@ const MILESTONE_CATEGORIES: Record<
     icon: '🌿',
   },
   insight: {
-    label: 'Insight & Psicoeducação',
+    label: 'Educação em Dor & Movimento',
     color: 'text-sky-700',
     bg: 'bg-sky-50',
     border: 'border-sky-200',
@@ -625,7 +625,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
                 <strong>Hipótese Diagnóstica:</strong>{' '}
                 {record.initialAssessment?.diagnosticHypothesis || 'Em investigação clínica'} ·{' '}
                 <strong>Abordagem:</strong>{' '}
-                {record.initialAssessment?.theoreticalApproach || 'TCC Integrada'} ·{' '}
+                {record.initialAssessment?.theoreticalApproach || 'Reabilitação Integrada'} ·{' '}
                 <strong>Início:</strong> {startDate} ({daysInTherapy} dias de jornada)
               </p>
             </div>
@@ -746,7 +746,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
               Trajetória Clínica Interativa (Visualização D3)
             </h3>
             <p className="text-xs text-slate-500">
-              Passe o mouse pelos pontos para inspecionar técnicas, estado emocional e marcos terapêuticos.
+              Passe o mouse pelos pontos para inspecionar condutas, estado funcional e marcos terapêuticos.
             </p>
           </div>
 
@@ -881,7 +881,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
 
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
-                    Estado Emocional:
+                    Estado Funcional:
                   </span>
                   <span className="text-slate-200 line-clamp-2">
                     {hoveredPoint.session.emotionalState}
@@ -953,7 +953,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
               <span className="font-bold text-slate-700 uppercase tracking-wider text-[10px] block">
-                Estado Emocional & Observações:
+                Estado Funcional & Observações:
               </span>
               <p className="text-slate-800 leading-relaxed font-sans">{selectedSession.emotionalState}</p>
               {selectedSession.evolutionNotes && (
@@ -965,10 +965,10 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
 
             <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
               <span className="font-bold text-slate-700 uppercase tracking-wider text-[10px] block">
-                Intervenções & Técnicas:
+                Intervenções & Condutas:
               </span>
               <p className="text-slate-800 leading-relaxed font-sans">
-                {selectedSession.interventions || 'Intervenções de acolhimento e escuta terapêutica.'}
+                {selectedSession.interventions || 'Condutas clínicas de avaliação e acompanhamento funcional.'}
               </p>
               {selectedSession.nextSessionTasks && (
                 <div className="pt-1.5 border-t border-slate-100 text-[11px] text-sky-800">
@@ -1151,7 +1151,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
                   required
                   value={newMilestoneTitle}
                   onChange={e => setNewMilestoneTitle(e.target.value)}
-                  placeholder="Ex: Primeira apresentação corporativa sem crise de pânico"
+                  placeholder="Ex: Corrida de 5km sem dor no joelho / Retorno completo ao trabalho"
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                 />
               </div>

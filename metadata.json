@@ -1,6 +1,6 @@
 {
-  "name": "PsiConnect - Assistência Psicológica, Terapias & Aconselhamento Bíblico",
-  "description": "Plataforma abrangente conectando psicólogos, terapeutas, psicanalistas e pastores para terapia emocional, comportamental e aconselhamento bíblico.",
+  "name": "Digital Fisio - Fisioterapia, Reabilitação Física & Saúde Integrada",
+  "description": "Plataforma multidisciplinar conectando fisioterapeutas, quiropraxistas, terapeutas ocupacionais, massoterapeutas, acupunturistas, personal trainers, fisiologistas, nutricionistas, podólogos, fonoaudiólogos, avaliadores físicos, instrutores de yoga e osteopatas.",
   "requestFramePermissions": [
     "camera",
     "microphone"

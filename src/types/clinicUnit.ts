@@ -50,12 +50,12 @@ export interface CareTypeOption {
 }
 
 export const CARE_TYPE_OPTIONS: CareTypeOption[] = [
-  { id: 'presencial', label: 'Atendimento Presencial', badge: 'Presencial', description: 'Consultórios individuais com isolamento e poltronas ergonômicas' },
-  { id: 'teleconsulta', label: 'Salas para Teleconsulta', badge: 'Teleatendimento', description: 'Isolamento acústico certificado, iluminação softbox e internet dedicada' },
-  { id: 'infantil_atipicidades', label: 'Infantil / Atipicidades', badge: 'Neurodivergências', description: 'Salas de ludoterapia, recursos sensoriais para TEA, TDAH e neurodesenvolvimento' },
-  { id: 'casal_familia', label: 'Terapia de Casal e Família', badge: 'Casal / Família', description: 'Espaço planejado para sessões conjuntas e mediação de conflitos' },
-  { id: 'grupo', label: 'Psicoterapia em Grupo', badge: 'Grupos Terapêuticos', description: 'Salas amplas com disposição em círculo para rodas de conversa e oficinas' },
-  { id: 'plantao_acolhimento', label: 'Plantão de Acolhimento Imediato', badge: 'Acolhimento', description: 'Sala de triagem e acolhimento em crises emocionais agudas' },
+  { id: 'presencial', label: 'Atendimento Presencial & Consultório', badge: 'Presencial', description: 'Salas equipadas com macas elétricas, avaliação postural e recursos eletrotermofototerápicos' },
+  { id: 'teleconsulta', label: 'Salas para Teleatendimento / Teleconsultoria', badge: 'Teleatendimento', description: 'Espaço reservado com iluminação ampla para orientação de exercícios, postura e nutrição online' },
+  { id: 'infantil_atipicidades', label: 'Reabilitação Pediátrica & Neurodesenvolvimento', badge: 'Pediátrico / Neuro', description: 'Tatames, integração sensorial, terapia ocupacional e fonoaudiologia especializada' },
+  { id: 'casal_familia', label: 'Estúdio de Pilates, Yoga & Cinesioterapia', badge: 'Pilates & Yoga', description: 'Equipamentos de Pilates clínico, barras, tapetes e ambiente para mobilidade e respiração' },
+  { id: 'grupo', label: 'Treinamento Funcional & Grupos Terapêuticos', badge: 'Performance & Grupos', description: 'Área para treinamento de força, recuperação esportiva e avaliação física' },
+  { id: 'plantao_acolhimento', label: 'Pronto Atendimento de Dor Aguda & Recovery', badge: 'Alívio & Recovery', description: 'Atendimento rápido para travamentos agudos de coluna, quiropraxia, osteopatia e liberação miofascial' },
 ];
 
 export interface ClinicUnit {
@@ -65,8 +65,8 @@ export interface ClinicUnit {
   tradeName: string; // Nome Fantasia
   legalName: string; // Razão Social
   cnesNumber?: string; // Número do CNES (opcional/obrigatório conforme regra)
-  technicalLeadName: string; // Psicólogo Responsável Técnico - Nome
-  technicalLeadCrp: string; // Psicólogo Responsável Técnico - CRP/UF
+  technicalLeadName: string; // Profissional Responsável Técnico - Nome
+  technicalLeadCrp: string; // Registro do Responsável Técnico (CREFITO/CREF/CRN/CRFa)
 
   // 2. Contato e Mídias
   landlinePhone?: string; // Telefone Fixo (com máscara)

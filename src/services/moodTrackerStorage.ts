@@ -1,6 +1,12 @@
 import { MoodEntry, MoodLevel, MoodConfig } from '../types/mood';
 import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
-import { db, OperationType, handleFirestoreError, stripUndefinedDeep } from './firebase';
+import {
+  db,
+  isFirebaseConfigured,
+  OperationType,
+  handleFirestoreError,
+  stripUndefinedDeep,
+} from './firebase';
 import {
   collection,
   doc,
@@ -12,13 +18,14 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 
+const STORAGE_KEY = 'digitalfisio_recovery_diary_v1';
 const LEGACY_STORAGE_KEY = 'psiconnect_mood_entries_v1';
 
 export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   5: {
     level: 5,
     label: 'Excelente',
-    sublabel: 'Radiante, motivado e em alta energia',
+    sublabel: 'Sem dor, alta mobilidade e disposição plena',
     emoji: '✨',
     iconName: 'Laugh',
     color: '#10b981',
@@ -30,7 +37,7 @@ export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   4: {
     level: 4,
     label: 'Bem',
-    sublabel: 'Positivo, tranquilo e equilibrado',
+    sublabel: 'Desconforto mínimo, boa amplitude de movimento',
     emoji: '😊',
     iconName: 'Smile',
     color: '#0284c7',
@@ -41,8 +48,8 @@ export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   },
   3: {
     level: 3,
-    label: 'Neutro',
-    sublabel: 'Estável, dia normal sem grandes oscilações',
+    label: 'Moderado',
+    sublabel: 'Rigidez leve ou fadiga controlada no dia',
     emoji: '😐',
     iconName: 'Meh',
     color: '#6366f1',
@@ -53,8 +60,8 @@ export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   },
   2: {
     level: 2,
-    label: 'Para Baixo',
-    sublabel: 'Cansaço, desânimo ou melancolia',
+    label: 'Limitado',
+    sublabel: 'Dor perceptível ou restrição funcional pontual',
     emoji: '😔',
     iconName: 'Frown',
     color: '#f59e0b',
@@ -65,8 +72,8 @@ export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   },
   1: {
     level: 1,
-    label: 'Muito Difícil',
-    sublabel: 'Ansiedade intensa, angústia ou crise',
+    label: 'Dor Aguda',
+    sublabel: 'Dor intensa, travamento ou crise de desconforto',
     emoji: '🌧️',
     iconName: 'CloudRain',
     color: '#ef4444',
@@ -78,33 +85,33 @@ export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
 };
 
 export const COMMON_FEELINGS = [
-  'Em Paz',
-  'Grato',
-  'Esperançoso',
-  'Confiante',
-  'Ansioso',
-  'Cansado',
-  'Sobrecarregado',
-  'Estressado',
-  'Focado',
-  'Triste',
-  'Irritado',
-  'Solitário',
-  'Aliviado',
-  'Acolhido',
+  'Sem Dor',
+  'Com Mobilidade',
+  'Recuperado(a)',
+  'Energizado(a)',
+  'Dor Leve',
+  'Rigidez Matinal',
+  'Fadiga Muscular',
+  'Tensão Cervical/Lombar',
+  'Focado(a)',
+  'Desconforto Articular',
+  'Tensionado(a)',
+  'Relaxado(a)',
+  'Aliviado(a)',
+  'Motivado(a)',
 ];
 
 export const INFLUENCE_FACTORS = [
-  'Terapia / Aconselhamento',
+  'Fisioterapia / Reabilitação',
+  'Treino / Exercício Físico',
   'Sono',
-  'Trabalho / Estudos',
-  'Família',
-  'Relacionamento',
-  'Espiritualidade / Oração',
-  'Atividade Física',
-  'Alimentação',
-  'Lazer / Descanso',
-  'Finanças',
+  'Postura / Ergonomia',
+  'Alongamento / Yoga',
+  'Alimentação & Hidratação',
+  'Trabalho / Esforço Repetitivo',
+  'Descanso / Recovery',
+  'Quiropraxia / Terapia Manual',
+  'Estresse Corporal',
 ];
 
 type MoodListener = (entries: MoodEntry[]) => void;
@@ -118,12 +125,41 @@ class MoodTrackerStorage {
   constructor() {
     try {
       localStorage.removeItem(LEGACY_STORAGE_KEY);
+      if (!isFirebaseConfigured) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            this.entriesCache = parsed;
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  private persistLocally(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.entriesCache));
     } catch {
       // ignore
     }
   }
 
   public startAuthSync(uid: string): void {
+    if (!isFirebaseConfigured || !db) {
+      this.activeUid = uid;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        this.entriesCache = raw ? (JSON.parse(raw) as MoodEntry[]) : [];
+      } catch {
+        this.entriesCache = [];
+      }
+      this.notify();
+      return;
+    }
+
     if (this.activeUid === uid && this.unsub) return;
     this.stopAuthSync();
     this.activeUid = uid;
@@ -151,7 +187,9 @@ class MoodTrackerStorage {
       this.unsub = null;
     }
     this.activeUid = null;
-    this.entriesCache = [];
+    if (isFirebaseConfigured) {
+      this.entriesCache = [];
+    }
     this.notify();
   }
 
@@ -214,9 +252,13 @@ class MoodTrackerStorage {
 
     this.notify();
 
-    setDoc(doc(db, 'moodEntries', saved.id), saved, { merge: true }).catch(err => {
-      handleFirestoreError(err, OperationType.WRITE, `moodEntries/${saved.id}`);
-    });
+    if (isFirebaseConfigured && db) {
+      setDoc(doc(db, 'moodEntries', saved.id), saved, { merge: true }).catch(err => {
+        handleFirestoreError(err, OperationType.WRITE, `moodEntries/${saved.id}`);
+      });
+    } else {
+      this.persistLocally();
+    }
 
     return saved;
   }
@@ -225,9 +267,13 @@ class MoodTrackerStorage {
     this.entriesCache = this.entriesCache.filter(e => e.id !== id);
     this.notify();
 
-    deleteDoc(doc(db, 'moodEntries', id)).catch(err => {
-      handleFirestoreError(err, OperationType.DELETE, `moodEntries/${id}`);
-    });
+    if (isFirebaseConfigured && db) {
+      deleteDoc(doc(db, 'moodEntries', id)).catch(err => {
+        handleFirestoreError(err, OperationType.DELETE, `moodEntries/${id}`);
+      });
+    } else {
+      this.persistLocally();
+    }
   }
 
   public calculateStreak(patientId: string): number {

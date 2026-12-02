@@ -82,8 +82,8 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
   const latestScore = dataPoints.length > 0 ? dataPoints[dataPoints.length - 1].score : 0;
   const difference = latestScore - initialScore;
   const isImprovement = form.category === 'anxiety' || form.category === 'burnout'
-    ? difference < 0 // for anxiety/burnout, lower score is an improvement
-    : difference > 0; // for mood/wellbeing, higher score is an improvement
+    ? difference < 0 // for pain/fatigue scales, lower score is improvement
+    : difference > 0; // for recovery/mobility/adherence scales, higher score is improvement
 
   const handleMarkAsRead = async (submissionId: string) => {
     await clinicalFormStorage.markSubmissionAsRead(submissionId, professionalId);
@@ -153,12 +153,12 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
               </span>
             ) : isImprovement ? (
               <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                <TrendingDown className="w-4 h-4" />
-                {Math.abs(difference)} pts de alívio
+                {difference < 0 ? <TrendingDown className="w-4 h-4" /> : <TrendingUp className="w-4 h-4" />}
+                {Math.abs(difference)} pts de melhora
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                <TrendingUp className="w-4 h-4" />
+                {difference < 0 ? <TrendingDown className="w-4 h-4" /> : <TrendingUp className="w-4 h-4" />}
                 {Math.abs(difference)} pts de variação
               </span>
             )}
@@ -345,7 +345,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
-              <span>8-10: Nível severo / Crise</span>
+              <span>8-10: Nível severo / Limitação aguda</span>
             </span>
           </div>
         </div>
@@ -467,7 +467,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                     </div>
                     <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                       <Shield className="w-3.5 h-3.5" />
-                      Sigilo CFP nº 01/2009 & LGPD
+                      Sigilo Clínico &amp; LGPD
                     </span>
                   </div>
 

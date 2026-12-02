@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { isProfessionalRole, User } from '../types';
+import { isProfessionalRole, User, UserRole, PROFESSIONAL_TYPES_CONFIG, resolveProfessionalType } from '../types';
 import { clinicalFormStorage } from '../services/clinicalFormStorage';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
@@ -30,7 +30,7 @@ interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   onOpenLogin: () => void;
-  onOpenRegister: (role: 'patient' | 'psychologist') => void;
+  onOpenRegister: (role: UserRole) => void;
   onSelectArticle: (article: KnowledgeArticle) => void;
   onSelectProfessional: (professional: User) => void;
   onViewPublicProfile?: () => void;
@@ -102,16 +102,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const getProfessionalDisplayRole = () => {
     if (!user) return '';
-    if (user.role === 'pastor' || user.professionalType === 'pastor') {
-      return 'Pastor / Conselheiro Bíblico';
-    }
-    if (user.role === 'therapist' || user.professionalType === 'therapist') {
-      return user.registrationNumber ? `Terapeuta · ${user.registrationNumber.split(' ')[0]}` : 'Terapeuta';
-    }
-    if (user.role === 'psychoanalyst' || user.professionalType === 'psychoanalyst') {
-      return 'Psicanalista Clínico(a)';
-    }
-    return user.crp ? `Psicólogo(a) · ${user.crp.split(' ')[0]}` : 'Psicólogo(a)';
+    const pType = resolveProfessionalType(user.professionalType || user.role);
+    const cfg = PROFESSIONAL_TYPES_CONFIG[pType];
+    const reg = user.registrationNumber || user.crp;
+    return reg ? `${cfg.label} · ${reg.split(' ')[0]}` : cfg.label;
   };
 
   return (
@@ -174,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   <FileText className="w-4 h-4 shrink-0" />
-                  <span>{user.role === 'pastor' ? 'Aconselhamento' : 'Prontuários (PEP)'}</span>
+                  <span>Prontuários (PEP)</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('forms')}
@@ -245,7 +239,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   <Smile className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                  <span>Diário de Humor</span>
+                  <span>Diário de Recuperação</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('profile')}
@@ -472,7 +466,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }`}>
                             <Shield className="w-3.5 h-3.5" />
                           </div>
-                          <span>Verificação CRP (Admin)</span>
+                          <span>Verificação Profissional (Admin)</span>
                         </div>
                       </button>
                     )}
@@ -545,7 +539,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                          Buscar terapia emocional, comportamental ou aconselhamento bíblico.
+                          Buscar fisioterapia, reabilitação clínica, nutrição ou treinamento físico.
                         </p>
                       </div>
                     </button>
@@ -553,7 +547,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       onClick={() => {
                         setRegisterMenuOpen(false);
-                        onOpenRegister('psychologist');
+                        onOpenRegister('physiotherapist');
                       }}
                       className="w-full text-left px-4 py-3 hover:bg-emerald-50 dark:hover:bg-slate-800 transition-colors flex items-start gap-3 group border-t border-slate-100 dark:border-slate-800"
                     >
@@ -566,11 +560,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                             Como Profissional
                           </span>
                           <span className="text-[9px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.2 rounded-full">
-                            4 Especialidades
+                            13 Especialidades
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                          Psicólogos (CRP), Terapeutas, Psicanalistas e Pastores / Conselheiros Bíblicos.
+                          Fisioterapeutas, Quiropraxistas, Osteopatas, T.O., Acupunturistas, Massoterapeutas, Podólogos, Fonoaudiólogos, Personal, Fisiologistas, Nutrição, Avaliadores e Yoga.
                         </p>
                       </div>
                     </button>
@@ -801,7 +795,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <Smile className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                    <span>Diário de Humor</span>
+                    <span>Diário de Recuperação</span>
                   </button>
                   <button
                     onClick={() => {
@@ -900,7 +894,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span>Verificação CRP (Admin)</span>
+                <span>Verificação Profissional (Admin)</span>
               </button>
             )}
           </div>
@@ -941,7 +935,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenRegister('psychologist');
+                  onOpenRegister('physiotherapist');
                 }}
                 className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors"
               >

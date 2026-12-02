@@ -1,11 +1,10 @@
 import React from 'react';
-import brainGlowBadge from '../assets/images/psiconnect_brain_glow_badge_1793757777196.jpg';
-import brainCircuitsIcon from '../assets/images/psiconnect_brain_circuits_icon_1793757765655.jpg';
+import { Activity } from 'lucide-react';
 
 export interface BrandLogoProps {
   /**
-   * 'glow': stylized human brain with luminous synapses & colorful circuit motherboard traces
-   * 'chip': cybernetic circular dark badge with glowing rainbow circuit brain
+   * 'glow': vibrant teal-to-sky kinetic badge for light and dark surfaces
+   * 'chip': dark slate pill badge with luminous teal/emerald accent
    */
   variant?: 'glow' | 'chip';
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -18,12 +17,12 @@ export interface BrandLogoProps {
 }
 
 const sizeMap = {
-  xs: { img: 'w-6 h-6', text: 'text-base', sub: 'text-[9px]' },
-  sm: { img: 'w-8 h-8', text: 'text-lg', sub: 'text-[10px]' },
-  md: { img: 'w-10 h-10', text: 'text-xl', sub: 'text-[11px]' },
-  lg: { img: 'w-13 h-13', text: 'text-2xl', sub: 'text-xs' },
-  xl: { img: 'w-16 h-16', text: 'text-3xl', sub: 'text-sm' },
-  '2xl': { img: 'w-24 h-24', text: 'text-4xl', sub: 'text-base' },
+  xs: { box: 'w-6 h-6 rounded-lg', icon: 'w-3.5 h-3.5', text: 'text-base', sub: 'text-[9px]' },
+  sm: { box: 'w-8 h-8 rounded-xl', icon: 'w-4 h-4', text: 'text-lg', sub: 'text-[10px]' },
+  md: { box: 'w-10 h-10 rounded-xl', icon: 'w-5 h-5', text: 'text-xl', sub: 'text-[11px]' },
+  lg: { box: 'w-13 h-13 rounded-2xl', icon: 'w-7 h-7', text: 'text-2xl', sub: 'text-xs' },
+  xl: { box: 'w-16 h-16 rounded-2xl', icon: 'w-8 h-8', text: 'text-3xl', sub: 'text-sm' },
+  '2xl': { box: 'w-24 h-24 rounded-3xl', icon: 'w-12 h-12', text: 'text-4xl', sub: 'text-base' },
 };
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
@@ -37,39 +36,41 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   animated = false,
 }) => {
   const currentSize = sizeMap[size] || sizeMap.md;
-  const imageSrc = variant === 'chip' ? brainCircuitsIcon : brainGlowBadge;
 
-  const defaultSubtitleText = 'Terapias & Aconselhamento Bíblico';
+  const defaultSubtitleText = 'Fisioterapia, Reabilitação & Movimento';
   const subtitleText = typeof subtitle === 'string' ? subtitle : subtitle ? defaultSubtitleText : null;
 
   return (
     <div className={`inline-flex items-center gap-3 select-none ${className}`}>
-      {/* Brain & Circuits Logo Icon Badge */}
+      {/* Digital Fisio Kinetic Pulse Badge */}
       <div
-        className={`relative shrink-0 rounded-2xl overflow-hidden p-0.5 shadow-sm transition-all duration-300 ${
+        className={`relative shrink-0 p-[1.5px] shadow-sm transition-all duration-300 ${
+          currentSize.box
+        } ${
           variant === 'chip'
-            ? 'bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 ring-1 ring-cyan-500/30 shadow-cyan-500/10'
-            : 'bg-gradient-to-tr from-cyan-400 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-indigo-100 ring-1 ring-slate-200/60'
-        } ${animated ? 'hover:scale-105 hover:shadow-md hover:ring-2 hover:ring-cyan-400/70' : ''} ${badgeClassName}`}
+            ? 'bg-gradient-to-tr from-teal-400 via-sky-400 to-emerald-400 ring-1 ring-teal-400/40 shadow-teal-500/20'
+            : 'bg-gradient-to-tr from-teal-500 via-sky-500 to-emerald-500 shadow-sky-200/60 dark:shadow-teal-950/50 ring-1 ring-teal-500/20'
+        } ${animated ? 'hover:scale-105 hover:shadow-md' : ''} ${badgeClassName}`}
       >
         <div
-          className={`w-full h-full rounded-[14px] overflow-hidden ${
-            variant === 'chip' ? 'bg-slate-950' : 'bg-white dark:bg-slate-900'
-          } flex items-center justify-center`}
+          className={`w-full h-full rounded-[inherit] flex items-center justify-center ${
+            variant === 'chip'
+              ? 'bg-slate-950 text-teal-300'
+              : 'bg-gradient-to-br from-teal-600 via-sky-700 to-emerald-700 text-white'
+          }`}
         >
-          <img
-            src={imageSrc}
-            alt="PsiConnect - Cérebro Humano com Circuitos Coloridos"
-            className={`${currentSize.img} object-contain transition-transform duration-300 ${
+          <Activity
+            className={`${currentSize.icon} transition-transform duration-300 ${
               animated ? 'group-hover:scale-110' : ''
             }`}
-            loading="eager"
+            strokeWidth={2.4}
+            aria-hidden="true"
           />
         </div>
 
-        {/* Ambient subtle circuit pulse glow indicator */}
+        {/* Live care indicator dot */}
         <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
         </span>
       </div>
@@ -77,10 +78,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {/* Typography / Wordmark */}
       {showText && (
         <div className="leading-tight">
-          <div className={`font-bold tracking-tight ${currentSize.text} flex items-center gap-0.5`}>
-            <span className={textDark ? 'text-slate-900 dark:text-white' : 'text-white'}>Psi</span>
-            <span className="bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 dark:from-sky-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent font-extrabold">
-              Connect
+          <div className={`font-bold tracking-tight ${currentSize.text} flex items-center gap-1`}>
+            <span className={textDark ? 'text-slate-900 dark:text-white' : 'text-white'}>Digital</span>
+            <span className="bg-gradient-to-r from-teal-600 via-sky-600 to-emerald-600 dark:from-teal-400 dark:via-sky-400 dark:to-emerald-400 bg-clip-text text-transparent font-extrabold">
+              Fisio
             </span>
           </div>
 

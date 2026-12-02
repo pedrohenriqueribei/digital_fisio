@@ -10,10 +10,17 @@ import {
 import { UserRole, isProfessionalRole } from '../types';
 import { recordSecurity } from './recordSecurity';
 import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
-import { db, OperationType, handleFirestoreError, stripUndefinedDeep } from './firebase';
+import {
+  db,
+  isFirebaseConfigured,
+  OperationType,
+  handleFirestoreError,
+  stripUndefinedDeep,
+} from './firebase';
 import { doc, setDoc, collection, onSnapshot, query, where, Unsubscribe } from 'firebase/firestore';
 
-const STORAGE_KEY = 'psiconnect_psychological_records_v1';
+const STORAGE_KEY = 'digitalfisio_clinical_records_v1';
+const LEGACY_STORAGE_KEY = 'psiconnect_psychological_records_v1';
 
 class PsychologicalRecordStorageService {
   private recordsCache: PsychologicalRecord[] = [];
@@ -23,22 +30,47 @@ class PsychologicalRecordStorageService {
 
   constructor() {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      if (!isFirebaseConfigured) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            this.recordsCache = parsed;
+          }
+        }
+      }
     } catch {
       // ignore
     }
   }
 
-  /**
-   * Attaches strictly scoped Firestore listener once user is authenticated.
-   */
+  private persistLocally(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.recordsCache));
+    } catch {
+      // ignore
+    }
+  }
+
   public startAuthSync(uid: string, role: UserRole, isAdmin = false): void {
+    if (!isFirebaseConfigured || !db) {
+      this.activeUid = uid;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        this.recordsCache = raw ? (JSON.parse(raw) as PsychologicalRecord[]) : [];
+      } catch {
+        this.recordsCache = [];
+      }
+      this.notifyListeners();
+      return;
+    }
+
     if (this.activeUid === uid && this.unsub) return;
     this.stopAuthSync();
     this.activeUid = uid;
 
     if (!isProfessionalRole(role) && !isAdmin) {
-      // CFP Res. nº 001/2009: Full psychological records are restricted to the attending professional
       return;
     }
 
@@ -70,7 +102,9 @@ class PsychologicalRecordStorageService {
       this.unsub = null;
     }
     this.activeUid = null;
-    this.recordsCache = [];
+    if (isFirebaseConfigured) {
+      this.recordsCache = [];
+    }
     this.notifyListeners();
   }
 
@@ -99,6 +133,10 @@ class PsychologicalRecordStorageService {
   }
 
   async syncRecordToFirestore(record: PsychologicalRecord): Promise<void> {
+    if (!isFirebaseConfigured || !db) {
+      this.persistLocally();
+      return;
+    }
     const path = `psychologicalRecords/${record.id}`;
     try {
       await setDoc(doc(db, 'psychologicalRecords', record.id), stripUndefinedDeep(record));
@@ -148,7 +186,7 @@ class PsychologicalRecordStorageService {
     const initialAudit = recordSecurity.createAuditEntry(
       'criacao_prontuario',
       actor,
-      `Abertura de prontuário psicológico para ${recordData.identification.fullName}. Conforme CFP nº 01/2009.`
+      `Abertura de prontuário clínico para ${recordData.identification.fullName}. Conforme COFFITO nº 414/2012 e LGPD.`
     );
 
     const newRecord: PsychologicalRecord = {

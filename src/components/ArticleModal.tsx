@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { KnowledgeArticle } from '../data/knowledgeArticles';
-import { BookOpen, Clock, X, ArrowRight, Tag, ShieldCheck, HeartHandshake, AlertTriangle } from 'lucide-react';
+import { BookOpen, Clock, X, ArrowRight, Tag, ShieldCheck, Activity, Dumbbell, AlertTriangle } from 'lucide-react';
 
 interface ArticleModalProps {
   article: KnowledgeArticle | null;
@@ -36,10 +36,15 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
           badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
           icon: AlertTriangle,
         };
-      case 'Espiritualidade & Fé':
+      case 'Reabilitação & Dor':
         return {
-          badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-          icon: HeartHandshake,
+          badge: 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+          icon: Activity,
+        };
+      case 'Movimento & Nutrição':
+        return {
+          badge: 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+          icon: Dumbbell,
         };
       default:
         return {

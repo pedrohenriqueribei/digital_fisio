@@ -1,16 +1,29 @@
 import React from 'react';
-import { User, ProfessionalType, isProfessionalAcceptingPatients } from '../types';
+import {
+  User,
+  ProfessionalType,
+  PROFESSIONAL_TYPES_CONFIG,
+  resolveProfessionalType,
+  resolveCareCategory,
+  isProfessionalAcceptingPatients,
+} from '../types';
 import { storage } from '../services/storage';
 import { calculateMatchScore } from '../services/matchingEngine';
 import {
-  BookOpen,
-  Brain,
-  Leaf,
-  Compass,
+  Activity,
+  Stethoscope,
+  HeartPulse,
+  Sparkles,
+  Dumbbell,
+  Apple,
+  ClipboardCheck,
+  Flame,
   Building2,
   HeartHandshake,
-  Sparkles,
   PauseCircle,
+  Footprints,
+  Mic,
+  Accessibility,
 } from 'lucide-react';
 
 interface ProfessionalSearchCardProps {
@@ -23,48 +36,108 @@ interface ProfessionalSearchCardProps {
 }
 
 export const getProfessionalBadgeInfo = (prof: User) => {
-  const pType: ProfessionalType = (prof.professionalType ||
-    (prof.role === 'pastor'
-      ? 'pastor'
-      : prof.role === 'therapist'
-      ? 'therapist'
-      : prof.role === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist')) as ProfessionalType;
+  const pType: ProfessionalType = resolveProfessionalType(prof.professionalType || prof.role);
+  const cfg = PROFESSIONAL_TYPES_CONFIG[pType];
+  const category = resolveCareCategory(pType);
 
   switch (pType) {
-    case 'pastor':
+    case 'physiotherapist':
       return {
-        label: 'Pastor · Aconselhamento Bíblico',
-        bg: 'bg-amber-50 dark:bg-amber-950/60',
-        text: 'text-amber-900 dark:text-amber-300',
-        border: 'border-amber-200 dark:border-amber-800',
-        icon: <BookOpen className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />,
+        label: `${cfg.label} · ${cfg.credentialShort}`,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Activity className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
-    case 'therapist':
+    case 'chiropractor':
+    case 'osteopath':
       return {
-        label: 'Terapeuta · Emocional & Integrativa',
-        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
-        text: 'text-emerald-900 dark:text-emerald-300',
-        border: 'border-emerald-200 dark:border-emerald-800',
-        icon: <Leaf className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
-      };
-    case 'psychoanalyst':
-      return {
-        label: 'Psicanalista · Análise Clínica',
-        bg: 'bg-purple-50 dark:bg-purple-950/60',
-        text: 'text-purple-900 dark:text-purple-300',
-        border: 'border-purple-200 dark:border-purple-800',
-        icon: <Compass className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />,
-      };
-    case 'psychologist':
-    default:
-      return {
-        label: 'Psicólogo(a) · Saúde Mental & CRP',
+        label: `${cfg.label} · ${cfg.shortDesc}`,
         bg: 'bg-sky-50 dark:bg-sky-950/60',
         text: 'text-sky-900 dark:text-sky-300',
         border: 'border-sky-200 dark:border-sky-800',
-        icon: <Brain className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />,
+        icon: <Stethoscope className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />,
+      };
+    case 'occupational_therapist':
+      return {
+        label: `${cfg.label} · ${cfg.credentialShort}`,
+        bg: 'bg-indigo-50 dark:bg-indigo-950/60',
+        text: 'text-indigo-900 dark:text-indigo-300',
+        border: 'border-indigo-200 dark:border-indigo-800',
+        icon: <Accessibility className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />,
+      };
+    case 'massage_therapist':
+    case 'acupuncturist':
+      return {
+        label: `${cfg.label} · ${cfg.shortDesc}`,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
+      };
+    case 'podiatrist':
+      return {
+        label: `${cfg.label} · ${cfg.shortDesc}`,
+        bg: 'bg-cyan-50 dark:bg-cyan-950/60',
+        text: 'text-cyan-900 dark:text-cyan-300',
+        border: 'border-cyan-200 dark:border-cyan-800',
+        icon: <Footprints className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />,
+      };
+    case 'speech_therapist':
+      return {
+        label: `${cfg.label} · ${cfg.credentialShort}`,
+        bg: 'bg-violet-50 dark:bg-violet-950/60',
+        text: 'text-violet-900 dark:text-violet-300',
+        border: 'border-violet-200 dark:border-violet-800',
+        icon: <Mic className="w-3.5 h-3.5 text-violet-700 dark:text-violet-400" />,
+      };
+    case 'personal_trainer':
+      return {
+        label: `${cfg.label} · ${cfg.credentialShort}`,
+        bg: 'bg-amber-50 dark:bg-amber-950/60',
+        text: 'text-amber-900 dark:text-amber-300',
+        border: 'border-amber-200 dark:border-amber-800',
+        icon: <Dumbbell className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />,
+      };
+    case 'physiologist':
+      return {
+        label: `${cfg.label} · ${cfg.shortDesc}`,
+        bg: 'bg-blue-50 dark:bg-blue-950/60',
+        text: 'text-blue-900 dark:text-blue-300',
+        border: 'border-blue-200 dark:border-blue-800',
+        icon: <HeartPulse className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />,
+      };
+    case 'nutritionist':
+      return {
+        label: `${cfg.label} · ${cfg.credentialShort}`,
+        bg: 'bg-lime-50 dark:bg-lime-950/60',
+        text: 'text-lime-900 dark:text-lime-300',
+        border: 'border-lime-200 dark:border-lime-800',
+        icon: <Apple className="w-3.5 h-3.5 text-lime-700 dark:text-lime-400" />,
+      };
+    case 'physical_evaluator':
+      return {
+        label: `${cfg.label} · ${cfg.shortDesc}`,
+        bg: 'bg-slate-100 dark:bg-slate-800',
+        text: 'text-slate-900 dark:text-slate-200',
+        border: 'border-slate-300 dark:border-slate-700',
+        icon: <ClipboardCheck className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />,
+      };
+    case 'yoga_instructor':
+      return {
+        label: `${cfg.label} · ${cfg.shortDesc}`,
+        bg: 'bg-rose-50 dark:bg-rose-950/60',
+        text: 'text-rose-900 dark:text-rose-300',
+        border: 'border-rose-200 dark:border-rose-800',
+        icon: <Flame className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />,
+      };
+    default:
+      return {
+        label: `${cfg.label} · ${category === 'wellness' ? 'Movimento & Nutrição' : 'Reabilitação'}`,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Activity className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
   }
 };
@@ -80,14 +153,9 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
   const [avatarFailed, setAvatarFailed] = React.useState(false);
   const badge = getProfessionalBadgeInfo(professional);
   const isAccepting = isProfessionalAcceptingPatients(professional);
-  const pType: ProfessionalType = (professional.professionalType ||
-    (professional.role === 'pastor'
-      ? 'pastor'
-      : professional.role === 'therapist'
-      ? 'therapist'
-      : professional.role === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist')) as ProfessionalType;
+  const pType = resolveProfessionalType(professional.professionalType || professional.role);
+  const cfg = PROFESSIONAL_TYPES_CONFIG[pType];
+  const careCategory = professional.careCategory || resolveCareCategory(pType);
 
   const hasSocialSlots = storage
     .getAvailabilitySlots(professional.id)
@@ -98,6 +166,8 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
       onViewProfile(professional);
     }
   };
+
+  const credential = professional.registrationNumber || professional.crp;
 
   return (
     <div
@@ -125,7 +195,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
               className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-sky-100 via-slate-100 to-indigo-100 dark:from-sky-950/80 dark:via-slate-900 dark:to-slate-800 text-sky-800 dark:text-sky-200 font-['Lora',Georgia,serif] font-semibold flex items-center justify-center text-6xl">
+            <div className="w-full h-full bg-gradient-to-br from-teal-100 via-slate-100 to-sky-100 dark:from-teal-950/80 dark:via-slate-900 dark:to-slate-800 text-teal-800 dark:text-teal-200 font-['Lora',Georgia,serif] font-semibold flex items-center justify-center text-6xl">
               {professional.name.charAt(0)}
             </div>
           )}
@@ -165,7 +235,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
                   e.stopPropagation();
                   onViewProfile(professional);
                 }}
-                className="text-left text-lg font-bold text-white hover:text-sky-200 leading-tight transition-colors cursor-pointer block"
+                className="text-left text-lg font-bold text-white hover:text-teal-200 leading-tight transition-colors cursor-pointer block"
               >
                 {professional.name}
               </button>
@@ -176,17 +246,17 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
             )}
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-200 font-medium">
-              {pType === 'psychologist' && (professional.crp || professional.registrationNumber) && (
+              {credential && (
                 <>
-                  <span className="font-semibold text-sky-200">
-                    {professional.crp || professional.registrationNumber}
+                  <span className="font-semibold text-teal-200">
+                    {credential}
                   </span>
                   <span className="text-white/40">·</span>
                 </>
               )}
-              {pType === 'pastor' && professional.ministryOrChurch && (
+              {professional.ministryOrChurch && (
                 <>
-                  <span className="inline-flex items-center gap-1 text-amber-200">
+                  <span className="inline-flex items-center gap-1 text-sky-200">
                     <Building2 className="w-3 h-3" />
                     {professional.ministryOrChurch}
                   </span>
@@ -194,7 +264,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
                 </>
               )}
               <span>
-                {professional.city ? `${professional.city}, ${professional.state}` : 'Atendimento Online no Brasil'}
+                {professional.city ? `${professional.city}, ${professional.state}` : 'Atendimento Online e Presencial'}
               </span>
             </div>
           </div>
@@ -235,49 +305,49 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
             )}
           </div>
 
-        {/* Bio */}
-        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
-          {professional.bio || 'Profissional dedicado ao acolhimento e desenvolvimento humano.'}
-        </p>
+          {/* Bio */}
+          <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+            {professional.bio || 'Profissional dedicado à reabilitação física, movimento e cuidado personalizado.'}
+          </p>
 
-        {/* Tags de Experiência Clínica (ex: Ansiedade, Luto, Relacionamentos) */}
-        {professional.clinicalTags && professional.clinicalTags.length > 0 && (
-          <div className="space-y-1 pt-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              Foco Clínico & Temas:
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {professional.clinicalTags.map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80"
-                >
-                  {tag}
-                </span>
-              ))}
+          {/* Tags de Experiência Clínica */}
+          {professional.clinicalTags && professional.clinicalTags.length > 0 && (
+            <div className="space-y-1 pt-1">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                Foco Clínico & Especialidades:
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {professional.clinicalTags.map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/80"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Approaches / Abordagens */}
-        {professional.approaches && professional.approaches.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1">
-            {professional.approaches
-              .filter(a => !professional.clinicalTags?.includes(a))
-              .map((app, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
-                    pType === 'pastor'
-                      ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-100 dark:border-amber-900'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  {app}
-                </span>
-              ))}
-          </div>
-        )}
+          {/* Approaches / Abordagens */}
+          {professional.approaches && professional.approaches.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {professional.approaches
+                .filter(a => !professional.clinicalTags?.includes(a))
+                .map((app, idx) => (
+                  <span
+                    key={idx}
+                    className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
+                      careCategory === 'wellness'
+                        ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border border-sky-100 dark:border-sky-900'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    {app}
+                  </span>
+                ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -285,10 +355,10 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
       <div className="p-4 bg-slate-50/70 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
         <div>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">
-            Sessão de 50 min
+            Sessão de {professional.sessionDuration ?? cfg.defaultDuration} min
           </span>
           <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-            R$ {(professional.hourlyRate ?? 180).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            R$ {(professional.hourlyRate ?? cfg.defaultRate).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
 
@@ -324,16 +394,12 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
             className={`px-4 py-2 text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer ${
               !isAccepting
                 ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed shadow-none'
-                : pType === 'pastor'
-                ? 'text-white bg-amber-700 hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500'
-                : 'text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500'
+                : careCategory === 'wellness'
+                ? 'text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500'
+                : 'text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500'
             }`}
           >
-            {!isAccepting
-              ? 'Indisponível'
-              : pType === 'pastor'
-              ? 'Agendar'
-              : 'Agendar Consulta'}
+            {!isAccepting ? 'Indisponível' : 'Agendar Sessão'}
           </button>
         </div>
       </div>

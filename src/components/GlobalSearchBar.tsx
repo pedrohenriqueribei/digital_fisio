@@ -24,11 +24,12 @@ import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
 import {
   User,
+  UserRole,
   Appointment,
   isProfessionalRole,
   isProfessionalAcceptingPatients,
   PROFESSIONAL_TYPES_CONFIG,
-  ProfessionalType,
+  resolveProfessionalType,
 } from '../types';
 import { KNOWLEDGE_ARTICLES, KnowledgeArticle } from '../data/knowledgeArticles';
 import { formatDateBR } from '../utils/dateUtils';
@@ -43,7 +44,7 @@ interface PanelSearchItem {
   action:
     | { type: 'tab'; tab: string }
     | { type: 'login' }
-    | { type: 'register'; role: 'patient' | 'psychologist' };
+    | { type: 'register'; role: UserRole };
 }
 
 type FlatSearchResult =
@@ -57,7 +58,7 @@ interface GlobalSearchBarProps {
   onSelectArticle: (article: KnowledgeArticle) => void;
   onSelectProfessional: (professional: User) => void;
   onOpenLogin: () => void;
-  onOpenRegister: (role: 'patient' | 'psychologist') => void;
+  onOpenRegister: (role: UserRole) => void;
   externalMobileOpenNonce?: number;
 }
 
@@ -182,18 +183,18 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         },
         {
           id: 'panel-records',
-          title: user.role === 'pastor' ? 'Fichas Pastorais & Registros' : 'Prontuários (PEP)',
-          description: 'Evoluções de sessões, anamnese, relatórios PDF e criptografia sigilosa.',
-          keywords: ['prontuário', 'pep', 'fichas', 'evolução', 'relatório', 'sigilo', 'criptografia'],
+          title: 'Prontuários (PEP) & Evolução',
+          description: 'Evoluções de sessões, avaliação funcional, relatórios PDF e criptografia sigilosa.',
+          keywords: ['prontuário', 'pep', 'fichas', 'evolução', 'relatório', 'sigilo', 'criptografia', 'coffito'],
           badge: 'Painel',
           icon: ShieldCheck,
           action: { type: 'tab', tab: 'records' },
         },
         {
           id: 'panel-forms',
-          title: 'Formulários Clínicos & Escalas',
-          description: 'Crie, envie e acompanhe questionários (PHQ-9, GAD-7, anamnese).',
-          keywords: ['formulários', 'questionários', 'escalas', 'phq-9', 'gad-7', 'envios'],
+          title: 'Formulários Clínicos & Escalas EVA',
+          description: 'Crie, envie e acompanhe questionários (EVA de dor, anamnese funcional, check-in).',
+          keywords: ['formulários', 'questionários', 'escalas', 'eva', 'dor', 'anamnese', 'envios'],
           badge: 'Painel',
           icon: FileText,
           action: { type: 'tab', tab: 'forms' },
@@ -201,7 +202,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-journey',
           title: 'Jornada do Paciente (Gráfico D3)',
-          description: 'Linha temporal visual de evolução clínica e marcos terapêuticos.',
+          description: 'Linha temporal visual de evolução clínica e marcos de reabilitação.',
           keywords: ['jornada', 'd3', 'gráfico', 'marcos', 'evolução visual', 'linha do tempo'],
           badge: 'Painel',
           icon: Activity,
@@ -210,8 +211,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-clinic-unit',
           title: 'Unidade Clínica & Check-in QR Code',
-          description: 'Endereço do consultório, galeria de fotos, mapa e QR Code de check-in.',
-          keywords: ['unidade clínica', 'consultório', 'endereço', 'mapa', 'qr code', 'presencial'],
+          description: 'Endereço do consultório/estúdio, galeria de fotos, mapa e QR Code de check-in.',
+          keywords: ['unidade clínica', 'consultório', 'estúdio', 'endereço', 'mapa', 'qr code', 'presencial'],
           badge: 'Painel',
           icon: Building2,
           action: { type: 'tab', tab: 'clinic-unit' },
@@ -219,8 +220,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-profile',
           title: 'Meu Perfil, Dados & Segurança',
-          description: 'Atualize dados pessoais, foto, credenciais, honorários e preferências.',
-          keywords: ['perfil', 'dados', 'foto', 'crp', 'honorário', 'formação', 'especialização', 'tags'],
+          description: 'Atualize dados pessoais, foto, registros profissionais, honorários e preferências.',
+          keywords: ['perfil', 'dados', 'foto', 'crefito', 'cref', 'crn', 'crfa', 'registro', 'honorário', 'formação', 'especialização', 'tags'],
           badge: 'Conta',
           icon: UserIcon,
           action: { type: 'tab', tab: 'profile' },
@@ -242,8 +243,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-catalog',
           title: 'Encontrar Especialista',
-          description: 'Busque psicólogos, terapeutas, psicanalistas e pastores por abordagem ou preço.',
-          keywords: ['especialistas', 'psicólogo', 'terapeuta', 'psicanalista', 'pastor', 'agendar', 'catálogo'],
+          description: 'Busque fisioterapeutas, quiropraxistas, nutricionistas, personal trainers e 13 especialidades.',
+          keywords: ['especialistas', 'fisioterapeuta', 'quiropraxista', 'osteopata', 'nutricionista', 'personal trainer', 'yoga', 'acupuntura', 'podólogo', 'fonoaudiólogo', 'agendar', 'catálogo'],
           badge: 'Painel',
           icon: Search,
           action: { type: 'tab', tab: 'catalog' },
@@ -259,9 +260,9 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         },
         {
           id: 'panel-mood',
-          title: 'Diário de Humor & Bem-Estar',
-          description: 'Registre emoções diárias, energia, sono e acompanhe gráficos de tendência.',
-          keywords: ['humor', 'diário', 'emoções', 'sono', 'energia', 'bem-estar'],
+          title: 'Diário de Recuperação, Dor & Bem-Estar',
+          description: 'Registre conforto físico diário, energia, sono, dor (EVA) e acompanhe tendências.',
+          keywords: ['dor', 'eva', 'recuperação', 'diário', 'mobilidade', 'sono', 'energia', 'bem-estar'],
           badge: 'Painel',
           icon: Smile,
           action: { type: 'tab', tab: 'mood_tracker' },
@@ -269,7 +270,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-patient-forms',
           title: 'Meus Questionários Clínicos',
-          description: 'Preencha questionários e escalas enviados pelo seu especialista.',
+          description: 'Preencha questionários funcionais e escalas enviados pelo seu especialista.',
           keywords: ['questionários', 'formulários', 'escalas', 'responder', 'avaliação'],
           badge: 'Painel',
           icon: FileText,
@@ -278,8 +279,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-care-guide',
           title: 'Orientações de Cuidado & Emergência',
-          description: 'Diferenças entre modalidades de cuidado e telefones de apoio (CVV 188).',
-          keywords: ['orientações', 'cuidado', 'emergência', 'cvv', '188', 'samu', 'modalidade'],
+          description: 'Diferenças entre especialidades e telefones de emergência (SAMU 192 / CVV 188).',
+          keywords: ['orientações', 'cuidado', 'emergência', 'samu', '192', 'cvv', '188', 'modalidade'],
           badge: 'Painel',
           icon: ShieldCheck,
           action: { type: 'tab', tab: 'patient_records' },
@@ -287,8 +288,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-profile',
           title: 'Meu Perfil & Preferências',
-          description: 'Edite seus dados pessoais, foto e perfil de acolhimento.',
-          keywords: ['perfil', 'conta', 'dados pessoais', 'acolhimento', 'matching'],
+          description: 'Edite seus dados pessoais, foto e objetivos de reabilitação ou movimento.',
+          keywords: ['perfil', 'conta', 'dados pessoais', 'reabilitação', 'matching'],
           badge: 'Conta',
           icon: UserIcon,
           action: { type: 'tab', tab: 'profile' },
@@ -296,7 +297,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-contact',
           title: 'Fale Conosco & Suporte',
-          description: 'Envie dúvidas, solicitações ou fale com a equipe PsiConnect.',
+          description: 'Envie dúvidas, solicitações ou fale com a equipe Digital Fisio.',
           keywords: ['contato', 'fale conosco', 'suporte', 'ajuda'],
           badge: 'Suporte',
           icon: MessageSquare,
@@ -309,17 +310,17 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
       {
         id: 'visitor-catalog',
         title: 'Especialistas Disponíveis',
-        description: 'Explore psicólogos, terapeutas, psicanalistas e pastores para atendimento online.',
-        keywords: ['especialistas', 'psicólogos', 'terapeutas', 'psicanalistas', 'pastores', 'catálogo', 'buscar'],
+        description: 'Explore 13 especialidades em fisioterapia, reabilitação, nutrição e movimento.',
+        keywords: ['especialistas', 'fisioterapeuta', 'quiropraxista', 'osteopata', 'nutricionista', 'personal trainer', 'yoga', 'catálogo', 'buscar'],
         badge: 'Plataforma',
         icon: Compass,
         action: { type: 'tab', tab: 'catalog' },
       },
       {
         id: 'visitor-home',
-        title: 'Início — Conheça o PsiConnect',
-        description: 'Visão geral das modalidades de terapia emocional e aconselhamento bíblico.',
-        keywords: ['início', 'home', 'plataforma', 'como funciona', 'acolhimento'],
+        title: 'Início — Conheça a Digital Fisio',
+        description: 'Visão geral das áreas de reabilitação clínica, terapias manuais, movimento e nutrição.',
+        keywords: ['início', 'home', 'plataforma', 'como funciona', 'digital fisio'],
         badge: 'Plataforma',
         icon: Home,
         action: { type: 'tab', tab: 'home' },
@@ -345,7 +346,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
       {
         id: 'visitor-reg-patient',
         title: 'Cadastrar como Paciente',
-        description: 'Crie seu cadastro para agendar consultas e acompanhar seu diário de humor.',
+        description: 'Crie seu cadastro para agendar consultas e acompanhar seu diário de recuperação.',
         keywords: ['cadastrar', 'cadastro', 'paciente', 'agendar', 'criar conta'],
         badge: 'Acesso',
         icon: UserPlus,
@@ -354,11 +355,11 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
       {
         id: 'visitor-reg-prof',
         title: 'Cadastrar como Profissional',
-        description: 'Cadastre seu consultório ou ministério para atender pacientes online.',
-        keywords: ['cadastrar', 'profissional', 'psicólogo', 'terapeuta', 'psicanalista', 'pastor', 'crp'],
+        description: 'Cadastre seu consultório, clínica ou estúdio entre os 13 segmentos da plataforma.',
+        keywords: ['cadastrar', 'profissional', 'fisioterapeuta', 'quiropraxista', 'personal', 'nutricionista', 'crefito', 'cref', 'crn'],
         badge: 'Acesso',
         icon: UserPlus,
-        action: { type: 'register', role: 'psychologist' },
+        action: { type: 'register', role: 'physiotherapist' },
       },
     ];
   }, [user, isProf]);
@@ -384,7 +385,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
     };
 
     const matchedProfessionals = professionals.filter(p => {
-      const pType = (p.professionalType || p.role) as ProfessionalType;
+      const pType = resolveProfessionalType(p.professionalType || p.role);
       const typeLabel = PROFESSIONAL_TYPES_CONFIG[pType]?.label || '';
       const categoryLabel = PROFESSIONAL_TYPES_CONFIG[pType]?.categoryLabel || '';
       const searchable = [
@@ -554,7 +555,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
             Nenhum resultado encontrado para "{query}"
           </p>
           <p className="text-[11px] text-slate-400 dark:text-slate-500 max-w-xs mx-auto">
-            Tente buscar por nome de especialista, abordagem (TCC, Psicanálise, Bíblico), seções do painel ou temas como ansiedade, sigilo e prontuário.
+            Tente buscar por nome de especialista, área (Fisioterapia, Quiropraxia, Nutrição, Yoga), seções do painel ou temas como dor lombar, sigilo e prontuário.
           </p>
         </div>
       ) : (
@@ -570,8 +571,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
                 {searchResults.professionals.map(prof => {
                   const idx = getIndexForId(`prof-${prof.id}`);
                   const isHighlighted = idx === activeIndex;
-                  const pType = (prof.professionalType || prof.role) as ProfessionalType;
-                  const typeMeta = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.psychologist;
+                  const pType = resolveProfessionalType(prof.professionalType || prof.role);
+                  const typeMeta = PROFESSIONAL_TYPES_CONFIG[pType];
                   const accepting = isProfessionalAcceptingPatients(prof);
 
                   return (

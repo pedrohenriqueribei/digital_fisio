@@ -42,7 +42,7 @@ export const PatientInviteModal: React.FC<PatientInviteModalProps> = ({
       const patient = matchResult.patient;
       const firstName = patient.name.split(' ')[0];
       setCustomMessage(
-        `Olá, ${firstName}! Sou ${user.name}. Analisei com muito carinho seu perfil de acolhimento e queixas relatadas. Como profissional de vivência e abordagem afins, coloco-me à disposição para acompanhá-la(o) com toda escuta e acolhimento.`
+        `Olá, ${firstName}! Sou ${user.name}. Analisei seu perfil e os objetivos/queixas relatados. Minha especialidade e abordagem têm alta compatibilidade com o seu momento e coloco-me à disposição para acompanhar sua evolução.`
       );
       setIsSent(false);
       setIsSending(false);

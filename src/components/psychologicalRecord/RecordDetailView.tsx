@@ -304,7 +304,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               Motivo do encerramento: {record.closureReason || 'Alta clínica ou encerramento formal.'}
             </p>
             <span className="text-[11px] text-slate-500 block mt-1">
-              Prazo obrigatório de guarda do prontuário até <strong>{formatDateBR(record.retentionUntil)}</strong> (Resolução CFP nº 01/2009 art. 4º).
+              Prazo obrigatório de guarda do prontuário até <strong>{formatDateBR(record.retentionUntil)}</strong> (COFFITO nº 414/2012 & Conselhos de Saúde).
             </span>
           </div>
         </div>
@@ -480,7 +480,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                       {/* Estado Emocional */}
                       <div className="text-xs">
                         <span className="font-bold text-slate-700 uppercase tracking-wider block text-[11px] mb-0.5">
-                          Estado Emocional Observado:
+                          Estado Funcional & Percepção Corporal:
                         </span>
                         <p className="text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-100 font-medium">
                           {session.emotionalState}
@@ -790,7 +790,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                 <p className="mt-0.5 leading-relaxed">{record.history.socialHistory}</p>
               </div>
               <div>
-                <span className="text-slate-400 block text-[11px]">Saúde Mental Anterior:</span>
+                <span className="text-slate-400 block text-[11px]">Histórico Clínico / Lesões Anteriores:</span>
                 <p className="mt-0.5 leading-relaxed">{record.history.previousMentalHealth}</p>
               </div>
               <div>
@@ -798,7 +798,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                 <p className="mt-0.5 leading-relaxed font-semibold">{record.history.medications}</p>
               </div>
               <div>
-                <span className="text-slate-400 block text-[11px]">Acompanhamento Psiquiátrico:</span>
+                <span className="text-slate-400 block text-[11px]">Acompanhamento Médico Paralelo:</span>
                 <p className="mt-0.5">
                   {record.history.psychiatricFollowUp ? `Sim (Dr(a). ${record.history.psychiatristName})` : 'Não'}
                 </p>
@@ -844,7 +844,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               </span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[11px]">Guarda Mínima Legal (CFP 01/2009)</span>
+              <span className="text-slate-400 block text-[11px]">Guarda Mínima Legal (COFFITO/LGPD)</span>
               <span className="font-bold text-sky-900 block mt-0.5">
                 Até {formatDateBR(record.retentionUntil)} (5 anos)
               </span>
@@ -937,7 +937,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                 Anexos & Documentos do Prontuário
               </h3>
               <p className="text-slate-500 mt-1">
-                Inventários aplicados (BDI, GAD-7), laudos de médicos assistentes, TCLE assinado e tarefas
+                Escalas funcionais (EVA, Oswestry), exames de imagem, bioimpedância, laudos médicos, TCLE e orientações
               </p>
             </div>
 
@@ -955,7 +955,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               <Paperclip className="w-10 h-10 mx-auto text-slate-300 mb-2" />
               <p className="font-semibold text-slate-700">Nenhum anexo arquivado ainda</p>
               <p className="text-xs text-slate-400 mt-1">
-                Adicione escalas psicológicas, laudos externos ou relatórios clicando no botão acima.
+                Adicione escalas funcionais, exames externos ou relatórios clicando no botão acima.
               </p>
             </div>
           ) : (
@@ -1004,7 +1004,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <span className="text-slate-400 font-bold uppercase text-[10px] block">Guarda Mínima Obrigatória</span>
-              <span className="text-sm font-bold text-slate-900">5 Anos (Res. CFP 01/2009)</span>
+              <span className="text-sm font-bold text-slate-900">5 Anos (COFFITO 414/2012)</span>
               <span className="text-[11px] text-slate-500 block">Válido até: {formatDateBR(record.retentionUntil)}</span>
             </div>
             <div>
@@ -1015,7 +1015,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
             <div>
               <span className="text-slate-400 font-bold uppercase text-[10px] block">Acesso & Sigilo</span>
               <span className="text-sm font-bold text-sky-900">Privativo do Profissional</span>
-              <span className="text-[11px] text-slate-500 block">Art. 9º Código de Ética do Psicólogo</span>
+              <span className="text-[11px] text-slate-500 block">Sigilo Profissional em Saúde & LGPD</span>
             </div>
           </div>
 
@@ -1102,7 +1102,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   required
                   value={newAttName}
                   onChange={e => setNewAttName(e.target.value)}
-                  placeholder="Ex: Escala_BDI_Depressao_Inicial.pdf"
+                  placeholder="Ex: Ressonancia_Lombar_Inicial.pdf"
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -1114,10 +1114,10 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   onChange={e => setNewAttCategory(e.target.value as any)}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 >
-                  <option value="scale_inventory">Escala / Inventário Psicológico</option>
-                  <option value="psychiatric_report">Laudo / Relatório Médico Psiquiátrico</option>
+                  <option value="scale_inventory">Escala / Avaliação Funcional</option>
+                  <option value="psychiatric_report">Laudo / Exame Médico ou Ortopédico</option>
                   <option value="tcle">Termo TCLE Digitalizado</option>
-                  <option value="school_report">Relatório Escolar / Acadêmico</option>
+                  <option value="school_report">Relatório Escolar / Esportivo / Ocupacional</option>
                   <option value="other">Outro Documento</option>
                 </select>
               </div>
@@ -1128,7 +1128,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   type="text"
                   value={newAttNotes}
                   onChange={e => setNewAttNotes(e.target.value)}
-                  placeholder="Ex: Pontuação inicial: 12 pontos (Depressão leve)..."
+                  placeholder="Ex: Amplitude de flexão lombar +20° com redução de dor EVA..."
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
               </div>
@@ -1161,7 +1161,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               Confirmar Alteração de Status para &quot;{RECORD_STATUS_LABELS[showStatusModal]?.label}&quot;
             </h3>
             <p className="text-slate-600 leading-relaxed">
-              O encerramento do prontuário ativará a contagem obrigatória da guarda mínima de 5 anos (Resolução CFP nº 01/2009 art. 4º).
+              O encerramento do prontuário ativará a contagem obrigatória da guarda mínima de 5 anos (Resolução COFFITO nº 414/2012 & LGPD).
             </p>
 
             <div>
@@ -1172,7 +1172,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                 rows={3}
                 value={closureReasonInput}
                 onChange={e => setClosureReasonInput(e.target.value)}
-                placeholder="Ex: Alta clínica por alcance pleno dos objetivos terapêuticos e remissão dos sintomas..."
+                placeholder="Ex: Alta clínica por recuperação funcional completa e autonomia do paciente..."
                 className="w-full p-2.5 border border-slate-300 rounded-lg"
               />
             </div>

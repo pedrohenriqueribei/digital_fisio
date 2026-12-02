@@ -252,7 +252,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-slate-700">
             <div>
               <strong className="block text-[11px] text-slate-900 font-semibold mb-0.5">
-                Estado Emocional Observado:
+                Estado Funcional Observado:
               </strong>
               <p className="line-clamp-2 text-slate-600">{hoveredSession.emotionalState}</p>
             </div>

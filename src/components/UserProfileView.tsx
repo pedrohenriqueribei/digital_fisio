@@ -6,7 +6,10 @@ import {
   CareCategory, 
   AgeGroup, 
   MaritalStatus,
+  PROFESSIONAL_TYPES_ORDER,
   PROFESSIONAL_TYPES_CONFIG,
+  resolveProfessionalType,
+  resolveCareCategory,
   MAIN_APPROACH_OPTIONS,
   SUGGESTED_FORMATIONS_BY_TYPE,
   SUGGESTED_SPECIALIZATIONS_BY_TYPE,
@@ -18,6 +21,12 @@ import {
   isProfessionalRole,
   isProfessionalAcceptingPatients
 } from '../types';
+import {
+  PROFESSIONAL_AFFINITY_TAGS,
+  REASONS_FOR_CARE_LIST,
+  AGE_GROUP_LABELS,
+  MARITAL_STATUS_LABELS,
+} from '../services/matchingEngine';
 import {
   User as UserIcon,
   Mail,
@@ -56,7 +65,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Search
+  Search,
+  Activity
 } from 'lucide-react';
 import { ClinicUnitModule } from './clinicUnit/ClinicUnitModule';
 import { CameraCaptureModal } from './CameraCaptureModal';
@@ -65,48 +75,7 @@ import { maskPhone, maskCEP, fetchAddressByCEP } from '../utils/maskUtils';
 import { PROFESSIONAL_GALLERY_PRESETS } from '../data/professionalGalleryPresets';
 import { uploadMediaToStorage } from '../services/firebase';
 
-const AGE_GROUP_LABELS: Record<AgeGroup, string> = {
-  '18-25': '18 a 25 anos (Jovem Adulto)',
-  '26-35': '26 a 35 anos (Adulto)',
-  '36-50': '36 a 50 anos (Meia-idade inicial)',
-  '51+': '51 anos ou mais (Maturidade)',
-};
-
-const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
-  single: 'Solteiro(a)',
-  married: 'Casado(a)',
-  stable_union: 'União Estável',
-  divorced: 'Divorciado(a)',
-  widowed: 'Viúvo(a)',
-};
-
-const PROFESSIONAL_AFFINITY_TAGS = [
-  'Família & Pais com Filhos',
-  'Casamento & Terapia de Casal',
-  'Crise de Meia-Idade',
-  'Maternidade Real & Puerpério',
-  'Transição de Carreira & Maturidade',
-  'Luto & Conflitos Existenciais',
-  'Aconselhamento Bíblico & Família',
-  'Burnout & Saúde Ocupacional',
-  'Jovens Adultos & Identidade',
-  'Ansiedade & Regulação Emocional',
-  'Depressão & Reestruturação Cognitiva',
-  'Gestalt & Autoconhecimento',
-];
-
-const REASONS_FOR_CARE_OPTIONS = [
-  'Ansiedade, Estresse Crônico & Pânico',
-  'Conflitos Conjugais & Casamento',
-  'Crise de Meia-Idade e Sentido de Vida',
-  'Maternidade, Paternidade & Filhos',
-  'Luto, Perdas e Separação',
-  'Burnout & Pressão Profissional',
-  'Orientação Bíblica & Fé Familiar',
-  'Autoestima & Relações Interpessoais',
-  'Depressão, Desânimo & Vazio',
-  'Transições de Vida e Carreira',
-];
+const REASONS_FOR_CARE_OPTIONS = REASONS_FOR_CARE_LIST.map(r => r.label);
 
 interface UserProfileViewProps {
   onBack: () => void;
@@ -256,27 +225,25 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   };
 
   // Professional specific fields
-  const [selectedType, setSelectedType] = useState<ProfessionalType>(
-    user.professionalType || (user.role as ProfessionalType) || 'psychologist'
-  );
+  const initialProfType = resolveProfessionalType(user.professionalType || user.role);
+  const [selectedType, setSelectedType] = useState<ProfessionalType>(initialProfType);
   const [registrationNumber, setRegistrationNumber] = useState(
     user.registrationNumber || user.crp || ''
   );
   const [ministryOrChurch, setMinistryOrChurch] = useState(user.ministryOrChurch || '');
-  const [hourlyRate, setHourlyRate] = useState<number>(user.hourlyRate ?? 160);
-  const [sessionDuration, setSessionDuration] = useState<number>(user.sessionDuration ?? 50);
+  const [hourlyRate, setHourlyRate] = useState<number>(
+    user.hourlyRate ?? PROFESSIONAL_TYPES_CONFIG[initialProfType].defaultRate
+  );
+  const [sessionDuration, setSessionDuration] = useState<number>(
+    user.sessionDuration ?? PROFESSIONAL_TYPES_CONFIG[initialProfType].defaultDuration
+  );
   const CUSTOM_APPROACH_VALUE = '__custom__';
-  const availableApproaches =
-    selectedType === 'pastor'
-      ? PROFESSIONAL_TYPES_CONFIG.pastor.defaultApproaches
-      : selectedType === 'therapist'
-      ? Array.from(
-          new Set([
-            ...MAIN_APPROACH_OPTIONS,
-            ...PROFESSIONAL_TYPES_CONFIG.therapist.defaultApproaches,
-          ])
-        )
-      : MAIN_APPROACH_OPTIONS;
+  const availableApproaches = Array.from(
+    new Set([
+      ...(PROFESSIONAL_TYPES_CONFIG[selectedType]?.defaultApproaches || []),
+      ...MAIN_APPROACH_OPTIONS,
+    ])
+  );
 
   const initialPrimaryApproach = user.approaches?.[0]?.trim() || '';
   const initialApproachInList = availableApproaches.includes(initialPrimaryApproach);
@@ -286,11 +253,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     if (initialPrimaryApproach) {
       return initialApproachInList ? initialPrimaryApproach : CUSTOM_APPROACH_VALUE;
     }
-    return selectedType === 'psychoanalyst'
-      ? 'Psicanálise (Freudiana, Lacaniana, Winnicottiana, Kleiniana)'
-      : selectedType === 'psychologist'
-      ? 'Terapia Cognitivo-Comportamental (TCC)'
-      : availableApproaches[0];
+    return PROFESSIONAL_TYPES_CONFIG[selectedType]?.defaultApproaches[0] || availableApproaches[0];
   });
   const [customApproach, setCustomApproach] = useState<string>(() =>
     initialPrimaryApproach && !initialApproachInList ? initialPrimaryApproach : ''
@@ -298,26 +261,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   const handleSelectType = (nextType: ProfessionalType) => {
     setSelectedType(nextType);
-    const nextAvailable =
-      nextType === 'pastor'
-        ? PROFESSIONAL_TYPES_CONFIG.pastor.defaultApproaches
-        : nextType === 'therapist'
-        ? Array.from(
-            new Set([
-              ...MAIN_APPROACH_OPTIONS,
-              ...PROFESSIONAL_TYPES_CONFIG.therapist.defaultApproaches,
-            ])
-          )
-        : MAIN_APPROACH_OPTIONS;
-
-    if (primaryApproach !== CUSTOM_APPROACH_VALUE && !nextAvailable.includes(primaryApproach)) {
-      setPrimaryApproach(
-        nextType === 'psychoanalyst'
-          ? 'Psicanálise (Freudiana, Lacaniana, Winnicottiana, Kleiniana)'
-          : nextType === 'psychologist'
-          ? 'Terapia Cognitivo-Comportamental (TCC)'
-          : nextAvailable[0]
-      );
+    const nextConfig = PROFESSIONAL_TYPES_CONFIG[nextType];
+    if (nextConfig) {
+      setHourlyRate(nextConfig.defaultRate);
+      setSessionDuration(nextConfig.defaultDuration);
+      if (primaryApproach !== CUSTOM_APPROACH_VALUE) {
+        setPrimaryApproach(nextConfig.defaultApproaches[0] || MAIN_APPROACH_OPTIONS[0]);
+      }
     }
   };
   const [defaultMeetingType, setDefaultMeetingType] = useState<'native' | 'external'>(
@@ -376,7 +326,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     user.patientProfile?.personalNote || ''
   );
   const [preferredCareCategory, setPreferredCareCategory] = useState<CareCategory | 'both'>(
-    user.patientProfile?.preferredCareCategory || 'therapy'
+    user.patientProfile?.preferredCareCategory || 'rehabilitation'
   );
   const [preferredGender, setPreferredGender] = useState<'female' | 'male' | 'no_preference'>(
     user.patientProfile?.preferredGender || 'no_preference'
@@ -694,14 +644,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     if (isProf) {
       updatedData.professionalType = selectedType;
       updatedData.role = selectedType;
-      updatedData.careCategory = selectedType === 'pastor' ? 'biblical' : 'therapy';
+      updatedData.careCategory = resolveCareCategory(selectedType);
       updatedData.registrationNumber = registrationNumber.trim();
-      if (selectedType === 'psychologist') {
-        updatedData.crp = registrationNumber.trim();
-      }
-      if (selectedType === 'pastor') {
-        updatedData.ministryOrChurch = ministryOrChurch.trim();
-      }
+      updatedData.crp = registrationNumber.trim();
+      updatedData.ministryOrChurch = ministryOrChurch.trim() || undefined;
       updatedData.hourlyRate = Number(hourlyRate);
       updatedData.sessionDuration = Number(sessionDuration);
       updatedData.bio = bio.trim();
@@ -774,10 +720,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   };
 
   const getUserRoleLabel = () => {
-    if (user.role === 'pastor' || user.professionalType === 'pastor') return 'Pastor / Conselheiro Bíblico';
-    if (user.role === 'therapist' || user.professionalType === 'therapist') return 'Terapeuta';
-    if (user.role === 'psychoanalyst' || user.professionalType === 'psychoanalyst') return 'Psicanalista';
-    if (user.role === 'psychologist' || user.professionalType === 'psychologist') return 'Psicólogo(a) Clínico(a)';
+    if (isProfessionalRole(user.role)) {
+      return PROFESSIONAL_TYPES_CONFIG[resolveProfessionalType(user.professionalType || user.role)].label;
+    }
     return 'Paciente';
   };
 
@@ -1411,132 +1356,68 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   </p>
                 </div>
 
-                {/* Modalidade de atuação */}
+                {/* Modalidade de atuação (13 segmentos) */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                    Área Principal de Atuação
+                    Especialidade / Área Principal de Atuação
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectType('psychologist')}
-                      className={`p-3 rounded-2xl border text-xs font-semibold transition-all text-left ${
-                        selectedType === 'psychologist'
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/40'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <Brain className="w-4 h-4 text-sky-600" />
-                        <span className="font-bold">Psicólogo(a)</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
-                        Terapia com registro CRP
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectType('therapist')}
-                      className={`p-3 rounded-2xl border text-xs font-semibold transition-all text-left ${
-                        selectedType === 'therapist'
-                          ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/40'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <Leaf className="w-4 h-4 text-emerald-600" />
-                        <span className="font-bold">Terapeuta</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
-                        Integrativa & Emocional
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectType('psychoanalyst')}
-                      className={`p-3 rounded-2xl border text-xs font-semibold transition-all text-left ${
-                        selectedType === 'psychoanalyst'
-                          ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/60 text-purple-900 dark:text-purple-200 ring-2 ring-purple-500/40'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <Compass className="w-4 h-4 text-purple-600" />
-                        <span className="font-bold">Psicanalista</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
-                        Freudiana & Lacaniana
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectType('pastor')}
-                      className={`p-3 rounded-2xl border text-xs font-semibold transition-all text-left ${
-                        selectedType === 'pastor'
-                          ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 ring-2 ring-amber-500/40'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <BookOpen className="w-4 h-4 text-amber-600" />
-                        <span className="font-bold">Pastor / Conselheiro</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block">
-                        Aconselhamento Bíblico
-                      </span>
-                    </button>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                    {PROFESSIONAL_TYPES_ORDER.map(typeKey => {
+                      const meta = PROFESSIONAL_TYPES_CONFIG[typeKey];
+                      const active = selectedType === typeKey;
+                      return (
+                        <button
+                          key={typeKey}
+                          type="button"
+                          onClick={() => handleSelectType(typeKey)}
+                          className={`p-3 rounded-2xl border text-xs font-semibold transition-all text-left cursor-pointer ${
+                            active
+                              ? meta.category === 'rehabilitation'
+                                ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/40'
+                                : 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/40'
+                              : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <div className="font-bold truncate">{meta.label}</div>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal block truncate mt-0.5">
+                            {meta.shortDesc}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {selectedType === 'psychologist' && (
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Registro Profissional CRP (Conselho Regional) <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={registrationNumber}
-                        onChange={e => setRegistrationNumber(e.target.value)}
-                        placeholder="Ex: CRP 06/138420"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                      />
-                    </div>
-                  )}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {PROFESSIONAL_TYPES_CONFIG[selectedType].credentialLabel}{' '}
+                      {PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </label>
+                    <input
+                      type="text"
+                      required={PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential}
+                      value={registrationNumber}
+                      onChange={e => setRegistrationNumber(e.target.value)}
+                      placeholder={PROFESSIONAL_TYPES_CONFIG[selectedType].credentialPlaceholder}
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
 
-                  {selectedType === 'pastor' && (
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Igreja, Denominação ou Ministério Pastoral
-                      </label>
-                      <input
-                        type="text"
-                        value={ministryOrChurch}
-                        onChange={e => setMinistryOrChurch(e.target.value)}
-                        placeholder="Ex: Ministério Fé & Família / Comunidade Esperança"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                      />
-                    </div>
-                  )}
-
-                  {selectedType !== 'psychologist' && selectedType !== 'pastor' && (
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        Registro / Certificação Profissional
-                      </label>
-                      <input
-                        type="text"
-                        value={registrationNumber}
-                        onChange={e => setRegistrationNumber(e.target.value)}
-                        placeholder="Ex: CRT 52140 ou Sociedade de Psicanálise"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                      />
-                    </div>
-                  )}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Clínica, Estúdio ou Consultório
+                    </label>
+                    <input
+                      type="text"
+                      value={ministryOrChurch}
+                      onChange={e => setMinistryOrChurch(e.target.value)}
+                      placeholder="Ex: Studio Movimento & Fisio / Clínica Ortopédica"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1573,7 +1454,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       }`}
                     >
                       <div className="font-bold flex items-center justify-between">
-                        <span>🔒 Sala Virtual Nativa PsiConnect</span>
+                        <span>🔒 Sala Virtual Nativa Digital Fisio</span>
                         {defaultMeetingType === 'native' && <Check className="w-4 h-4 text-sky-600" />}
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -1625,7 +1506,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     rows={4}
                     value={bio}
                     onChange={e => setBio(e.target.value)}
-                    placeholder="Descreva sua formação, linha teórica, acolhimento e experiência clínica..."
+                    placeholder="Descreva sua formação, experiência clínica ou esportiva, metodologia e recursos de atendimento..."
                     className="w-full p-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white leading-relaxed"
                   />
                 </div>
@@ -1634,9 +1515,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div className="space-y-2.5">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      {selectedType === 'pastor'
-                        ? 'Área Principal de Aconselhamento'
-                        : 'Abordagem Principal'}
+                      Abordagem / Especialidade Principal
                     </label>
                     <select
                       value={primaryApproach}
@@ -1673,21 +1552,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   {primaryApproach === CUSTOM_APPROACH_VALUE && (
                     <div className="p-3 bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-xl space-y-1.5">
                       <label className="block text-xs font-semibold text-sky-900 dark:text-sky-200">
-                        {selectedType === 'pastor'
-                          ? 'Escreva sua área de aconselhamento'
-                          : 'Escreva sua abordagem principal'}{' '}
-                        <span className="text-red-500">*</span>
+                        Escreva sua abordagem principal <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
                         required
                         value={customApproach}
                         onChange={e => setCustomApproach(e.target.value)}
-                        placeholder={
-                          selectedType === 'pastor'
-                            ? 'Ex: Aconselhamento para Jovens, Capelania Hospitalar...'
-                            : 'Ex: Esquizoanálise, Psicologia Positiva, Terapia Somática...'
-                        }
+                        placeholder="Ex: Fisioterapia Vestibular, Terapia Craniossacral, Periodização Esportiva..."
                         className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-sky-300 dark:border-sky-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
                       />
                     </div>
@@ -1702,7 +1574,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       Motor de Afinidade & Matching com Pacientes
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Estes dados aproximam pessoas em fases de vida afins (ex: mães buscando psicólogas que também sejam mães).
+                      Estes dados aproximam pacientes com objetivos físicos, clínicos e rotinas compatíveis.
                     </p>
                   </div>
 
@@ -1904,37 +1776,37 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button
                       type="button"
-                      onClick={() => setPreferredCareCategory('therapy')}
+                      onClick={() => setPreferredCareCategory('rehabilitation')}
                       className={`p-3 rounded-2xl border text-xs font-semibold text-left transition-all ${
-                        preferredCareCategory === 'therapy'
+                        preferredCareCategory === 'rehabilitation'
                           ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/30'
                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       <div className="font-bold flex items-center gap-1.5">
-                        <Brain className="w-4 h-4 text-sky-600" />
-                        Terapia Emocional
+                        <Activity className="w-4 h-4 text-sky-600" />
+                        Reabilitação & Terapias
                       </div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 block">
-                        Psicólogos, terapeutas e psicanalistas
+                        Fisioterapia, Quiropraxia, Osteopatia, T.O., Acupuntura, Fono, Podologia
                       </span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setPreferredCareCategory('biblical')}
+                      onClick={() => setPreferredCareCategory('wellness')}
                       className={`p-3 rounded-2xl border text-xs font-semibold text-left transition-all ${
-                        preferredCareCategory === 'biblical'
-                          ? 'border-amber-600 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 ring-2 ring-amber-500/30'
+                        preferredCareCategory === 'wellness'
+                          ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/30'
                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       <div className="font-bold flex items-center gap-1.5">
-                        <BookOpen className="w-4 h-4 text-amber-600" />
-                        Aconselhamento Bíblico
+                        <Sparkles className="w-4 h-4 text-emerald-600" />
+                        Movimento & Nutrição
                       </div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 block">
-                        Pastores e conselheiros das Escrituras
+                        Personal, Fisiologista, Nutricionista, Avaliador Físico, Yoga
                       </span>
                     </button>
 
@@ -1952,7 +1824,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                         Aberto a Ambos
                       </div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 block">
-                        Terapia clínica ou acolhimento pastoral
+                        Reabilitação clínica ou performance & bem-estar físico
                       </span>
                     </button>
                   </div>
@@ -2503,7 +2375,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     type="text"
                     value={newRefInstitution}
                     onChange={e => setNewRefInstitution(e.target.value)}
-                    placeholder="Instituição ou CRP (ex: CRP 06/98120 · USP)"
+                    placeholder="Instituição ou registro (ex: CREFITO-3/198200-F · USP)"
                     className="px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                   />
                   <div className="grid grid-cols-3 gap-2">
@@ -2621,7 +2493,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                         handleAddCustomOnlineTool();
                       }
                     }}
-                    placeholder="Ex: Áudios guiados de Mindfulness, WhatsApp de suporte..."
+                    placeholder="Ex: Vídeos de exercícios domiciliares, planilha de treino..."
                     className="flex-1 px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                   />
                   <button
@@ -2886,7 +2758,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 Segurança dos Dados, LGPD & Sigilo Ético
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Saiba como a plataforma PsiConnect protege suas informações sensíveis e registros clínicos.
+                Saiba como a plataforma Digital Fisio protege suas informações sensíveis e registros clínicos.
               </p>
             </div>
 
@@ -2897,17 +2769,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   <span>Criptografia de Dados em Repouso</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Prontuários eletrônicos, questionários clínicos e diários de humor são armazenados com segurança e chaves de acesso estritamente restritas ao profissional e ao paciente correspondente.
+                  Prontuários eletrônicos, fichas de avaliação física e diários de recuperação são armazenados com segurança e chaves de acesso estritamente restritas ao profissional e ao paciente correspondente.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
                 <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-xs">
                   <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Resolução CFP nº 011/2018 & LGPD</span>
+                  <span>Diretrizes COFFITO / CFN / CONFEF / CFFa & LGPD</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Conformidade rigorosa com as diretrizes do Conselho Federal de Psicologia e com a Lei Geral de Proteção de Dados (Art. 11 - Dados Sensíveis de Saúde).
+                  Conformidade rigorosa com as normas éticas dos conselhos de saúde e movimento e com a Lei Geral de Proteção de Dados (Art. 11 - Dados Sensíveis de Saúde).
                 </p>
               </div>
             </div>
@@ -2938,7 +2810,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <CheckCircle2 className="w-4 h-4 text-slate-400" />
             <span className="hidden sm:inline">
-              Suas alterações são salvas diretamente e ficam ativas imediatamente no PsiConnect.
+              Suas alterações são salvas diretamente e ficam ativas imediatamente no Digital Fisio.
             </span>
             <span className="sm:hidden">
               Salvar alterações no seu perfil.

@@ -61,7 +61,7 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, { label: string; icon: React.Re
   likert_scale: {
     label: 'Escala Likert / Numérica (0-10)',
     icon: <Sliders className="w-4 h-4 text-amber-700" />,
-    desc: 'Mensuração numérica para intensidade de dor, humor ou ansiedade',
+    desc: 'Mensuração numérica para intensidade de dor, mobilidade ou carga',
   },
   yes_no_justification: {
     label: 'Sim / Não com Justificativa',
@@ -99,15 +99,15 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
     return [
       {
         id: 'q_' + Math.random().toString(36).substring(2, 8),
-        title: 'Qual foi o seu nível médio de ansiedade percebido nos últimos dias? (Escala 0 a 10)',
-        description: '0 = Nenhuma ansiedade perceptível | 10 = Ansiedade extrema / Crise aguda',
+        title: 'Qual foi o seu nível médio de dor ou desconforto físico nos últimos dias? (Escala EVA 0 a 10)',
+        description: '0 = Sem dor / Conforto total | 10 = Dor intensa / Limitação severa',
         type: 'likert_scale',
         required: true,
         scaleConfig: {
           min: 0,
           max: 10,
-          minLabel: '0 - Nenhuma ansiedade',
-          maxLabel: '10 - Ansiedade extrema',
+          minLabel: '0 - Sem dor',
+          maxLabel: '10 - Dor intensa / Limitação',
         },
       },
     ];
@@ -269,7 +269,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Formulário rigidamente isolado sob seu ID profissional (CFP & LGPD compliance).
+              Formulário rigidamente isolado sob seu ID profissional (COFFITO, CREF, CRN, CFFa &amp; LGPD).
             </p>
           </div>
 
@@ -338,7 +338,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                       type="text"
                       value={title}
                       onChange={e => setTitle(e.target.value)}
-                      placeholder="Ex: Escala de Ansiedade GAD-7 & Monitoramento Semanal"
+                      placeholder="Ex: Escala Visual Analógica de Dor (EVA) & Mobilidade Semanal"
                       className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
                     />
                   </div>
@@ -372,11 +372,11 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                       onChange={e => setCategory(e.target.value as FormCategory)}
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
                     >
-                      <option value="anxiety">Ansiedade & Pânico</option>
-                      <option value="mood">Humor & Depressão</option>
-                      <option value="followup">Acompanhamento Intersessão</option>
-                      <option value="burnout">Burnout & Estresse</option>
-                      <option value="anamnesis">Anamnese Inicial</option>
+                      <option value="anxiety">Dor &amp; Escalas Funcionais (EVA)</option>
+                      <option value="mood">Recuperação, Sono &amp; Mobilidade</option>
+                      <option value="followup">Check-in Pós-Atendimento</option>
+                      <option value="burnout">Nutrição, Fadiga &amp; Carga</option>
+                      <option value="anamnesis">Anamnese Funcional Inicial</option>
                       <option value="general">Geral / Personalizado</option>
                     </select>
                   </div>
@@ -544,7 +544,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                               onChange={e =>
                                 handleUpdateQuestion(qIndex, { title: e.target.value })
                               }
-                              placeholder="Ex: Como você avalia seu humor nos últimos dias?"
+                              placeholder="Ex: Como você avalia seu nível de dor ou rigidez após os exercícios?"
                               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
                             />
                           </div>
@@ -727,7 +727,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                       },
                                     })
                                   }
-                                  placeholder="0 - Sem sintomas / Tranquilo"
+                                  placeholder="0 - Sem dor / Conforto total"
                                   className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
                                 />
                               </div>
@@ -748,7 +748,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                       },
                                     })
                                   }
-                                  placeholder="10 - Sintoma extremo / Crise aguda"
+                                  placeholder="10 - Dor intensa / Limitação severa"
                                   className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
                                 />
                               </div>

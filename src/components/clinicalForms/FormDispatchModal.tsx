@@ -265,7 +265,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Você pode enviar este link via WhatsApp, e-mail ou aguardar o paciente abrir em seu painel pessoal do PsiConnect.
+                  Você pode enviar este link via WhatsApp, e-mail ou aguardar o paciente abrir em seu painel pessoal da Digital Fisio.
                 </p>
               </div>
 

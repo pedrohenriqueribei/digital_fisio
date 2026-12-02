@@ -58,7 +58,7 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
     existingProfile?.personalNote || ''
   );
   const [preferredCareCategory, setPreferredCareCategory] = useState<CareCategory | 'both'>(
-    existingProfile?.preferredCareCategory || 'therapy'
+    existingProfile?.preferredCareCategory || 'rehabilitation'
   );
   const [preferredGender, setPreferredGender] = useState<'female' | 'male' | 'no_preference'>(
     existingProfile?.preferredGender || 'no_preference'
@@ -123,7 +123,7 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
                   : 'Meu Perfil de Acolhimento'}
               </h2>
               <p className="text-xs text-teal-100/90 mt-0.5">
-                Preencha seu contexto para ser conectado a profissionais com vivência e perfil compatíveis.
+                Preencha seu perfil físico e objetivos para ser conectado a especialistas compatíveis.
               </p>
             </div>
           </div>
@@ -153,10 +153,10 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
             <div className="border-b border-slate-100 pb-2">
               <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-teal-600" />
-                1. Seu Momento de Vida & Vivência
+                1. Seu Momento de Vida & Rotina
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Fundamental para que psicólogos e terapeutas com a mesma faixa etária e maturidade acolham sua história.
+                Ajuda fisioterapeutas, treinadores e nutricionistas a ajustarem protocolos à sua rotina e etapa de vida.
               </p>
             </div>
 
@@ -265,10 +265,10 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
             <div className="border-b border-slate-100 pb-2">
               <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-teal-600" />
-                2. O Que Você Está Buscando Tratar ou Superar?
+                2. Quais São Suas Queixas, Dores ou Objetivos?
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Selecione as queixas e situações que mais representam seu momento atual.
+                Selecione os objetivos físicos, funcionais ou nutricionais que mais representam seu momento atual.
               </p>
             </div>
 
@@ -306,11 +306,11 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
               rows={3}
               value={personalNote}
               onChange={e => setPersonalNote(e.target.value)}
-              placeholder="Ex: Estou passando por um momento de sobrecarga conciliando carreira e filhos, sentindo meu casamento desgastado. Quero uma psicóloga experiente de meia-idade que me ajude a reencontrar meu equilíbrio..."
+              placeholder="Ex: Sinto dor lombar por trabalhar muitas horas sentado e quero retomar treinos de corrida com segurança e acompanhamento postural..."
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors resize-none"
             />
             <p className="text-[11px] text-slate-500">
-              Este resumo ajudará o profissional a preparar o acolhimento antes da primeira sessão.
+              Este resumo ajudará o especialista a preparar sua avaliação inicial antes da primeira sessão.
             </p>
           </div>
 
@@ -318,16 +318,16 @@ export const PatientMatchingModal: React.FC<PatientMatchingModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Modalidade de Atendimento Desejada
+                Área de Atendimento Desejada
               </label>
               <select
                 value={preferredCareCategory}
                 onChange={e => setPreferredCareCategory(e.target.value as any)}
                 className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-colors"
               >
-                <option value="therapy">Psicologia & Terapia Científica</option>
-                <option value="biblical">Aconselhamento Bíblico & Pastoral</option>
-                <option value="both">Aberto a Ambos os Modelos</option>
+                <option value="rehabilitation">Reabilitação & Terapias Clínicas (Fisio, Quiro, Osteo, T.O., Fono, etc.)</option>
+                <option value="wellness">Movimento, Nutrição & Yoga (Personal, Fisiologia, Nutrição, Avaliação)</option>
+                <option value="both">Aberto a Ambos os Modelos (Multidisciplinar)</option>
               </select>
             </div>
 

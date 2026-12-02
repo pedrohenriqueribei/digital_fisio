@@ -42,7 +42,7 @@ const AdminVerificationPanel = lazy(() =>
   import('./components/AdminVerificationPanel').then(m => ({ default: m.AdminVerificationPanel }))
 );
 
-const PENDING_REDIRECT_STORAGE_KEY = 'psiconnect_pending_redirect';
+const PENDING_REDIRECT_STORAGE_KEY = 'digitalfisio_pending_redirect';
 
 const PROF_TABS = new Set([
   'agenda',
@@ -773,7 +773,7 @@ const MainApp: React.FC = () => {
               ) : (
                 <LandingHero
                   onFindPsychologist={() => handleNavigateTab('catalog')}
-                  onRegisterPsychologist={() => handleOpenRegister('psychologist')}
+                  onRegisterPsychologist={() => handleOpenRegister('physiotherapist')}
                   onRegisterPatient={() => handleOpenRegister('patient')}
                   onOpenLogin={handleOpenLogin}
                 />
@@ -787,9 +787,9 @@ const MainApp: React.FC = () => {
       <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-16 py-10 text-xs text-slate-500 dark:text-slate-400 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3 md:col-span-2">
-            <BrandLogo size="md" subtitle="Tecnologia & Conexão em Saúde Mental e Aconselhamento" animated={true} />
+            <BrandLogo size="md" subtitle="Fisioterapia, Reabilitação, Movimento & Nutrição" animated={true} />
             <p className="max-w-md text-slate-500 dark:text-slate-400 leading-relaxed">
-              Plataforma de intermediação e telepsicologia que aproxima especialistas e pacientes com segurança técnica e conformidade rigorosa com as resoluções do Conselho Federal de Psicologia (CFP nº 011/2018).
+              Plataforma integrada de reabilitação física, terapias manuais, treinamento, fisiologia e nutrição que conecta especialistas e pacientes com segurança técnica e conformidade com os conselhos profissionais e a LGPD.
             </p>
             <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold pt-1">
               <CheckCircle2 className="w-4 h-4" />
@@ -803,38 +803,37 @@ const MainApp: React.FC = () => {
             </span>
             <ul className="space-y-1.5 text-slate-500 dark:text-slate-400">
               <li>
-                <button 
+                <button
                   onClick={() => handleNavigateTab('contact')}
                   className="hover:text-sky-700 dark:hover:text-sky-400 font-semibold text-slate-700 dark:text-slate-300 transition-colors text-left"
                 >
                   Fale Conosco (Suporte & Contato)
                 </button>
               </li>
-              <li>Resolução CFP nº 011/2018</li>
-              <li>Código de Ética do Psicólogo</li>
-              <li>Prontuário (Res. CFP nº 001/2009)</li>
-              <li>Proteção de Dados & Sigilo (LGPD)</li>
+              <li>Prontuário (Res. COFFITO nº 414/2012)</li>
+              <li>Teleconsultoria & Conselhos (CREFITO/CREF/CRN/CRFa)</li>
+              <li>Proteção de Dados & Sigilo (LGPD Art. 11)</li>
             </ul>
           </div>
 
           <div>
             <span className="font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block mb-2">
-              Apoio Emergencial
+              Urgência & Emergência
             </span>
             <p className="text-slate-500 dark:text-slate-400 mb-2">
-              Em caso de crise grave ou pensamentos suicidas, procure apoio imediato:
+              Em caso de trauma grave, perda súbita de força ou emergência clínica:
             </p>
             <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-medium flex items-center justify-between">
-              <span>CVV - Apoio à Vida</span>
-              <span className="font-bold">Ligue 188 (Gratuito)</span>
+              <span>SAMU / CVV</span>
+              <span className="font-bold">Ligue 192 / 188</span>
             </div>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} PsiConnect. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} Digital Fisio. Todos os direitos reservados.</p>
           <div className="flex items-center gap-4 text-slate-400 dark:text-slate-500">
-            <button 
+            <button
               onClick={() => handleNavigateTab('contact')}
               className="hover:text-sky-700 dark:hover:text-sky-400 text-slate-600 dark:text-slate-300 transition-colors"
             >
@@ -845,7 +844,7 @@ const MainApp: React.FC = () => {
             <span>·</span>
             <span>Termos de Uso</span>
             <span>·</span>
-            <span>Código de Ética CFP</span>
+            <span>Ética & LGPD</span>
           </div>
         </div>
       </footer>

@@ -1,6 +1,7 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, FirebaseApp } from 'firebase/app';
 import {
   getAuth,
+  Auth,
   GoogleAuthProvider,
   signInWithPopup,
   signOut as fbSignOut,
@@ -13,22 +14,38 @@ import {
   reload,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, uploadString, getDownloadURL } from 'firebase/storage';
+import { getFirestore, Firestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getStorage, FirebaseStorage, ref, uploadBytes, uploadString, getDownloadURL } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-// Initialize Firebase App
-const app = initializeApp(firebaseConfig);
+const LEGACY_PSICONNECT_DB_ID = 'ai-studio-psiconnect-230ab3cb-014d-48bc-9bc7-a63bde403618';
 
-// Initialize Firestore with custom database ID (CRITICAL)
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+    firebaseConfig.projectId &&
+    firebaseConfig.firestoreDatabaseId &&
+    !firebaseConfig.projectId.includes('unconfigured') &&
+    firebaseConfig.firestoreDatabaseId !== LEGACY_PSICONNECT_DB_ID
+);
 
-// Initialize Auth
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+let app: FirebaseApp | null = null;
+let dbInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
+let googleProviderInstance: GoogleAuthProvider | null = null;
+let storageInstance: FirebaseStorage | null = null;
 
-// Initialize Firebase Storage
-export const firebaseStorage = getStorage(app);
+if (isFirebaseConfigured) {
+  app = initializeApp(firebaseConfig);
+  dbInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  authInstance = getAuth(app);
+  googleProviderInstance = new GoogleAuthProvider();
+  storageInstance = getStorage(app);
+}
+
+export const db = dbInstance as Firestore;
+export const auth = authInstance as Auth;
+export const googleProvider = googleProviderInstance as GoogleAuthProvider;
+export const firebaseStorage = storageInstance as FirebaseStorage;
 
 // Error handler types conforming to Firebase skill specifications
 export enum OperationType {
@@ -61,13 +78,13 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map(provider => ({
+        auth?.currentUser?.providerData?.map(provider => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -79,10 +96,12 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Connection check on boot
 export async function testConnection(): Promise<boolean> {
+  if (!isFirebaseConfigured || !dbInstance) {
+    return false;
+  }
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(dbInstance, 'test', 'connection'));
     return true;
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
@@ -92,24 +111,42 @@ export async function testConnection(): Promise<boolean> {
   }
 }
 
-// Execute connection test
-testConnection();
+if (isFirebaseConfigured) {
+  testConnection();
+}
+
+function readFileAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('Erro ao ler arquivo de mídia.'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 /**
- * Uploads an image/media File, Blob, or data: URL to Firebase Storage and returns its HTTPS download URL.
- * Rejects storing oversized Base64 strings inside Firestore documents.
+ * Uploads an image/media File, Blob, or data: URL to Firebase Storage when configured,
+ * or returns a safe local data URL when running in local decoupled mode.
  */
 export async function uploadMediaToStorage(storagePath: string, input: File | Blob | string): Promise<string> {
-  const safePath = storagePath.replace(/[^a-zA-Z0-9/_.-]/g, '_');
-  const storageRef = ref(firebaseStorage, safePath);
-
   if (typeof input === 'string') {
-    if (input.startsWith('https://')) {
+    if (input.startsWith('https://') || (!isFirebaseConfigured && input.startsWith('data:'))) {
       return input;
     }
     if (!input.startsWith('data:')) {
       throw new Error('Formato de mídia inválido para upload.');
     }
+  }
+
+  if (!isFirebaseConfigured || !storageInstance) {
+    if (typeof input === 'string') return input;
+    return readFileAsDataUrl(input);
+  }
+
+  const safePath = storagePath.replace(/[^a-zA-Z0-9/_.-]/g, '_');
+  const storageRef = ref(storageInstance, safePath);
+
+  if (typeof input === 'string') {
     await uploadString(storageRef, input, 'data_url');
   } else {
     await uploadBytes(storageRef, input);

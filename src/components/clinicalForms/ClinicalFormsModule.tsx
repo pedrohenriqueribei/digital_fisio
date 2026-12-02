@@ -335,11 +335,11 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
               >
                 <option value="all">Todas as Categorias</option>
-                <option value="anxiety">Ansiedade & Pânico</option>
-                <option value="mood">Humor & Depressão</option>
-                <option value="followup">Acompanhamento Intersessão</option>
-                <option value="burnout">Burnout & Estresse</option>
-                <option value="anamnesis">Anamnese Inicial</option>
+                <option value="anxiety">Dor &amp; Escalas Funcionais (EVA)</option>
+                <option value="mood">Recuperação, Sono &amp; Mobilidade</option>
+                <option value="followup">Check-in Pós-Atendimento</option>
+                <option value="burnout">Nutrição, Fadiga &amp; Carga</option>
+                <option value="anamnesis">Anamnese Funcional Inicial</option>
                 <option value="general">Geral / Personalizado</option>
               </select>
             </div>

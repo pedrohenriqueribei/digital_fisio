@@ -46,8 +46,8 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
   const currentProfessional: ResponsibleProfessional & { role: string } = {
     id: user?.id || '',
     name: user?.name || 'Profissional',
-    type: (user?.professionalType as any) || (user?.role as any) || 'psychologist',
-    role: (user?.role as string) || (user?.professionalType as string) || 'psychologist',
+    type: (user?.professionalType as any) || (user?.role as any) || 'physiotherapist',
+    role: (user?.role as string) || (user?.professionalType as string) || 'physiotherapist',
     registration: user?.registrationNumber || user?.crp || '',
     email: user?.email,
   };
@@ -179,15 +179,15 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Módulo de Prontuário Psicológico (PEP)
+                Módulo de Prontuário Clínico & Funcional (PEP)
               </h2>
               <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                 <Shield className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <span>CFP nº 01/2009 & LGPD Art. 11</span>
+                <span>COFFITO nº 414/2012 & LGPD Art. 11</span>
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-              Prontuário único por paciente com histórico de evoluções, versionamento auditável, guarda mínima de 5 anos e relatórios nos padrões da Resolução CFP nº 06/2019.
+              Prontuário único por paciente com histórico de evoluções, versionamento auditável, guarda mínima de 5 anos e relatórios nos padrões COFFITO nº 414/2012, CFN, CONFEF e CFFa.
             </p>
           </div>
         </div>

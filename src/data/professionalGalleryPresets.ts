@@ -16,37 +16,37 @@ export const PROFESSIONAL_GALLERY_PRESETS: StudioGalleryPreset[] = [
   {
     id: 'preset_consultorio_principal',
     url: clinicArmchairsImg,
-    caption: 'Consultório Principal · Acolhimento Individual',
+    caption: 'Sala de Atendimento & Avaliação Clínica',
     category: 'consultorio',
   },
   {
     id: 'preset_recepcao',
     url: clinicReceptionImg,
-    caption: 'Sala de Espera & Recepção Tranquila',
+    caption: 'Sala de Espera & Recepção Acolhedora',
     category: 'recepcao',
   },
   {
     id: 'preset_teleconsulta',
     url: clinicTelehealthImg,
-    caption: 'Estúdio Acústico para Teleatendimento',
+    caption: 'Estúdio para Teleconsultoria & Prescrição Online',
     category: 'teleconsulta',
   },
   {
     id: 'preset_biblioteca',
     url: clinicBookshelfImg,
-    caption: 'Acervo Clínico & Espaço de Leitura',
+    caption: 'Acervo Científico & Planejamento Clínico',
     category: 'ambiente',
   },
   {
     id: 'preset_clinica_geral',
     url: clinicHeroImg,
-    caption: 'Ambiente Terapêutico Iluminado',
+    caption: 'Ambiente Integrado de Reabilitação & Movimento',
     category: 'consultorio',
   },
   {
-    id: 'preset_atendimento_casal',
+    id: 'preset_atendimento_funcional',
     url: clinicArmchairsImg,
-    caption: 'Sala de Mediação & Diálogo Conjugal',
+    caption: 'Espaço de Terapia Manual, Quiropraxia & Osteopatia',
     category: 'consultorio',
   },
   {
@@ -58,13 +58,13 @@ export const PROFESSIONAL_GALLERY_PRESETS: StudioGalleryPreset[] = [
   {
     id: 'preset_acolhimento_lounge',
     url: clinicReceptionImg,
-    caption: 'Área de Descanso & Café Cortesia',
+    caption: 'Área de Descanso & Hidratação',
     category: 'recepcao',
   },
   {
     id: 'preset_estudos_formacao',
     url: clinicBookshelfImg,
-    caption: 'Referências Científicas & Supervisão',
+    caption: 'Referências em Biomecânica, Fisiologia & Nutrição',
     category: 'certificacao',
   },
 ];

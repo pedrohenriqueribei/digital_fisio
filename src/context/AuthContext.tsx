@@ -5,6 +5,8 @@ import {
   ProfessionalType,
   ADMIN_BOOTSTRAP_EMAIL,
   isProfessionalRole,
+  resolveProfessionalType,
+  resolveCareCategory,
 } from '../types';
 import { storage } from '../services/storage';
 import { clinicalFormStorage } from '../services/clinicalFormStorage';
@@ -13,6 +15,7 @@ import { moodTrackerStorage } from '../services/moodTrackerStorage';
 import {
   auth,
   db,
+  isFirebaseConfigured,
   googleProvider,
   signInWithPopup,
   fbSignOut,
@@ -48,6 +51,40 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const LOCAL_AUTH_STORAGE_KEY = 'digitalfisio_local_auth_v1';
+
+interface LocalCredentialEntry {
+  uid: string;
+  digest: string;
+}
+
+async function computeCredentialDigest(email: string, password: string): Promise<string> {
+  const normalized = `${email.trim().toLowerCase()}::${password}`;
+  if (typeof globalThis.crypto?.subtle !== 'undefined') {
+    const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+    return Array.from(new Uint8Array(buf))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return btoa(unescape(encodeURIComponent(normalized)));
+}
+
+function readLocalCredentials(): Record<string, LocalCredentialEntry> {
+  try {
+    const raw = localStorage.getItem(LOCAL_AUTH_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, LocalCredentialEntry>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLocalCredentials(map: Record<string, LocalCredentialEntry>): void {
+  try {
+    localStorage.setItem(LOCAL_AUTH_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function translateFirebaseAuthError(error: unknown): string {
   const code = (error as { code?: string })?.code || '';
@@ -74,6 +111,7 @@ function translateFirebaseAuthError(error: unknown): string {
 }
 
 async function resolveAdminStatus(fbUser: FirebaseUser): Promise<boolean> {
+  if (!isFirebaseConfigured || !db) return false;
   try {
     const adminSnap = await getDoc(doc(db, 'admins', fbUser.uid));
     if (adminSnap.exists()) return true;
@@ -98,7 +136,7 @@ async function resolveAdminStatus(fbUser: FirebaseUser): Promise<boolean> {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => storage.getCurrentUser());
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(storage.getCurrentUser()?.isAdmin));
   const pendingGoogleRoleRef = React.useRef<UserRole | null>(null);
 
   const syncAllServicesForUser = (resolvedUser: User, adminFlag: boolean) => {
@@ -116,6 +154,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    if (!isFirebaseConfigured || !auth) {
+      const restored = storage.getCurrentUser();
+      if (restored) {
+        const adminFlag =
+          Boolean(restored.isAdmin) ||
+          restored.email?.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+        setIsAdmin(adminFlag);
+        syncAllServicesForUser(restored, adminFlag);
+      }
+
+      const unsubscribeLocalStorage = storage.subscribe(() => {
+        const active = storage.getCurrentUser();
+        if (!active) return;
+        const latest = storage.getUsers().find(u => u.id === active.id);
+        if (latest) {
+          setUser(prev => {
+            if (!prev || prev.id !== latest.id) return prev;
+            storage.setCurrentUser(latest);
+            return latest;
+          });
+        }
+      });
+
+      return () => {
+        unsubscribeLocalStorage();
+      };
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async fbUser => {
       setFirebaseUser(fbUser);
       if (!fbUser) {
@@ -134,16 +200,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!resolvedUser) {
         const requested = pendingGoogleRoleRef.current || 'patient';
         const isProfReq = requested !== 'patient';
-        const mappedProfType: ProfessionalType =
-          requested === 'pastor' || requested === 'therapist' || requested === 'psychoanalyst'
-            ? requested
-            : 'psychologist';
+        const mappedProfType: ProfessionalType = resolveProfessionalType(requested);
 
-        // Least privilege on client self-registration: always starts as 'patient'
-        // until verified by admin when requesting a professional role.
         resolvedUser = {
           id: fbUser.uid,
-          name: fbUser.displayName || 'Usuário PsiConnect',
+          name: fbUser.displayName || 'Usuário Digital Fisio',
           email: fbUser.email || '',
           role: 'patient',
           isAdmin: adminFlag,
@@ -153,7 +214,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ? {
                 requestedRole: mappedProfType,
                 professionalType: mappedProfType,
-                careCategory: mappedProfType === 'pastor' ? 'biblical' : 'therapy',
+                careCategory: resolveCareCategory(mappedProfType),
               }
             : {}),
           avatar: fbUser.photoURL || undefined,
@@ -196,6 +257,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithGoogle = async (
     preferredRole: UserRole = 'patient'
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
+    if (!isFirebaseConfigured || !auth || !googleProvider) {
+      return {
+        success: false,
+        error:
+          'O login com Google exige a conexão com um projeto Firebase próprio do Digital Fisio. Utilize e-mail e senha no modo local.',
+      };
+    }
     pendingGoogleRoleRef.current = preferredRole;
     try {
       const res = await signInWithPopup(auth, googleProvider);
@@ -206,14 +274,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let resolvedUser = await storage.fetchUserByIdFromFirestore(fbUser.uid);
       if (!resolvedUser) {
         const isProfReq = preferredRole !== 'patient';
-        const mappedProfType: ProfessionalType =
-          preferredRole === 'pastor' || preferredRole === 'therapist' || preferredRole === 'psychoanalyst'
-            ? preferredRole
-            : 'psychologist';
+        const mappedProfType: ProfessionalType = resolveProfessionalType(preferredRole);
 
         resolvedUser = {
           id: fbUser.uid,
-          name: fbUser.displayName || 'Usuário PsiConnect',
+          name: fbUser.displayName || 'Usuário Digital Fisio',
           email: fbUser.email || '',
           role: 'patient',
           isAdmin: adminFlag,
@@ -223,7 +288,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ? {
                 requestedRole: mappedProfType,
                 professionalType: mappedProfType,
-                careCategory: mappedProfType === 'pastor' ? 'biblical' : 'therapy',
+                careCategory: resolveCareCategory(mappedProfType),
               }
             : {}),
           avatar: fbUser.photoURL || undefined,
@@ -253,6 +318,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     password: string
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
+    if (!isFirebaseConfigured || !auth) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const creds = readLocalCredentials();
+      const entry = creds[normalizedEmail];
+      const digest = await computeCredentialDigest(normalizedEmail, password);
+      if (!entry || entry.digest !== digest) {
+        return {
+          success: false,
+          error: 'E-mail ou senha incorretos no ambiente local. Caso ainda não tenha conta, crie seu cadastro.',
+        };
+      }
+      const existing =
+        storage.getUserById(entry.uid) || storage.getLocalUserByEmail(normalizedEmail);
+      if (!existing) {
+        return {
+          success: false,
+          error: 'Conta não encontrada no armazenamento local.',
+        };
+      }
+      const adminFlag =
+        Boolean(existing.isAdmin) || normalizedEmail === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+      const resolvedUser: User = { ...existing, isAdmin: adminFlag, emailVerified: true };
+      setIsAdmin(adminFlag);
+      storage.setCurrentUser(resolvedUser);
+      setUser(resolvedUser);
+      syncAllServicesForUser(resolvedUser, adminFlag);
+      return { success: true, user: resolvedUser };
+    }
+
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       const fbUser = cred.user;
@@ -263,7 +357,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!resolvedUser) {
         resolvedUser = {
           id: fbUser.uid,
-          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Usuário PsiConnect',
+          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Usuário Digital Fisio',
           email: fbUser.email || email.trim(),
           role: 'patient',
           isAdmin: adminFlag,
@@ -292,8 +386,56 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (
     data: RegisterInput
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
+    const { password, role: desiredRole, ...rest } = data;
+    const normalizedEmail = data.email.trim().toLowerCase();
+    const requestedProf = isProfessionalRole(desiredRole);
+    const mappedProfType: ProfessionalType | undefined = requestedProf
+      ? resolveProfessionalType(data.professionalType || desiredRole)
+      : undefined;
+
+    if (!isFirebaseConfigured || !auth) {
+      const creds = readLocalCredentials();
+      if (creds[normalizedEmail]) {
+        return {
+          success: false,
+          error: 'Este e-mail já está cadastrado neste navegador. Faça login para continuar.',
+        };
+      }
+
+      const localUid = 'df_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+      const adminFlag = normalizedEmail === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+      const digest = await computeCredentialDigest(normalizedEmail, password);
+      creds[normalizedEmail] = { uid: localUid, digest };
+      saveLocalCredentials(creds);
+
+      const createdUser: User = {
+        ...rest,
+        id: localUid,
+        email: normalizedEmail,
+        role: requestedProf && mappedProfType ? mappedProfType : 'patient',
+        isAdmin: adminFlag,
+        emailVerified: true,
+        verificationStatus: requestedProf ? 'approved' : 'none',
+        ...(requestedProf && mappedProfType
+          ? {
+              requestedRole: mappedProfType,
+              professionalType: mappedProfType,
+              careCategory: resolveCareCategory(mappedProfType),
+              verifiedAt: new Date().toISOString(),
+            }
+          : {}),
+        joinedAt: new Date().toISOString(),
+      };
+
+      await storage.saveUserToFirestore(createdUser);
+      storage.setCurrentUser(createdUser);
+      setIsAdmin(adminFlag);
+      setUser(createdUser);
+      syncAllServicesForUser(createdUser, adminFlag);
+      return { success: true, user: createdUser };
+    }
+
     try {
-      const { password, role: desiredRole, ...rest } = data;
       const cred = await createUserWithEmailAndPassword(auth, data.email.trim(), password);
       const fbUser = cred.user;
 
@@ -303,20 +445,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Non-fatal if verification email dispatch throttles
       }
 
-      const requestedProf = isProfessionalRole(desiredRole);
-      const mappedProfType: ProfessionalType | undefined = requestedProf
-        ? ((data.professionalType ||
-            (desiredRole === 'pastor' || desiredRole === 'therapist' || desiredRole === 'psychoanalyst'
-              ? desiredRole
-              : 'psychologist')) as ProfessionalType)
-        : undefined;
-
-      // Enforce least-privilege role ('patient') on self-registration;
-      // professional credential requests enter 'pending' verification queue.
       const createdUser: User = {
         ...rest,
         id: fbUser.uid,
-        email: fbUser.email || data.email.trim().toLowerCase(),
+        email: fbUser.email || normalizedEmail,
         role: 'patient',
         emailVerified: fbUser.emailVerified,
         verificationStatus: requestedProf ? 'pending' : 'none',
@@ -324,7 +456,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ? {
               requestedRole: mappedProfType,
               professionalType: mappedProfType,
-              careCategory: mappedProfType === 'pastor' ? 'biblical' : 'therapy',
+              careCategory: resolveCareCategory(mappedProfType),
             }
           : {}),
         joinedAt: new Date().toISOString(),
@@ -344,6 +476,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!email.trim()) {
       return { success: false, error: 'Informe seu e-mail cadastrado para recuperar a senha.' };
     }
+    if (!isFirebaseConfigured || !auth) {
+      return {
+        success: false,
+        error: 'Recuperação por e-mail requer conexão ativa com um servidor de autenticação.',
+      };
+    }
     try {
       await sendPasswordResetEmail(auth, email.trim());
       return { success: true };
@@ -353,7 +491,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resendVerificationEmail = async (): Promise<{ success: boolean; error?: string }> => {
-    if (!auth.currentUser) {
+    if (!isFirebaseConfigured || !auth?.currentUser) {
       return { success: false, error: 'Faça login para reenviar o e-mail de verificação.' };
     }
     try {
@@ -365,7 +503,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshEmailVerification = async (): Promise<boolean> => {
-    if (!auth.currentUser) return false;
+    if (!isFirebaseConfigured || !auth?.currentUser) return Boolean(user?.emailVerified);
     try {
       await reload(auth.currentUser);
       const verified = auth.currentUser.emailVerified;
@@ -386,10 +524,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
-    try {
-      await fbSignOut(auth);
-    } catch {
-      // ignore
+    if (isFirebaseConfigured && auth) {
+      try {
+        await fbSignOut(auth);
+      } catch {
+        // ignore
+      }
     }
     stopAllServices();
     storage.setCurrentUser(null);
@@ -400,7 +540,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateProfile = (updatedData: Partial<User>) => {
     if (!user) return;
-    // Strip privilege escalation fields from self-service profile updates
     const safeUpdate = { ...updatedData };
     delete safeUpdate.role;
     delete safeUpdate.isAdmin;

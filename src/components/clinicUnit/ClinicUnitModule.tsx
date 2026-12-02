@@ -214,7 +214,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
                 CNPJ & CNES Regulamentados
               </h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                Identificação do Responsável Técnico (RT com CRP ativo) e conformidade sanitária.
+                Identificação do Responsável Técnico (RT com registro ativo CREFITO/CREF/CRN/CRFa) e conformidade sanitária.
               </p>
             </div>
 
@@ -250,7 +250,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
                 Estrutura & Nichos Clínicos
               </h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                Salas para teleconsulta acústica, ludoterapia infantil e acolhimento de atipicidades.
+                Salas de cinesioterapia, quiropraxia, maca acústica e atendimento neurofuncional.
               </p>
             </div>
           </div>

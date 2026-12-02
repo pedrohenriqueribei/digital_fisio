@@ -1,6 +1,7 @@
 import {
   User,
   UserRole,
+  CareCategory,
   ProfessionalType,
   AvailabilitySlot,
   Appointment,
@@ -14,8 +15,17 @@ import {
   PatientInvite,
   ClinicCheckin,
   isProfessionalRole,
+  resolveProfessionalType,
+  resolveCareCategory,
 } from '../types';
-import { db, auth, OperationType, handleFirestoreError, stripUndefinedDeep } from './firebase';
+import {
+  db,
+  auth,
+  isFirebaseConfigured,
+  OperationType,
+  handleFirestoreError,
+  stripUndefinedDeep,
+} from './firebase';
 import {
   collection,
   doc,
@@ -32,28 +42,45 @@ import {
 } from 'firebase/firestore';
 
 const STORAGE_KEYS = {
-  USERS: 'serpsi_users_v2',
-  CURRENT_USER: 'serpsi_current_user_v2',
-  SLOTS: 'serpsi_slots_v1',
-  APPOINTMENTS: 'serpsi_appointments_v1',
-  RECORDS: 'serpsi_medical_records_v1',
-  CHAT: 'serpsi_chat_messages_v1',
+  USERS: 'digitalfisio_users_v1',
+  PUBLIC_PROFS: 'digitalfisio_public_profs_v1',
+  CURRENT_USER: 'digitalfisio_current_user_v1',
+  SLOTS: 'digitalfisio_slots_v1',
+  APPOINTMENTS: 'digitalfisio_appointments_v1',
+  RECORDS: 'digitalfisio_medical_records_v1',
+  CHAT: 'digitalfisio_chat_messages_v1',
+  TESTIMONIALS: 'digitalfisio_testimonials_v1',
+  INVITES: 'digitalfisio_invites_v1',
+  CHECKINS: 'digitalfisio_checkins_v1',
+  MATCHING_PROFILES: 'digitalfisio_matching_profiles_v1',
 };
 
-const REMOVED_DEMO_USER_IDS = new Set([
-  'psy_clara',
-  'psy_marcos',
-  'psy_renata',
-  'ther_camila',
-  'pas_david',
-  'pat_luciana',
-  'pat_patricia',
-  'pat_lucas',
-  'pat_mariana',
-  'pat_roberto',
-  'pat_enzo',
-  'pat_eduardo',
-]);
+const LEGACY_KEYS = [
+  'serpsi_users_v2',
+  'serpsi_current_user_v2',
+  'serpsi_slots_v1',
+  'serpsi_appointments_v1',
+  'serpsi_medical_records_v1',
+  'serpsi_chat_messages_v1',
+];
+
+function readLocalJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalJson<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 function sanitizeUserForSession(user: User): User {
   const copy = { ...user } as User & { passwordHash?: unknown };
@@ -63,10 +90,7 @@ function sanitizeUserForSession(user: User): User {
 
 function buildPublicProfessionalPayload(user: User): PublicProfessional | null {
   if (!isProfessionalRole(user.role)) return null;
-  const profType: ProfessionalType = (user.professionalType ||
-    (user.role === 'pastor' || user.role === 'therapist' || user.role === 'psychoanalyst'
-      ? user.role
-      : 'psychologist')) as ProfessionalType;
+  const profType: ProfessionalType = resolveProfessionalType(user.professionalType || user.role);
   const publicRole = (user.role === 'patient' ? profType : user.role) as Exclude<UserRole, 'patient'>;
 
   return stripUndefinedDeep({
@@ -74,7 +98,7 @@ function buildPublicProfessionalPayload(user: User): PublicProfessional | null {
     name: user.name,
     role: publicRole,
     professionalType: profType,
-    careCategory: user.careCategory || (profType === 'pastor' ? 'biblical' : 'therapy'),
+    careCategory: user.careCategory || resolveCareCategory(profType),
     crp: user.crp,
     registrationNumber: user.registrationNumber,
     ministryOrChurch: user.ministryOrChurch,
@@ -167,16 +191,12 @@ class StorageService {
 
   constructor() {
     try {
-      localStorage.removeItem(STORAGE_KEYS.USERS);
-      localStorage.removeItem(STORAGE_KEYS.SLOTS);
-      localStorage.removeItem(STORAGE_KEYS.APPOINTMENTS);
-      localStorage.removeItem(STORAGE_KEYS.RECORDS);
-      localStorage.removeItem(STORAGE_KEYS.CHAT);
+      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
 
       const storedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
       if (storedUser) {
         const parsed = JSON.parse(storedUser) as Partial<User> & { passwordHash?: unknown };
-        if (!parsed?.id || REMOVED_DEMO_USER_IDS.has(parsed.id)) {
+        if (!parsed?.id) {
           localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
         } else if ('passwordHash' in parsed) {
           delete parsed.passwordHash;
@@ -187,11 +207,29 @@ class StorageService {
       // ignore storage availability errors
     }
 
-    // Only public PII-free catalog listeners are active before login
-    this.initPublicCatalogSync();
+    if (isFirebaseConfigured) {
+      this.initPublicCatalogSync();
+    } else {
+      this.loadLocalCatalogCaches();
+    }
+  }
+
+  private loadLocalCatalogCaches(): void {
+    this.publicProfessionalsCache = readLocalJson<PublicProfessional[]>(STORAGE_KEYS.PUBLIC_PROFS, []);
+    this.slotsCache = readLocalJson<AvailabilitySlot[]>(STORAGE_KEYS.SLOTS, []);
+    this.testimonialsCache = readLocalJson<PatientTestimonial[]>(STORAGE_KEYS.TESTIMONIALS, []);
+    this.usersCache = readLocalJson<User[]>(STORAGE_KEYS.USERS, []).map(sanitizeUserForSession);
+    this.matchingProfilesCache = readLocalJson<MatchingProfile[]>(STORAGE_KEYS.MATCHING_PROFILES, []);
+    this.appointmentsCache = readLocalJson<Appointment[]>(STORAGE_KEYS.APPOINTMENTS, []);
+    this.recordsCache = readLocalJson<MedicalRecord[]>(STORAGE_KEYS.RECORDS, []);
+    this.messagesCache = readLocalJson<ChatMessage[]>(STORAGE_KEYS.CHAT, []);
+    this.invitesCache = readLocalJson<PatientInvite[]>(STORAGE_KEYS.INVITES, []);
+    this.checkinsCache = readLocalJson<ClinicCheckin[]>(STORAGE_KEYS.CHECKINS, []);
+    this.usersLoaded = true;
   }
 
   private initPublicCatalogSync(): void {
+    if (!isFirebaseConfigured || !db) return;
     try {
       this.publicUnsubs.push(
         onSnapshot(
@@ -202,9 +240,7 @@ class StorageService {
             this.publicProfessionalsCache = list;
             this.notifyListeners();
           },
-          () => {
-            // Non-blocking fallback when public catalog is offline
-          }
+          () => {}
         )
       );
 
@@ -238,10 +274,14 @@ class StorageService {
     }
   }
 
-  /**
-   * Starts strictly scoped Firestore listeners for the authenticated user.
-   */
   public startAuthSync(uid: string, role: UserRole, isAdmin = false): void {
+    if (!isFirebaseConfigured || !db) {
+      this.activeAuthUid = uid;
+      this.loadLocalCatalogCaches();
+      this.notifyListeners();
+      return;
+    }
+
     if (this.activeAuthUid === uid && this.authUnsubs.length > 0) {
       return;
     }
@@ -250,7 +290,6 @@ class StorageService {
 
     const isProf = isProfessionalRole(role);
 
-    // 1. User's own document (or all users only for verified admin)
     if (isAdmin) {
       this.authUnsubs.push(
         onSnapshot(
@@ -282,7 +321,6 @@ class StorageService {
       );
     }
 
-    // 2. Scoped Appointments
     const aptQuery = isAdmin
       ? collection(db, 'appointments')
       : isProf
@@ -302,7 +340,6 @@ class StorageService {
       )
     );
 
-    // 3. Medical Records (only for professionals / admin — CFP confidentiality)
     if (isProf || isAdmin) {
       const recQuery = isAdmin
         ? collection(db, 'medicalRecords')
@@ -321,7 +358,6 @@ class StorageService {
         )
       );
 
-      // Anonymized matching profiles (no email/phone)
       this.authUnsubs.push(
         onSnapshot(
           collection(db, 'matchingProfiles'),
@@ -335,7 +371,6 @@ class StorageService {
         )
       );
 
-      // Professional's clinic check-ins (scoped to units owned by this professional unless admin)
       const checkinQuery = isAdmin
         ? collection(db, 'clinicCheckins')
         : query(collection(db, 'clinicCheckins'), where('unitOwnerId', '==', uid));
@@ -352,7 +387,6 @@ class StorageService {
         )
       );
     } else {
-      // Patient's own matching profile
       this.authUnsubs.push(
         onSnapshot(
           doc(db, 'matchingProfiles', uid),
@@ -368,7 +402,6 @@ class StorageService {
       );
     }
 
-    // 4. Scoped Patient Invites
     const inviteQuery = isAdmin
       ? collection(db, 'patientInvites')
       : isProf
@@ -399,14 +432,16 @@ class StorageService {
     });
     this.authUnsubs = [];
     this.activeAuthUid = null;
-    this.usersCache = [];
-    this.matchingProfilesCache = [];
-    this.appointmentsCache = [];
-    this.recordsCache = [];
-    this.messagesCache = [];
-    this.invitesCache = [];
-    this.checkinsCache = [];
-    this.usersLoaded = false;
+    if (isFirebaseConfigured) {
+      this.usersCache = [];
+      this.matchingProfilesCache = [];
+      this.appointmentsCache = [];
+      this.recordsCache = [];
+      this.messagesCache = [];
+      this.invitesCache = [];
+      this.checkinsCache = [];
+      this.usersLoaded = false;
+    }
     this.notifyListeners();
   }
 
@@ -436,6 +471,11 @@ class StorageService {
     return this.usersCache;
   }
 
+  getLocalUserByEmail(email: string): User | undefined {
+    const normalized = email.trim().toLowerCase();
+    return this.usersCache.find(u => u.email.trim().toLowerCase() === normalized);
+  }
+
   getUserById(uid: string): User | undefined {
     const privateUser = this.usersCache.find(u => u.id === uid);
     if (privateUser) return privateUser;
@@ -446,6 +486,7 @@ class StorageService {
   async fetchUserByIdFromFirestore(uid: string): Promise<User | null> {
     const cachedPrivate = this.usersCache.find(u => u.id === uid);
     if (cachedPrivate) return cachedPrivate;
+    if (!isFirebaseConfigured || !db) return null;
     try {
       const snap = await getDoc(doc(db, 'users', uid));
       if (snap.exists()) {
@@ -464,6 +505,7 @@ class StorageService {
   async fetchPublicProfessionalById(uid: string): Promise<User | null> {
     const cached = this.publicProfessionalsCache.find(p => p.id === uid);
     if (cached) return mapPublicProfessionalToUser(cached);
+    if (!isFirebaseConfigured || !db) return null;
     try {
       const snap = await getDoc(doc(db, 'publicProfessionals', uid));
       if (snap.exists()) {
@@ -480,22 +522,46 @@ class StorageService {
 
   async saveUserToFirestore(user: User): Promise<void> {
     const sanitized = sanitizeUserForSession(user);
+    this.usersCache = [sanitized, ...this.usersCache.filter(u => u.id !== sanitized.id)];
+
+    if (isProfessionalRole(sanitized.role)) {
+      const pub = buildPublicProfessionalPayload(sanitized);
+      if (pub) {
+        this.publicProfessionalsCache = [pub, ...this.publicProfessionalsCache.filter(p => p.id !== pub.id)];
+      }
+    }
+
+    if (sanitized.role === 'patient' && sanitized.patientProfile) {
+      const mp: MatchingProfile = {
+        id: sanitized.id,
+        patientId: sanitized.id,
+        displayInitials: getInitialsLabel(sanitized.name),
+        patientProfile: sanitized.patientProfile,
+        updatedAt: sanitized.patientProfile.completedAt || new Date().toISOString(),
+      };
+      this.matchingProfilesCache = [mp, ...this.matchingProfilesCache.filter(m => m.id !== mp.id)];
+    }
+
+    if (!isFirebaseConfigured || !db) {
+      writeLocalJson(STORAGE_KEYS.USERS, this.usersCache);
+      writeLocalJson(STORAGE_KEYS.PUBLIC_PROFS, this.publicProfessionalsCache);
+      writeLocalJson(STORAGE_KEYS.MATCHING_PROFILES, this.matchingProfilesCache);
+      this.notifyListeners();
+      return;
+    }
+
     const path = `users/${sanitized.id}`;
     try {
       const cleanData = stripUndefinedDeep(sanitized);
       await setDoc(doc(db, 'users', sanitized.id), cleanData, { merge: true });
-      this.usersCache = [sanitized, ...this.usersCache.filter(u => u.id !== sanitized.id)];
 
-      // Sync PII-free public profile when professional is active
       if (isProfessionalRole(sanitized.role)) {
         const pub = buildPublicProfessionalPayload(sanitized);
         if (pub) {
           await setDoc(doc(db, 'publicProfessionals', sanitized.id), pub, { merge: true });
-          this.publicProfessionalsCache = [pub, ...this.publicProfessionalsCache.filter(p => p.id !== pub.id)];
         }
       }
 
-      // Sync anonymized matching profile if patient completed onboarding
       if (sanitized.role === 'patient' && sanitized.patientProfile) {
         const mp: MatchingProfile = {
           id: sanitized.id,
@@ -519,11 +585,37 @@ class StorageService {
     this.usersCache = existsInCache
       ? this.usersCache.map(u => (u.id === sanitized.id ? sanitized : u))
       : [sanitized, ...this.usersCache];
-    this.notifyListeners();
 
     const currentUser = this.getCurrentUser();
     if (currentUser && currentUser.id === sanitized.id) {
       this.setCurrentUser(sanitized);
+    }
+
+    if (isProfessionalRole(sanitized.role)) {
+      const pub = buildPublicProfessionalPayload(sanitized);
+      if (pub) {
+        this.publicProfessionalsCache = [pub, ...this.publicProfessionalsCache.filter(p => p.id !== pub.id)];
+      }
+    }
+
+    if (sanitized.role === 'patient' && sanitized.patientProfile) {
+      const mp: MatchingProfile = {
+        id: sanitized.id,
+        patientId: sanitized.id,
+        displayInitials: getInitialsLabel(sanitized.name),
+        patientProfile: sanitized.patientProfile,
+        updatedAt: sanitized.patientProfile.completedAt || new Date().toISOString(),
+      };
+      this.matchingProfilesCache = [mp, ...this.matchingProfilesCache.filter(m => m.id !== mp.id)];
+    }
+
+    this.notifyListeners();
+
+    if (!isFirebaseConfigured || !db) {
+      writeLocalJson(STORAGE_KEYS.USERS, this.usersCache);
+      writeLocalJson(STORAGE_KEYS.PUBLIC_PROFS, this.publicProfessionalsCache);
+      writeLocalJson(STORAGE_KEYS.MATCHING_PROFILES, this.matchingProfilesCache);
+      return;
     }
 
     const path = `users/${sanitized.id}`;
@@ -535,7 +627,6 @@ class StorageService {
     if (isProfessionalRole(sanitized.role)) {
       const pub = buildPublicProfessionalPayload(sanitized);
       if (pub) {
-        this.publicProfessionalsCache = [pub, ...this.publicProfessionalsCache.filter(p => p.id !== pub.id)];
         setDoc(doc(db, 'publicProfessionals', sanitized.id), pub, { merge: true }).catch(error => {
           handleFirestoreError(error, OperationType.WRITE, `publicProfessionals/${sanitized.id}`);
         });
@@ -556,10 +647,10 @@ class StorageService {
     }
   }
 
-  /**
-   * Admin-only: fetches pending professional verification requests.
-   */
   async fetchPendingProfessionalsForAdmin(): Promise<User[]> {
+    if (!isFirebaseConfigured || !db) {
+      return this.usersCache.filter(u => u.verificationStatus === 'pending');
+    }
     try {
       const q = query(collection(db, 'users'), where('verificationStatus', '==', 'pending'));
       const snap = await getDocs(q);
@@ -569,32 +660,36 @@ class StorageService {
     }
   }
 
-  /**
-   * Admin-only: approves a pending professional account and publishes public catalog card.
-   */
   async approveProfessionalVerification(targetUser: User, adminUid: string): Promise<User> {
-    const promotedRole = targetUser.requestedRole || targetUser.professionalType || 'psychologist';
+    const promotedType = resolveProfessionalType(targetUser.requestedRole || targetUser.professionalType);
     const now = new Date().toISOString();
     const updated: User = sanitizeUserForSession({
       ...targetUser,
-      role: promotedRole,
-      professionalType: (targetUser.professionalType ||
-        (promotedRole === 'pastor' || promotedRole === 'therapist' || promotedRole === 'psychoanalyst'
-          ? promotedRole
-          : 'psychologist')) as ProfessionalType,
-      careCategory: promotedRole === 'pastor' ? 'biblical' : 'therapy',
+      role: promotedType,
+      professionalType: promotedType,
+      careCategory: resolveCareCategory(promotedType),
       verificationStatus: 'approved',
       verifiedAt: now,
       verifiedBy: adminUid,
       verificationRejectionReason: undefined,
     });
-    await setDoc(doc(db, 'users', updated.id), stripUndefinedDeep(updated), { merge: true });
+
     const pub = buildPublicProfessionalPayload(updated);
     if (pub) {
-      await setDoc(doc(db, 'publicProfessionals', updated.id), pub, { merge: true });
       this.publicProfessionalsCache = [pub, ...this.publicProfessionalsCache.filter(p => p.id !== pub.id)];
     }
     this.usersCache = [updated, ...this.usersCache.filter(u => u.id !== updated.id)];
+
+    if (isFirebaseConfigured && db) {
+      await setDoc(doc(db, 'users', updated.id), stripUndefinedDeep(updated), { merge: true });
+      if (pub) {
+        await setDoc(doc(db, 'publicProfessionals', updated.id), pub, { merge: true });
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.USERS, this.usersCache);
+      writeLocalJson(STORAGE_KEYS.PUBLIC_PROFS, this.publicProfessionalsCache);
+    }
+
     this.notifyListeners();
     return updated;
   }
@@ -608,8 +703,14 @@ class StorageService {
       verifiedBy: adminUid,
       verificationRejectionReason: reason.trim() || 'Registro profissional não validado.',
     });
-    await setDoc(doc(db, 'users', updated.id), stripUndefinedDeep(updated), { merge: true });
     this.usersCache = [updated, ...this.usersCache.filter(u => u.id !== updated.id)];
+
+    if (isFirebaseConfigured && db) {
+      await setDoc(doc(db, 'users', updated.id), stripUndefinedDeep(updated), { merge: true });
+    } else {
+      writeLocalJson(STORAGE_KEYS.USERS, this.usersCache);
+    }
+
     this.notifyListeners();
     return updated;
   }
@@ -619,7 +720,7 @@ class StorageService {
       const stored = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
       if (!stored) return null;
       const parsed = sanitizeUserForSession(JSON.parse(stored) as User);
-      if (!parsed?.id || REMOVED_DEMO_USER_IDS.has(parsed.id)) {
+      if (!parsed?.id) {
         localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
         return null;
       }
@@ -645,7 +746,7 @@ class StorageService {
     }
   }
 
-  getProfessionals(careCategory?: 'therapy' | 'biblical', professionalType?: string): User[] {
+  getProfessionals(careCategory?: CareCategory, professionalType?: string): User[] {
     let list = this.publicProfessionalsCache.map(mapPublicProfessionalToUser);
     if (careCategory) {
       list = list.filter(u => u.careCategory === careCategory);
@@ -660,14 +761,9 @@ class StorageService {
     return this.getProfessionals();
   }
 
-  /**
-   * Returns anonymized patient matching profiles merged with patients already bound to this professional's appointments.
-   * Never leaks unrelated patients' emails/phones.
-   */
   getAllPatients(): User[] {
     const byId = new Map<string, User>();
 
-    // 1. Patients with appointments linked to the signed-in professional
     this.appointmentsCache.forEach(apt => {
       if (!byId.has(apt.patientId)) {
         byId.set(apt.patientId, {
@@ -681,7 +777,6 @@ class StorageService {
       }
     });
 
-    // 2. Anonymized matching profiles (no email/phone)
     this.matchingProfilesCache.forEach(mp => {
       const existing = byId.get(mp.patientId);
       if (existing) {
@@ -761,10 +856,14 @@ class StorageService {
     this.slotsCache = [...this.slotsCache, newSlot];
     this.notifyListeners();
 
-    const path = `slots/${newSlot.id}`;
-    setDoc(doc(db, 'slots', newSlot.id), stripUndefinedDeep(newSlot)).catch(err => {
-      handleFirestoreError(err, OperationType.CREATE, path);
-    });
+    if (isFirebaseConfigured && db) {
+      const path = `slots/${newSlot.id}`;
+      setDoc(doc(db, 'slots', newSlot.id), stripUndefinedDeep(newSlot)).catch(err => {
+        handleFirestoreError(err, OperationType.CREATE, path);
+      });
+    } else {
+      writeLocalJson(STORAGE_KEYS.SLOTS, this.slotsCache);
+    }
 
     return newSlot;
   }
@@ -781,11 +880,17 @@ class StorageService {
       createdList.push(newSlot);
       this.slotsCache.push(newSlot);
 
-      const path = `slots/${newSlot.id}`;
-      setDoc(doc(db, 'slots', newSlot.id), stripUndefinedDeep(newSlot)).catch(err => {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      });
+      if (isFirebaseConfigured && db) {
+        const path = `slots/${newSlot.id}`;
+        setDoc(doc(db, 'slots', newSlot.id), stripUndefinedDeep(newSlot)).catch(err => {
+          handleFirestoreError(err, OperationType.CREATE, path);
+        });
+      }
     });
+
+    if (!isFirebaseConfigured || !db) {
+      writeLocalJson(STORAGE_KEYS.SLOTS, this.slotsCache);
+    }
 
     this.notifyListeners();
     return createdList;
@@ -795,10 +900,14 @@ class StorageService {
     this.slotsCache = this.slotsCache.filter(s => s.id !== slotId);
     this.notifyListeners();
 
-    const path = `slots/${slotId}`;
-    deleteDoc(doc(db, 'slots', slotId)).catch(err => {
-      handleFirestoreError(err, OperationType.DELETE, path);
-    });
+    if (isFirebaseConfigured && db) {
+      const path = `slots/${slotId}`;
+      deleteDoc(doc(db, 'slots', slotId)).catch(err => {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      });
+    } else {
+      writeLocalJson(STORAGE_KEYS.SLOTS, this.slotsCache);
+    }
   }
 
   removeAvailabilitySlotsBatch(slotIds: string[]): void {
@@ -806,12 +915,16 @@ class StorageService {
     this.slotsCache = this.slotsCache.filter(s => !set.has(s.id));
     this.notifyListeners();
 
-    slotIds.forEach(slotId => {
-      const path = `slots/${slotId}`;
-      deleteDoc(doc(db, 'slots', slotId)).catch(err => {
-        handleFirestoreError(err, OperationType.DELETE, path);
+    if (isFirebaseConfigured && db) {
+      slotIds.forEach(slotId => {
+        const path = `slots/${slotId}`;
+        deleteDoc(doc(db, 'slots', slotId)).catch(err => {
+          handleFirestoreError(err, OperationType.DELETE, path);
+        });
       });
-    });
+    } else {
+      writeLocalJson(STORAGE_KEYS.SLOTS, this.slotsCache);
+    }
   }
 
   toggleAvailabilitySlot(slotId: string): void {
@@ -821,13 +934,17 @@ class StorageService {
     this.slotsCache = this.slotsCache.map(s => (s.id === slotId ? { ...s, isActive: newActive } : s));
     this.notifyListeners();
 
-    const path = `slots/${slotId}`;
-    updateDoc(doc(db, 'slots', slotId), { isActive: newActive }).catch(err => {
-      handleFirestoreError(err, OperationType.UPDATE, path);
-    });
+    if (isFirebaseConfigured && db) {
+      const path = `slots/${slotId}`;
+      updateDoc(doc(db, 'slots', slotId), { isActive: newActive }).catch(err => {
+        handleFirestoreError(err, OperationType.UPDATE, path);
+      });
+    } else {
+      writeLocalJson(STORAGE_KEYS.SLOTS, this.slotsCache);
+    }
   }
 
-  // --- Agendamentos (Atômicos via runTransaction) ---
+  // --- Agendamentos ---
   getAppointments(userId?: string, role?: 'psychologist' | 'patient'): Appointment[] {
     const all = this.appointmentsCache;
     if (!userId) return all;
@@ -851,6 +968,23 @@ class StorageService {
       status: 'scheduled',
       createdAt: now,
     });
+
+    if (!isFirebaseConfigured || !db) {
+      const collision = this.appointmentsCache.some(
+        a =>
+          a.psychologistId === apt.psychologistId &&
+          a.date === apt.date &&
+          a.time === apt.time &&
+          a.status !== 'cancelled'
+      );
+      if (collision) {
+        throw new Error('Este horário acabou de ser reservado por outro paciente. Escolha outro horário.');
+      }
+      this.appointmentsCache = [newApt, ...this.appointmentsCache];
+      writeLocalJson(STORAGE_KEYS.APPOINTMENTS, this.appointmentsCache);
+      this.notifyListeners();
+      return newApt;
+    }
 
     const lockId = `${apt.psychologistId}_${apt.date}_${apt.time.replace(/:/g, '-')}`;
     const lockRef = doc(db, 'appointmentLocks', lockId);
@@ -896,6 +1030,11 @@ class StorageService {
     );
     this.notifyListeners();
 
+    if (!isFirebaseConfigured || !db) {
+      writeLocalJson(STORAGE_KEYS.APPOINTMENTS, this.appointmentsCache);
+      return;
+    }
+
     const path = `appointments/${id}`;
     updateDoc(doc(db, 'appointments', id), { status }).catch(err => {
       handleFirestoreError(err, OperationType.UPDATE, path);
@@ -940,10 +1079,14 @@ class StorageService {
       this.recordsCache[existingIndex] = updated;
       this.notifyListeners();
 
-      const path = `medicalRecords/${updated.id}`;
-      setDoc(doc(db, 'medicalRecords', updated.id), stripUndefinedDeep(updated)).catch(err => {
-        handleFirestoreError(err, OperationType.UPDATE, path);
-      });
+      if (isFirebaseConfigured && db) {
+        const path = `medicalRecords/${updated.id}`;
+        setDoc(doc(db, 'medicalRecords', updated.id), stripUndefinedDeep(updated)).catch(err => {
+          handleFirestoreError(err, OperationType.UPDATE, path);
+        });
+      } else {
+        writeLocalJson(STORAGE_KEYS.RECORDS, this.recordsCache);
+      }
       return updated;
     } else {
       const created: MedicalRecord = {
@@ -954,15 +1097,19 @@ class StorageService {
       this.recordsCache = [created, ...this.recordsCache];
       this.notifyListeners();
 
-      const path = `medicalRecords/${created.id}`;
-      setDoc(doc(db, 'medicalRecords', created.id), stripUndefinedDeep(created)).catch(err => {
-        handleFirestoreError(err, OperationType.CREATE, path);
-      });
+      if (isFirebaseConfigured && db) {
+        const path = `medicalRecords/${created.id}`;
+        setDoc(doc(db, 'medicalRecords', created.id), stripUndefinedDeep(created)).catch(err => {
+          handleFirestoreError(err, OperationType.CREATE, path);
+        });
+      } else {
+        writeLocalJson(STORAGE_KEYS.RECORDS, this.recordsCache);
+      }
       return created;
     }
   }
 
-  // --- Chat de Consulta em Tempo Real (Timestamps ISO para ordenação determinística) ---
+  // --- Chat de Consulta ---
   getChatMessages(appointmentId: string): ChatMessage[] {
     return this.messagesCache
       .filter(m => m.appointmentId === appointmentId)
@@ -978,15 +1125,26 @@ class StorageService {
     this.messagesCache.push(newMsg);
     this.notifyListeners();
 
-    const path = `messages/${newMsg.id}`;
-    setDoc(doc(db, 'messages', newMsg.id), stripUndefinedDeep(newMsg)).catch(err => {
-      handleFirestoreError(err, OperationType.CREATE, path);
-    });
+    if (isFirebaseConfigured && db) {
+      const path = `messages/${newMsg.id}`;
+      setDoc(doc(db, 'messages', newMsg.id), stripUndefinedDeep(newMsg)).catch(err => {
+        handleFirestoreError(err, OperationType.CREATE, path);
+      });
+    } else {
+      writeLocalJson(STORAGE_KEYS.CHAT, this.messagesCache);
+    }
 
     return newMsg;
   }
 
   subscribeChat(appointmentId: string, onUpdate: (messages: ChatMessage[]) => void): Unsubscribe {
+    if (!isFirebaseConfigured || !db) {
+      onUpdate(this.getChatMessages(appointmentId));
+      return this.subscribe(() => {
+        onUpdate(this.getChatMessages(appointmentId));
+      });
+    }
+
     const path = 'messages';
     try {
       const q = query(collection(db, path), where('appointmentId', '==', appointmentId));
@@ -1008,7 +1166,7 @@ class StorageService {
     }
   }
 
-  // --- Convites de Acolhimento (Firestore) ---
+  // --- Convites de Acolhimento ---
   getPatientInvitesForPatient(patientId: string): PatientInvite[] {
     return this.invitesCache
       .filter(i => i.patientId === patientId)
@@ -1031,10 +1189,14 @@ class StorageService {
     this.invitesCache = [invite, ...this.invitesCache];
     this.notifyListeners();
 
-    try {
-      await setDoc(doc(db, 'patientInvites', invite.id), invite);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `patientInvites/${invite.id}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await setDoc(doc(db, 'patientInvites', invite.id), invite);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `patientInvites/${invite.id}`);
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.INVITES, this.invitesCache);
     }
     return invite;
   }
@@ -1042,14 +1204,18 @@ class StorageService {
   async updatePatientInviteStatus(inviteId: string, status: PatientInvite['status']): Promise<void> {
     this.invitesCache = this.invitesCache.map(i => (i.id === inviteId ? { ...i, status } : i));
     this.notifyListeners();
-    try {
-      await updateDoc(doc(db, 'patientInvites', inviteId), { status });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `patientInvites/${inviteId}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await updateDoc(doc(db, 'patientInvites', inviteId), { status });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `patientInvites/${inviteId}`);
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.INVITES, this.invitesCache);
     }
   }
 
-  // --- Check-ins de Recepção Digital (Firestore) ---
+  // --- Check-ins de Recepção Digital ---
   getClinicCheckins(unitId?: string): ClinicCheckin[] {
     const list = unitId ? this.checkinsCache.filter(c => c.unitId === unitId) : this.checkinsCache;
     return [...list].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -1059,16 +1225,20 @@ class StorageService {
     const checkin: ClinicCheckin = stripUndefinedDeep({
       ...input,
       id: 'chk_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6),
-      patientId: auth.currentUser?.uid || input.patientId,
+      patientId: auth?.currentUser?.uid || input.patientId,
       createdAt: new Date().toISOString(),
     });
     this.checkinsCache = [checkin, ...this.checkinsCache];
     this.notifyListeners();
 
-    try {
-      await setDoc(doc(db, 'clinicCheckins', checkin.id), checkin);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `clinicCheckins/${checkin.id}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await setDoc(doc(db, 'clinicCheckins', checkin.id), checkin);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `clinicCheckins/${checkin.id}`);
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.CHECKINS, this.checkinsCache);
     }
     return checkin;
   }
@@ -1082,6 +1252,9 @@ class StorageService {
   }
 
   async fetchTestimonialsByProfessional(professionalId: string): Promise<PatientTestimonial[]> {
+    if (!isFirebaseConfigured || !db) {
+      return this.getTestimonials(professionalId);
+    }
     try {
       const q = query(collection(db, 'testimonials'), where('professionalId', '==', professionalId));
       const snapshot = await getDocs(q);
@@ -1105,11 +1278,15 @@ class StorageService {
     this.testimonialsCache = [created, ...this.testimonialsCache];
     this.notifyListeners();
 
-    const path = `testimonials/${created.id}`;
-    try {
-      await setDoc(doc(db, 'testimonials', created.id), stripUndefinedDeep(created));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, path);
+    if (isFirebaseConfigured && db) {
+      const path = `testimonials/${created.id}`;
+      try {
+        await setDoc(doc(db, 'testimonials', created.id), stripUndefinedDeep(created));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.TESTIMONIALS, this.testimonialsCache);
     }
     return created;
   }
@@ -1117,11 +1294,15 @@ class StorageService {
   async deleteTestimonial(id: string): Promise<void> {
     this.testimonialsCache = this.testimonialsCache.filter(t => t.id !== id);
     this.notifyListeners();
-    const path = `testimonials/${id}`;
-    try {
-      await deleteDoc(doc(db, 'testimonials', id));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, path);
+    if (isFirebaseConfigured && db) {
+      const path = `testimonials/${id}`;
+      try {
+        await deleteDoc(doc(db, 'testimonials', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+    } else {
+      writeLocalJson(STORAGE_KEYS.TESTIMONIALS, this.testimonialsCache);
     }
   }
 }

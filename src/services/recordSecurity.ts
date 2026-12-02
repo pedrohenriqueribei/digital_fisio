@@ -3,13 +3,13 @@ import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
 
 /**
  * Service for sensitive clinical data encryption (Web Crypto AES-256-GCM),
- * audit trails, and CFP (Conselho Federal de Psicologia) & LGPD compliance.
+ * audit trails, and COFFITO nº 414/2012, CFN, CONFEF, CFFa & LGPD compliance.
  */
 
 const ENCRYPTION_ALGORITHM = 'AES-256-GCM';
 const V2_PREFIX = 'enc:aes-gcm:v2:';
 const V1_PREFIX = 'enc:aes-gcm:v1:';
-const IDB_DB_NAME = 'PsiConnectCryptoDB';
+const IDB_DB_NAME = 'DigitalFisioCryptoDB';
 const IDB_STORE_NAME = 'deviceKeys';
 const IDB_KEY_ID = 'clinical-aes-256-gcm-v2';
 
@@ -117,7 +117,7 @@ export class RecordSecurityService {
    */
   private async deriveContextKey(scopeId: string, salt: Uint8Array): Promise<CryptoKey> {
     const subtle = this.getSubtle();
-    const runtimeOrigin = typeof window !== 'undefined' ? window.location.hostname : 'psiconnect.local';
+    const runtimeOrigin = typeof window !== 'undefined' ? window.location.hostname : 'digitalfisio.local';
     const ikmBytes = new TextEncoder().encode(`${scopeId}::${runtimeOrigin}`);
     const baseKey = await subtle.importKey('raw', ikmBytes, 'HKDF', false, ['deriveKey']);
     return subtle.deriveKey(
@@ -125,7 +125,7 @@ export class RecordSecurityService {
         name: 'HKDF',
         hash: 'SHA-256',
         salt: salt as BufferSource,
-        info: new TextEncoder().encode('PsiConnect-Clinical-AES-256-GCM-v2'),
+        info: new TextEncoder().encode('DigitalFisio-Clinical-AES-256-GCM-v2'),
       },
       baseKey,
       { name: 'AES-GCM', length: 256 },
@@ -134,9 +134,6 @@ export class RecordSecurityService {
     );
   }
 
-  /**
-   * Calculates patient age in completed years from birthDate (YYYY-MM-DD).
-   */
   calculateAge(birthDate: string): number {
     if (!birthDate) return 0;
     const parts = birthDate.split('-');
@@ -151,17 +148,10 @@ export class RecordSecurityService {
     return Math.max(0, age);
   }
 
-  /**
-   * Checks if patient is minor (< 18 years old).
-   */
   isMinor(birthDate: string): boolean {
     return this.calculateAge(birthDate) < 18;
   }
 
-  /**
-   * Calculates mandatory legal retention date: 5 years after the last session or closure date,
-   * in accordance with Resolução CFP nº 01/2009, Art. 4º. Uses local calendar date (no UTC drift).
-   */
   calculateRetentionDate(referenceDateStr?: string): string {
     let base: Date;
     if (referenceDateStr && /^\d{4}-\d{2}-\d{2}/.test(referenceDateStr)) {
@@ -179,12 +169,6 @@ export class RecordSecurityService {
     return getLocalDateYYYYMMDD(retention);
   }
 
-  /**
-   * Encrypts clinical text with genuine AES-256-GCM (Web Crypto API) and a random 96-bit IV.
-   * Format:
-   * - Context-bound: `enc:aes-gcm:v2:<salt_b64>:<iv_b64>:<cipher_b64>`
-   * - Device key:    `enc:aes-gcm:v2:<iv_b64>:<cipher_b64>`
-   */
   async encryptClinicalText(plainText: string, context?: CryptoEnvelopeContext): Promise<string> {
     if (!plainText) return '';
     const subtle = this.getSubtle();
@@ -203,10 +187,6 @@ export class RecordSecurityService {
     return `${V2_PREFIX}${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(cipherBuffer))}`;
   }
 
-  /**
-   * Decrypts AES-256-GCM v2 ciphertext back to plaintext.
-   * Preserves read-only decoding compatibility for legacy `enc:aes-gcm:v1:` envelopes.
-   */
   async decryptClinicalText(cipherText: string, context?: CryptoEnvelopeContext): Promise<string> {
     if (!cipherText) return '';
 
@@ -245,7 +225,6 @@ export class RecordSecurityService {
       }
     }
 
-    // Read-only legacy v1 fallback (never written on new records)
     if (cipherText.startsWith(V1_PREFIX)) {
       try {
         const b64 = cipherText.slice(V1_PREFIX.length);
@@ -259,9 +238,6 @@ export class RecordSecurityService {
     return cipherText;
   }
 
-  /**
-   * Creates an immutable audit log entry.
-   */
   createAuditEntry(
     action: AuditLogEntry['action'],
     actor: { id: string; name: string; role: string },
@@ -276,7 +252,7 @@ export class RecordSecurityService {
       actorRole: actor.role,
       ipOrDevice: typeof navigator !== 'undefined' ? `${navigator.userAgent.slice(0, 40)}...` : 'Ambiente Web Seguro',
       details,
-      legalBasis: 'Resolução CFP nº 01/2009 & LGPD Art. 11 (Dados Sensíveis de Saúde)',
+      legalBasis: 'Resolução COFFITO nº 414/2012 & LGPD Art. 11 (Dados Sensíveis de Saúde)',
     };
   }
 
@@ -284,7 +260,7 @@ export class RecordSecurityService {
     return {
       algorithm: ENCRYPTION_ALGORITHM,
       keyManagement: 'Web Crypto API (AES-256-GCM + IV aleatório de 96 bits + HKDF-SHA256 / IndexedDB CryptoKey)',
-      complianceStandard: 'CFP nº 01/2009 e LGPD Art. 11',
+      complianceStandard: 'COFFITO nº 414/2012 e LGPD Art. 11',
       retentionTermYears: 5,
     };
   }

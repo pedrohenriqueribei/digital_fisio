@@ -11,6 +11,13 @@ import * as path from 'path';
 const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
 const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
+const LEGACY_PSICONNECT_DB_ID = 'ai-studio-psiconnect-230ab3cb-014d-48bc-9bc7-a63bde403618';
+
+if (!firebaseConfig.firestoreDatabaseId || firebaseConfig.firestoreDatabaseId === LEGACY_PSICONNECT_DB_ID) {
+  console.error('Aborted: Firebase database is disconnected or points to legacy PsiConnect DB.');
+  process.exit(1);
+}
+
 console.log('Firebase Config loaded for project:', firebaseConfig.projectId);
 console.log('Target Database ID:', firebaseConfig.firestoreDatabaseId);
 

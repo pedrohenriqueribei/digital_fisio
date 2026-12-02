@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
-import { User, AvailabilitySlot, Appointment, ProfessionalType, PROFESSIONAL_TYPES_CONFIG, isProfessionalAcceptingPatients } from '../types';
+import {
+  User,
+  AvailabilitySlot,
+  Appointment,
+  PROFESSIONAL_TYPES_CONFIG,
+  resolveProfessionalType,
+  resolveCareCategory,
+  isProfessionalAcceptingPatients,
+} from '../types';
 import { addLocalDaysYYYYMMDD } from '../utils/dateUtils';
 import {
   X,
@@ -11,12 +19,10 @@ import {
   CheckCircle2,
   Shield,
   AlertCircle,
-  BookOpen,
-  Brain,
-  Leaf,
-  Compass,
+  Activity,
+  Dumbbell,
   Building2,
-  HeartHandshake
+  HeartHandshake,
 } from 'lucide-react';
 
 interface BookingModalProps {
@@ -40,20 +46,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 }) => {
   const { user } = useAuth();
 
-  const pType: ProfessionalType = (psychologist.professionalType ||
-    (psychologist.role === 'pastor'
-      ? 'pastor'
-      : psychologist.role === 'therapist'
-      ? 'therapist'
-      : psychologist.role === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist')) as ProfessionalType;
+  const pType = resolveProfessionalType(psychologist.professionalType || psychologist.role);
+  const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[pType];
+  const careCategory = psychologist.careCategory || resolveCareCategory(pType);
+  const sessionDuration = psychologist.sessionDuration ?? currentProfConfig.defaultDuration;
 
-  const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[pType] || PROFESSIONAL_TYPES_CONFIG.psychologist;
-
-  const sessionDuration = psychologist.sessionDuration ?? 50;
-
-  // Generate next 14 days for selection using local timezone date
   const availableDays = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() + i + 1);
@@ -88,11 +85,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Selected day of week
   const currentSelectedDayObj = availableDays.find(d => d.dateStr === selectedDate);
   const selectedDayOfWeek = currentSelectedDayObj ? currentSelectedDayObj.dayOfWeek : 1;
 
-  // Get professional slots for that day, checking period validity
   const slots: AvailabilitySlot[] = storage
     .getAvailabilitySlots(psychologist.id)
     .filter(s => {
@@ -103,14 +98,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       return true;
     });
 
-  // Check existing appointments on that date to avoid collision
   const existingApts = storage
     .getAppointments(psychologist.id, 'psychologist')
     .filter(a => a.date === selectedDate && a.status !== 'cancelled');
   const bookedTimes = new Set(existingApts.map(a => a.time));
 
-  // Find currently selected slot object for social care checks
   const currentSelectedSlot = slots.find(s => s.startTime === selectedTime);
+  const credential = psychologist.registrationNumber || psychologist.crp;
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,14 +133,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     const finalM = totalMins % 60;
     const endTime = `${endH.toString().padStart(2, '0')}:${finalM.toString().padStart(2, '0')}`;
 
-    const careCategory = pType === 'pastor' ? 'biblical' : 'therapy';
-
     try {
       const newApt = await storage.createAppointment({
         psychologistId: psychologist.id,
         psychologistName: psychologist.name,
         psychologistAvatar: psychologist.avatar,
-        psychologistCrp: pType === 'psychologist' ? (psychologist.crp || psychologist.registrationNumber) : undefined,
+        psychologistCrp: credential || undefined,
         professionalType: pType,
         careCategory,
         patientId: user.id,
@@ -177,17 +169,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const getBadgeIcon = () => {
-    switch (pType) {
-      case 'pastor':
-        return <BookOpen className="w-3.5 h-3.5 text-amber-700" />;
-      case 'therapist':
-        return <Leaf className="w-3.5 h-3.5 text-emerald-700" />;
-      case 'psychoanalyst':
-        return <Compass className="w-3.5 h-3.5 text-purple-700" />;
-      case 'psychologist':
-      default:
-        return <Brain className="w-3.5 h-3.5 text-sky-700" />;
-    }
+    return careCategory === 'wellness' ? (
+      <Dumbbell className="w-3.5 h-3.5 text-sky-700" />
+    ) : (
+      <Activity className="w-3.5 h-3.5 text-teal-700" />
+    );
   };
 
   return (
@@ -204,7 +190,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 className="w-14 h-16 rounded-xl object-cover object-top border border-slate-200 dark:border-slate-700 shadow-2xs shrink-0"
               />
             ) : (
-              <div className="w-14 h-16 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-['Lora',Georgia,serif] font-bold flex items-center justify-center text-lg shrink-0">
+              <div className="w-14 h-16 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-['Lora',Georgia,serif] font-bold flex items-center justify-center text-lg shrink-0">
                 {psychologist.name.charAt(0)}
               </div>
             )}
@@ -219,11 +205,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   {getBadgeIcon()}
                   {currentProfConfig.label}
                 </span>
-                {pType === 'psychologist' && (psychologist.crp || psychologist.registrationNumber) && (
+                {credential && (
                   <>
                     <span>·</span>
-                    <span className="text-sky-800 dark:text-sky-300 font-medium">
-                      {psychologist.crp || psychologist.registrationNumber}
+                    <span className="text-teal-800 dark:text-teal-300 font-medium">
+                      {credential}
                     </span>
                   </>
                 )}
@@ -231,8 +217,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>{psychologist.city || 'Atendimento Online'}</span>
               </div>
               {psychologist.ministryOrChurch && (
-                <div className="text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-1 mt-0.5">
-                  <Building2 className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                <div className="text-[11px] text-sky-800 dark:text-sky-300 flex items-center gap-1 mt-0.5">
+                  <Building2 className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                   <span>{psychologist.ministryOrChurch}</span>
                 </div>
               )}
@@ -253,192 +239,184 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           {/* Pricing & Duration Bar with dynamic Social Rate */}
           <div
             className={`px-6 py-2.5 border-b flex items-center justify-between text-xs transition-colors ${
-            currentSelectedSlot?.isSocial
-              ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
-              : 'bg-sky-50/50 dark:bg-sky-950/40 border-sky-100 dark:border-sky-800 text-sky-900 dark:text-sky-300'
-          }`}
-        >
-          {currentSelectedSlot?.isSocial ? (
-            <div className="flex items-center gap-1.5 font-bold text-emerald-900 dark:text-emerald-300">
-              <HeartHandshake className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>
-                Atendimento Social:{' '}
-                {currentSelectedSlot.socialRate === 0
-                  ? 'Gratuito / Acolhimento Solidário'
-                  : `R$ ${currentSelectedSlot.socialRate || 40},00 / sessão`}
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 font-semibold text-sky-900 dark:text-sky-300">
-              <DollarSign className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-              <span>
-                Valor: R$ {(psychologist.hourlyRate ?? currentProfConfig.defaultRate).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / sessão
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>Duração: {sessionDuration} minutos</span>
-          </div>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleConfirm} className="p-6 space-y-5">
-          {!isProfessionalAcceptingPatients(psychologist) && (
-            <div className="flex items-start gap-2 p-3 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-              <span>Este profissional está temporariamente indisponível para aceitar novos pacientes.</span>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="flex items-start gap-2 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {/* 1. Escolha a Data */}
-          <div>
-            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-              1. Selecione a Data
-            </label>
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
-              {availableDays.map(d => (
-                <button
-                  key={d.dateStr}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDate(d.dateStr);
-                    setSelectedTime('');
-                  }}
-                  className={`flex-shrink-0 w-16 p-2 rounded-xl border text-center transition-all ${
-                    selectedDate === d.dateStr
-                      ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 font-bold ring-1 ring-sky-600'
-                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  <span className="block text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-                    {d.dayName}
-                  </span>
-                  <span className="block text-sm font-semibold mt-0.5 tabular-nums">
-                    {d.dateFormatted}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 2. Escolha o Horário Disponível */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-                2. Horários Livres para Esta Data
-              </label>
-              {slots.some(s => s.isSocial) && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md">
-                  <HeartHandshake className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  Vagas Sociais disponíveis
+              currentSelectedSlot?.isSocial
+                ? 'bg-emerald-50/80 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
+                : 'bg-teal-50/50 dark:bg-teal-950/40 border-teal-100 dark:border-teal-800 text-teal-900 dark:text-teal-300'
+            }`}
+          >
+            {currentSelectedSlot?.isSocial ? (
+              <div className="flex items-center gap-1.5 font-bold text-emerald-900 dark:text-emerald-300">
+                <HeartHandshake className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>
+                  Atendimento Social:{' '}
+                  {currentSelectedSlot.socialRate === 0
+                    ? 'Gratuito / Acolhimento Solidário'
+                    : `R$ ${currentSelectedSlot.socialRate || 40},00 / sessão`}
                 </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 font-semibold text-teal-900 dark:text-teal-300">
+                <DollarSign className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <span>
+                  Valor: R$ {(psychologist.hourlyRate ?? currentProfConfig.defaultRate).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / sessão
+                </span>
+              </div>
+            )}
+            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span>Duração: {sessionDuration} minutos</span>
+            </div>
+          </div>
+
+          {/* Form Body */}
+          <form onSubmit={handleConfirm} className="p-6 space-y-5">
+            {!isProfessionalAcceptingPatients(psychologist) && (
+              <div className="flex items-start gap-2 p-3 text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <span>Este profissional está temporariamente indisponível para aceitar novos pacientes.</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="flex items-start gap-2 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {/* 1. Escolha a Data */}
+            <div>
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                1. Selecione a Data
+              </label>
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
+                {availableDays.map(d => (
+                  <button
+                    key={d.dateStr}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(d.dateStr);
+                      setSelectedTime('');
+                    }}
+                    className={`flex-shrink-0 w-16 p-2 rounded-xl border text-center transition-all ${
+                      selectedDate === d.dateStr
+                        ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-bold ring-1 ring-teal-600'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    <span className="block text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+                      {d.dayName}
+                    </span>
+                    <span className="block text-sm font-semibold mt-0.5 tabular-nums">
+                      {d.dateFormatted}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Escolha o Horário Disponível */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                  2. Horários Livres para Esta Data
+                </label>
+                {slots.some(s => s.isSocial) && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md">
+                    <HeartHandshake className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    Vagas Sociais disponíveis
+                  </span>
+                )}
+              </div>
+
+              {slots.length === 0 ? (
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                  O profissional não atende neste dia da semana ou para este período. Por favor, escolha outra data acima.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                  {slots.map(slot => {
+                    const isBooked = bookedTimes.has(slot.startTime);
+                    const isSelected = selectedTime === slot.startTime;
+
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        disabled={isBooked}
+                        onClick={() => setSelectedTime(slot.startTime)}
+                        className={`py-2 px-2.5 text-xs rounded-xl border font-semibold tabular-nums transition-all flex flex-col items-center justify-center gap-0.5 ${
+                          isBooked
+                            ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 cursor-not-allowed line-through'
+                            : isSelected
+                            ? slot.isSocial
+                              ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-300'
+                              : 'border-teal-700 bg-teal-700 text-white shadow-xs ring-2 ring-teal-300'
+                            : slot.isSocial
+                            ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 hover:border-emerald-500'
+                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500 hover:bg-teal-50/50 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <span className="font-bold">{slot.startTime}</span>
+                        {slot.isSocial && (
+                          <span
+                            className={`text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 rounded ${
+                              isSelected ? 'bg-white/20 text-white' : 'bg-emerald-200/80 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200'
+                            }`}
+                          >
+                            Social{slot.socialRate !== undefined ? ` · R$ ${slot.socialRate}` : ''}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
-            {slots.length === 0 ? (
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
-                O profissional não atende neste dia da semana ou para este período. Por favor, escolha outra data acima.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {slots.map(slot => {
-                  const isBooked = bookedTimes.has(slot.startTime);
-                  const isSelected = selectedTime === slot.startTime;
+            {/* 3. Motivo ou Objetivo */}
+            <div>
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
+                3. Queixa Principal, Região de Dor ou Objetivo (Opcional)
+              </label>
+              <textarea
+                rows={2}
+                value={patientNotes}
+                onChange={e => setPatientNotes(e.target.value)}
+                placeholder="Ex: Dor lombar ao treinar, recuperação pós-operatória de joelho, avaliação postural ou plano nutricional..."
+                className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
 
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      disabled={isBooked}
-                      onClick={() => setSelectedTime(slot.startTime)}
-                      className={`py-2 px-2.5 text-xs rounded-xl border font-semibold tabular-nums transition-all flex flex-col items-center justify-center gap-0.5 ${
-                        isBooked
-                          ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 cursor-not-allowed line-through'
-                          : isSelected
-                          ? slot.isSocial
-                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-300'
-                            : 'border-sky-700 bg-sky-700 text-white shadow-xs ring-2 ring-sky-300'
-                          : slot.isSocial
-                          ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 hover:border-emerald-500'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-500 hover:bg-sky-50/50 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      <span className="font-bold">{slot.startTime}</span>
-                      {slot.isSocial && (
-                        <span
-                          className={`text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 rounded ${
-                            isSelected ? 'bg-white/20 text-white' : 'bg-emerald-200/80 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200'
-                          }`}
-                        >
-                          Social{slot.socialRate !== undefined ? ` · R$ ${slot.socialRate}` : ''}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+            {/* Ethical Security Note */}
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-300">
+              <Shield className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+              <span>
+                Ao agendar, você garante sua vaga exclusiva. Todos os atendimentos e registros clínicos seguem rigoroso sigilo ético profissional e conformidade com a LGPD.
+              </span>
+            </div>
 
-          {/* 3. Motivo ou Assunto Principal */}
-          <div>
-            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
-              {pType === 'pastor'
-                ? '3. Assunto ou Motivo do Aconselhamento Bíblico (Opcional)'
-                : '3. Queixa Inicial ou Assunto Principal (Opcional)'}
-            </label>
-            <textarea
-              rows={2}
-              value={patientNotes}
-              onChange={e => setPatientNotes(e.target.value)}
-              placeholder={
-                pType === 'pastor'
-                  ? 'Ex: Gostaria de aconselhamento para relacionamento conjugal e sabedoria familiar...'
-                  : 'Ex: Gostaria de apoio com ansiedade, estresse no trabalho ou autoconhecimento...'
-              }
-              className="w-full p-2.5 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
-            />
-          </div>
-
-          {/* Ethical / Pastoral Security Note */}
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-300">
-            <Shield className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0 mt-0.5" />
-            <span>
-              {pType === 'pastor'
-                ? 'Ao agendar, sua sessão é individual e mantida sob estrito sigilo pastoral e acolhimento fundamentado na Palavra de Deus.'
-                : 'Ao agendar, você garante sua vaga exclusiva. Todas as sessões terapêuticas são conduzidas sob estrito sigilo ético profissional.'}
-            </span>
-          </div>
-
-          {/* Action button */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || !selectedTime || !isProfessionalAcceptingPatients(psychologist)}
-              className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 disabled:opacity-50 rounded-lg shadow-xs transition-colors"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              {user ? 'Confirmar Agendamento' : 'Acessar para Agendar'}
-            </button>
-          </div>
-        </form>
+            {/* Action button */}
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || !selectedTime || !isProfessionalAcceptingPatients(psychologist)}
+                className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-lg shadow-xs transition-colors"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                {user ? 'Confirmar Agendamento' : 'Acessar para Agendar'}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

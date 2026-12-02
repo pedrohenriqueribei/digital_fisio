@@ -19,16 +19,16 @@
         "id": { "type": "string", "maxLength": 128 },
         "name": { "type": "string", "minLength": 1, "maxLength": 120 },
         "email": { "type": "string", "format": "email", "maxLength": 150 },
-        "role": { "type": "string", "enum": ["patient", "psychologist", "therapist", "psychoanalyst", "pastor", "professional"] },
+        "role": { "type": "string", "enum": ["patient", "physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath", "professional"] },
         "isAdmin": { "type": "boolean" },
         "emailVerified": { "type": "boolean" },
         "verificationStatus": { "type": "string", "enum": ["none", "pending", "approved", "rejected"] },
-        "requestedRole": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor", "professional"] },
+        "requestedRole": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath", "professional"] },
         "verifiedAt": { "type": "string" },
         "verifiedBy": { "type": "string", "maxLength": 128 },
         "verificationRejectionReason": { "type": "string", "maxLength": 500 },
-        "professionalType": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor"] },
-        "careCategory": { "type": "string", "enum": ["therapy", "biblical"] },
+        "professionalType": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath"] },
+        "careCategory": { "type": "string", "enum": ["rehabilitation", "wellness"] },
         "phone": { "type": "string", "maxLength": 30 },
         "crp": { "type": "string", "maxLength": 50 },
         "registrationNumber": { "type": "string", "maxLength": 50 },
@@ -66,9 +66,9 @@
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
         "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "role": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor", "professional"] },
-        "professionalType": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor"] },
-        "careCategory": { "type": "string", "enum": ["therapy", "biblical"] },
+        "role": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath", "professional"] },
+        "professionalType": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath"] },
+        "careCategory": { "type": "string", "enum": ["rehabilitation", "wellness"] },
         "crp": { "type": "string", "maxLength": 50 },
         "registrationNumber": { "type": "string", "maxLength": 50 },
         "ministryOrChurch": { "type": "string", "maxLength": 100 },
@@ -138,8 +138,8 @@
         "psychologistName": { "type": "string", "minLength": 1, "maxLength": 120 },
         "psychologistAvatar": { "type": "string", "maxLength": 1000 },
         "psychologistCrp": { "type": "string", "maxLength": 50 },
-        "professionalType": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor"] },
-        "careCategory": { "type": "string", "enum": ["therapy", "biblical"] },
+        "professionalType": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath"] },
+        "careCategory": { "type": "string", "enum": ["rehabilitation", "wellness"] },
         "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
         "patientEmail": { "type": "string", "format": "email", "maxLength": 150 },
@@ -175,7 +175,7 @@
     },
     "MedicalRecord": {
       "title": "MedicalRecord",
-      "description": "Confidential electronic patient health or pastoral counseling record managed by the professional",
+      "description": "Confidential electronic patient health or functional rehabilitation record managed by the professional",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -183,8 +183,8 @@
         "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
         "psychologistId": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "professionalType": { "type": "string", "enum": ["psychologist", "therapist", "psychoanalyst", "pastor"] },
-        "careCategory": { "type": "string", "enum": ["therapy", "biblical"] },
+        "professionalType": { "type": "string", "enum": ["physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath"] },
+        "careCategory": { "type": "string", "enum": ["rehabilitation", "wellness"] },
         "sessionDate": { "type": "string", "minLength": 10, "maxLength": 10 },
         "chiefComplaint": { "type": "string", "maxLength": 2000 },
         "clinicalEvolution": { "type": "string", "maxLength": 4000 },
@@ -203,7 +203,7 @@
         "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "senderRole": { "type": "string", "enum": ["patient", "psychologist", "therapist", "psychoanalyst", "pastor", "professional"] },
+        "senderRole": { "type": "string", "enum": ["patient", "physiotherapist", "chiropractor", "occupational_therapist", "massage_therapist", "acupuncturist", "personal_trainer", "physiologist", "nutritionist", "podiatrist", "speech_therapist", "physical_evaluator", "yoga_instructor", "osteopath", "professional"] },
         "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
         "timestamp": { "type": "string", "maxLength": 50 }
       },
@@ -225,7 +225,7 @@
     },
     "PsychologicalRecord": {
       "title": "PsychologicalRecord",
-      "description": "Complete psychological clinical record with AES-256-GCM encrypted notes and CFP audit log",
+      "description": "Complete physical rehabilitation and health clinical record with AES-256-GCM encrypted notes and COFFITO/LGPD audit log",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -258,7 +258,7 @@
     },
     "ClinicalForm": {
       "title": "ClinicalForm",
-      "description": "Custom psychological research and clinical monitoring questionnaires created by professionals",
+      "description": "Custom clinical assessment and functional monitoring questionnaires created by professionals",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -393,7 +393,7 @@
     },
     "MoodEntry": {
       "title": "MoodEntry",
-      "description": "Patient daily emotional mood tracker entry scoped strictly to the owner UID",
+      "description": "Patient daily recovery, comfort, and wellbeing tracker entry scoped strictly to the owner UID",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -469,7 +469,7 @@
     },
     "/appointments/{appointmentId}": {
       "schema": "Appointment",
-      "description": "Scheduled therapy and biblical counseling appointments"
+      "description": "Scheduled rehabilitation, movement, nutrition, and integrative care appointments"
     },
     "/appointmentLocks/{lockId}": {
       "schema": "AppointmentLock",
@@ -477,15 +477,15 @@
     },
     "/medicalRecords/{recordId}": {
       "schema": "MedicalRecord",
-      "description": "Confidential medical record documents (PEP) and pastoral records managed by professionals"
+      "description": "Confidential medical and functional record documents (PEP) managed by professionals"
     },
     "/psychologicalRecords/{recordId}": {
       "schema": "PsychologicalRecord",
-      "description": "Encrypted electronic psychological medical records and evolution timelines"
+      "description": "Encrypted electronic clinical and functional medical records and evolution timelines"
     },
     "/clinicalForms/{formId}": {
       "schema": "ClinicalForm",
-      "description": "Clinical research and evaluation forms configured by professionals"
+      "description": "Clinical evaluation and functional monitoring forms configured by professionals"
     },
     "/formDispatches/{dispatchId}": {
       "schema": "FormDispatch",
@@ -493,7 +493,7 @@
     },
     "/formSubmissions/{submissionId}": {
       "schema": "FormSubmission",
-      "description": "Completed psychological questionnaires with AES-256-GCM encrypted payload"
+      "description": "Completed clinical questionnaires with AES-256-GCM encrypted payload"
     },
     "/messages/{messageId}": {
       "schema": "ChatMessage",

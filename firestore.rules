@@ -27,7 +27,7 @@ service cloud.firestore {
     function isBootstrapAdmin() {
       return isSignedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() == 'psiconnect.plataforma@gmail.com';
+        && request.auth.token.email.lower() == 'digitalfisio.plataforma@gmail.com';
     }
 
     // Only use isAdmin() in get / write / delete (never inside allow list)
@@ -37,15 +37,45 @@ service cloud.firestore {
     }
 
     function isValidRole(r) {
-      return r in ['patient', 'psychologist', 'therapist', 'psychoanalyst', 'pastor', 'professional'];
+      return r in [
+        'patient',
+        'physiotherapist',
+        'chiropractor',
+        'occupational_therapist',
+        'massage_therapist',
+        'acupuncturist',
+        'personal_trainer',
+        'physiologist',
+        'nutritionist',
+        'podiatrist',
+        'speech_therapist',
+        'physical_evaluator',
+        'yoga_instructor',
+        'osteopath',
+        'professional'
+      ];
     }
 
     function isValidProfType(t) {
-      return t in ['psychologist', 'therapist', 'psychoanalyst', 'pastor'];
+      return t in [
+        'physiotherapist',
+        'chiropractor',
+        'occupational_therapist',
+        'massage_therapist',
+        'acupuncturist',
+        'personal_trainer',
+        'physiologist',
+        'nutritionist',
+        'podiatrist',
+        'speech_therapist',
+        'physical_evaluator',
+        'yoga_instructor',
+        'osteopath'
+      ];
     }
 
     function isValidCareCategory(c) {
-      return c in ['therapy', 'biblical'];
+      return c in ['rehabilitation', 'wellness'];
     }
 
     function isValidAppointmentStatus(s) {
@@ -454,7 +484,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 10. /psychologicalRecords/{recordId} (CFP Full Clinical Record)
+    // 10. /psychologicalRecords/{recordId} (COFFITO / Health Clinical Record)
     // =========================================================================
     function isValidPsychologicalRecordSchema(data, recordId) {
       let allowedKeys = [

@@ -181,7 +181,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
 
           {data.feelings && data.feelings.length > 0 && (
             <div>
-              <span className="text-[10px] text-slate-400 block mb-1">Sentimentos:</span>
+              <span className="text-[10px] text-slate-400 block mb-1">Sensações:</span>
               <div className="flex flex-wrap gap-1">
                 {data.feelings.map((f: string, i: number) => (
                   <span
@@ -237,7 +237,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
         <div className="bg-white dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Humor Médio
+              Bem-Estar Médio
             </span>
             <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
@@ -277,7 +277,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
             </span>
           </div>
           <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-            Histórico emocional ativo
+            Histórico de recuperação ativo
           </p>
         </div>
 
@@ -285,7 +285,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
         <div className="bg-white dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Sentimento Top
+              Sensação Top
             </span>
             <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
@@ -308,8 +308,8 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {chartView === 'trend'
-                  ? 'Evolução do Estado Emocional'
-                  : 'Distribuição dos Estados de Humor'}
+                  ? 'Evolução do Bem-Estar & Recuperação'
+                  : 'Distribuição dos Níveis de Bem-Estar'}
               </h3>
               <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300">
                 recharts
@@ -386,8 +386,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
               Nenhum registro encontrado no período selecionado
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-              Utilize o botão de Check-in para registrar o seu humor de hoje e acompanhar sua
-              jornada emocional.
+              Utilize o botão de Check-in para registrar como seu corpo e sua disposição estão hoje.
             </p>
           </div>
         ) : chartView === 'trend' ? (
@@ -429,9 +428,9 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                     const map: Record<number, string> = {
                       5: 'Excelente',
                       4: 'Bem',
-                      3: 'Neutro',
-                      2: 'Baixo',
-                      1: 'Difícil',
+                      3: 'Moderado',
+                      2: 'Limitado',
+                      1: 'Dor Aguda',
                     };
                     return map[val] || `${val}`;
                   }}

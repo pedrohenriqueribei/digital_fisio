@@ -6,48 +6,56 @@ import {
   MatchScoreBreakdown,
   AgeGroup,
   MaritalStatus,
+  CLINICAL_EXPERIENCE_TAGS,
 } from '../types';
 
 export const MATCHING_WEIGHTS = {
   AGE_GROUP: 30,      // 30% da pontuação total (Faixa Etária)
-  REASONS: 30,        // 30% da pontuação total (Motivos do Atendimento)
-  MARITAL_STATUS: 20, // 20% da pontuação total (Estado Civil)
-  CHILDREN: 20,       // 20% da pontuação total (Filhos)
+  REASONS: 30,        // 30% da pontuação total (Motivos / Queixas Físicas e Objetivos)
+  MARITAL_STATUS: 20, // 20% da pontuação total (Rotina & Estado Civil)
+  CHILDREN: 20,       // 20% da pontuação total (Contexto Familiar)
 } as const;
 
 export const REASONS_FOR_CARE_LIST = [
-  { id: 'midlife_crisis', label: 'Crise de Meia-Idade e Sentido de Vida', category: 'life_stage' },
-  { id: 'marital_conflict', label: 'Conflitos Conjugais & Casamento', category: 'relationship' },
-  { id: 'parenting_maternity', label: 'Maternidade, Paternidade & Filhos', category: 'family' },
-  { id: 'anxiety_panic', label: 'Ansiedade, Estresse Crônico & Pânico', category: 'clinical' },
-  { id: 'burnout_work', label: 'Burnout & Pressão Profissional', category: 'work' },
-  { id: 'grief_loss', label: 'Luto, Perdas e Separação', category: 'clinical' },
-  { id: 'depression_emptiness', label: 'Depressão e Vazio Existencial', category: 'clinical' },
-  { id: 'life_transitions', label: 'Transições de Vida e Carreira', category: 'life_stage' },
-  { id: 'biblical_counsel', label: 'Orientação Bíblica & Fé Familiar', category: 'spiritual' },
-  { id: 'self_esteem', label: 'Autoestima & Relações Interpessoais', category: 'personal' },
+  { id: 'back_spine_pain', label: 'Dor Lombar, Cervical ou Hérnia de Disco', category: 'rehabilitation' },
+  { id: 'ortho_postop', label: 'Reabilitação Ortopédica & Pós-Operatório', category: 'rehabilitation' },
+  { id: 'sports_injury', label: 'Lesão Esportiva & Retorno ao Esporte', category: 'rehabilitation' },
+  { id: 'posture_chiro_osteo', label: 'Postura, Quiropraxia & Alinhamento Vertebral', category: 'rehabilitation' },
+  { id: 'chronic_pain_acupuncture', label: 'Dor Crônica, Fibromialgia & Acupuntura', category: 'rehabilitation' },
+  { id: 'muscle_recovery_massage', label: 'Tensão Muscular, Liberação Miofascial & Recovery', category: 'rehabilitation' },
+  { id: 'ot_ergonomics', label: 'Terapia Ocupacional, LER/DORT & Ergonomia', category: 'rehabilitation' },
+  { id: 'podiatry_gait', label: 'Saúde dos Pés, Pisada & Podologia Clínica', category: 'rehabilitation' },
+  { id: 'speech_dtm', label: 'Fonoaudiologia, Voz, Deglutição & DTM', category: 'rehabilitation' },
+  { id: 'strength_personal', label: 'Condicionamento, Hipertrofia & Personal Trainer', category: 'wellness' },
+  { id: 'physiology_performance', label: 'Fisiologia do Exercício & Performance Esportiva', category: 'wellness' },
+  { id: 'nutrition_clinical', label: 'Nutrição Clínica, Esportiva & Reeducação Alimentar', category: 'wellness' },
+  { id: 'physical_evaluation', label: 'Avaliação Física, Postural & Composição Corporal', category: 'wellness' },
+  { id: 'yoga_mobility', label: 'Yoga, Mobilidade Articular & Respiração', category: 'wellness' },
 ];
 
 export const PROFESSIONAL_AFFINITY_TAGS = [
-  'Crise de Meia-Idade',
-  'Casamento & Terapia de Casal',
-  'Maternidade Real & Puerpério',
-  'Família & Pais com Filhos',
-  'Ansiedade & Regulação Emocional',
-  'Burnout & Saúde Ocupacional',
-  'Luto & Conflitos Existenciais',
-  'Depressão & Reestruturação Cognitiva',
-  'Aconselhamento Bíblico & Família',
-  'Jovens Adultos & Identidade',
-  'Transição de Carreira & Maturidade',
-  'Gestalt & Autoconhecimento',
+  'Dor Lombar & Coluna',
+  'Reabilitação Ortopédica & Pós-Operatório',
+  'Fisioterapia Esportiva & Retorno ao Treino',
+  'Quiropraxia & Osteopatia Estrutural',
+  'RPG, Pilates Clínico & Postura',
+  'Liberação Miofascial & Massoterapia',
+  'Acupuntura & Controle de Dor Crônica',
+  'Terapia Ocupacional & Ergonomia',
+  'Podologia Clínica & Biomecânica da Pisada',
+  'Fonoaudiologia & Motricidade Orofacial',
+  'Personal Trainer & Transição Pós-Fisio',
+  'Fisiologia do Exercício & Controle de Carga',
+  'Nutrição Clínica & Esportiva',
+  'Avaliação Física & Cineantropometria',
+  'Yoga Terapêutico & Mobilidade',
 ];
 
 export const AGE_GROUP_LABELS: Record<AgeGroup, string> = {
-  '18-25': '18 a 25 anos (Jovem Adulto)',
+  '18-25': '18 a 25 anos (Jovem Adulto / Atleta)',
   '26-35': '26 a 35 anos (Início de Vida Adulta)',
-  '36-50': '36 a 50 anos (Meia-Idade / Plena Maturidade)',
-  '51+': 'Acima de 50 anos (Maturidade Sênior)',
+  '36-50': '36 a 50 anos (Plena Maturidade)',
+  '51+': 'Acima de 50 anos (Longevidade & Sênior)',
 };
 
 export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
@@ -58,104 +66,82 @@ export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
   widowed: 'Viúvo(a)',
 };
 
-import { CLINICAL_EXPERIENCE_TAGS } from '../types';
 export { CLINICAL_EXPERIENCE_TAGS };
 
-// Mapa semântico de motivos do paciente para tags do profissional e termos clínicos
 const REASON_TO_TAG_MAP: Record<string, string[]> = {
-  'Crise de Meia-Idade e Sentido de Vida': [
-    'Crise de Meia-Idade',
-    'Transições de Carreira',
-    'Transição de Carreira & Maturidade',
-    'Luto & Conflitos Existenciais',
-    'Luto',
-    'Autoestima',
+  'Dor Lombar, Cervical ou Hérnia de Disco': [
+    'Dor Lombar & Coluna',
+    'Postura & RPG / Pilates',
+    'Quiropraxia & Osteopatia',
+    'Hérnia de Disco',
+    'Coluna',
   ],
-  'Conflitos Conjugais & Casamento': [
-    'Casamento & Terapia de Casal',
-    'Conflitos Conjugais',
-    'Relacionamentos',
-    'Família & Pais com Filhos',
-    'Família & Filhos',
+  'Reabilitação Ortopédica & Pós-Operatório': [
+    'Reabilitação Ortopédica',
+    'Pós-Operatório (Joelho/Ombro)',
+    'Fisioterapia Ortopédica',
+    'Reabilitação',
   ],
-  'Maternidade, Paternidade & Filhos': [
-    'Maternidade Real & Puerpério',
-    'Maternidade & Paternidade',
-    'Família & Pais com Filhos',
-    'Família & Filhos',
-    'Casamento & Terapia de Casal',
-    'Relacionamentos',
+  'Lesão Esportiva & Retorno ao Esporte': [
+    'Fisioterapia Esportiva',
+    'Fisioterapia Esportiva & Retorno ao Treino',
+    'Liberação Miofascial',
+    'Fisiologia & Performance',
   ],
-  'Ansiedade, Estresse Crônico & Pânico': [
-    'Ansiedade',
-    'Ansiedade & Regulação Emocional',
-    'Burnout & Saúde Ocupacional',
-    'Burnout & Estresse',
-    'Regulação Emocional',
-    'Fobias & Pânico',
+  'Postura, Quiropraxia & Alinhamento Vertebral': [
+    'Quiropraxia & Osteopatia',
+    'Postura & RPG / Pilates',
+    'Dor Lombar & Coluna',
+    'Osteopatia',
   ],
-  'Burnout & Pressão Profissional': [
-    'Burnout & Saúde Ocupacional',
-    'Burnout & Estresse',
-    'Ansiedade',
-    'Ansiedade & Regulação Emocional',
-    'Transições de Carreira',
-    'Transição de Carreira & Maturidade',
+  'Dor Crônica, Fibromialgia & Acupuntura': [
+    'Dor Crônica & Fibromialgia',
+    'Acupuntura & Medicina Chinesa',
+    'Acupuntura & Controle de Dor Crônica',
   ],
-  'Luto, Perdas e Separação': [
-    'Luto',
-    'Luto & Conflitos Existenciais',
-    'Relacionamentos',
-    'Casamento & Terapia de Casal',
-    'Trauma & TEPT',
-    'Depressão',
+  'Tensão Muscular, Liberação Miofascial & Recovery': [
+    'Liberação Miofascial',
+    'Liberação Miofascial & Massoterapia',
+    'Dor Crônica & Fibromialgia',
   ],
-  'Depressão e Vazio Existencial': [
-    'Depressão',
-    'Depressão & Reestruturação Cognitiva',
-    'Luto',
-    'Luto & Conflitos Existenciais',
-    'Regulação Emocional',
-    'Autoestima',
+  'Terapia Ocupacional, LER/DORT & Ergonomia': [
+    'Terapia Ocupacional & LER/DORT',
+    'Terapia Ocupacional & Ergonomia',
   ],
-  'Transições de Vida e Carreira': [
-    'Transições de Carreira',
-    'Transição de Carreira & Maturidade',
-    'Jovens Adultos & Identidade',
-    'Crise de Meia-Idade',
-    'Desenvolvimento Pessoal',
-    'Autoestima',
+  'Saúde dos Pés, Pisada & Podologia Clínica': [
+    'Podologia & Pisada',
+    'Podologia Clínica & Biomecânica da Pisada',
   ],
-  'Orientação Bíblica & Fé Familiar': [
-    'Aconselhamento Bíblico & Família',
-    'Aconselhamento Bíblico',
-    'Casamento & Terapia de Casal',
-    'Conflitos Conjugais',
-    'Família & Filhos',
+  'Fonoaudiologia, Voz, Deglutição & DTM': [
+    'Fonoaudiologia & DTM',
+    'Fonoaudiologia & Motricidade Orofacial',
   ],
-  'Autoestima & Relações Interpessoais': [
-    'Autoestima',
-    'Relacionamentos',
-    'Gestalt & Autoconhecimento',
-    'Jovens Adultos & Identidade',
-    'Desenvolvimento Pessoal',
-    'Regulação Emocional',
+  'Condicionamento, Hipertrofia & Personal Trainer': [
+    'Hipertrofia & Condicionamento',
+    'Personal Trainer & Transição Pós-Fisio',
+    'Fisiologia & Performance',
+  ],
+  'Fisiologia do Exercício & Performance Esportiva': [
+    'Fisiologia & Performance',
+    'Fisiologia do Exercício & Controle de Carga',
+    'Avaliação Física & Biomecânica',
+  ],
+  'Nutrição Clínica, Esportiva & Reeducação Alimentar': [
+    'Nutrição Esportiva & Clínica',
+    'Nutrição Clínica & Esportiva',
+  ],
+  'Avaliação Física, Postural & Composição Corporal': [
+    'Avaliação Física & Biomecânica',
+    'Avaliação Física & Cineantropometria',
+    'Postura & RPG / Pilates',
+  ],
+  'Yoga, Mobilidade Articular & Respiração': [
+    'Yoga, Mobilidade & Respiração',
+    'Yoga Terapêutico & Mobilidade',
+    'Postura & RPG / Pilates',
   ],
 };
 
-/**
- * Calcula a compatibilidade entre o perfil do profissional e as respostas do formulário do paciente.
- * Refina a compatibilidade com base na experiência clínica e vivência pessoal.
- */
-/**
- * Calcula a compatibilidade entre o perfil do profissional e as respostas do formulário do paciente.
- * Aplica pesos estritos conforme especificação:
- * - Faixa etária: 30% (máximo 30 pontos)
- * - Motivos do atendimento: 30% (máximo 30 pontos)
- * - Estado civil: 20% (máximo 20 pontos)
- * - Filhos: 20% (máximo 20 pontos)
- * Total: 100% (máximo 100 pontos)
- */
 export function calculateMatchScore(
   professional: User,
   patient: User
@@ -170,9 +156,9 @@ export function calculateMatchScore(
 } {
   const profProfile: ProfessionalMatchingProfile = professional.professionalProfile || {
     ageGroup: '36-50',
-    approximateAge: 44,
+    approximateAge: 38,
     maritalStatus: 'married',
-    hasChildren: true,
+    hasChildren: false,
     affinityTags: professional.clinicalTags || professional.approaches || [],
     formations: professional.formations || [],
     specializations: professional.specializations || [],
@@ -192,7 +178,7 @@ export function calculateMatchScore(
     return {
       score: 50,
       scoreBreakdown: fallbackBreakdown,
-      highlights: ['Perfil preliminar sem questionário de acolhimento completo'],
+      highlights: ['Perfil preliminar sem triagem funcional completa'],
       sharedTags: [],
       matchedClinicalTags: [],
       matchedSpecializations: [],
@@ -206,15 +192,11 @@ export function calculateMatchScore(
   const matchedSpecializations: string[] = [];
   const matchedFormations: string[] = [];
 
-  // 1. Faixa Etária (Peso: 30% - máximo 30 pontos)
+  // 1. Faixa Etária (30 pts)
   let ageGroupScore = 0;
   if (profProfile.ageGroup === patProfile.ageGroup) {
     ageGroupScore = 30;
-    if (patProfile.ageGroup === '36-50') {
-      highlights.push('Faixa etária: Meia-idade coincidente (sincronia de maturidade - 30/30 pts)');
-    } else {
-      highlights.push(`Faixa etária idêntica: ${AGE_GROUP_LABELS[patProfile.ageGroup]} (30/30 pts)`);
-    }
+    highlights.push(`Faixa etária compatível: ${AGE_GROUP_LABELS[patProfile.ageGroup]} (30/30 pts)`);
   } else {
     const order: AgeGroup[] = ['18-25', '26-35', '36-50', '51+'];
     const pIndex = order.indexOf(profProfile.ageGroup);
@@ -223,13 +205,11 @@ export function calculateMatchScore(
 
     if (distance === 1) {
       ageGroupScore = 15;
-      highlights.push(`Faixas etárias adjacentes compatíveis (${AGE_GROUP_LABELS[patProfile.ageGroup]} e ${AGE_GROUP_LABELS[profProfile.ageGroup]} - 15/30 pts)`);
-    } else {
-      ageGroupScore = 0;
+      highlights.push(`Faixas etárias adjacentes compatíveis (15/30 pts)`);
     }
   }
 
-  // 2. Motivos do Atendimento, Especializações Clínicas & Formações Acadêmicas (Peso: 30% - máximo 30 pontos)
+  // 2. Queixas Físicas, Especializações & Formações (30 pts)
   let reasonsScore = 0;
   const profClinicalTags = professional.clinicalTags || [];
   const profSpecializations = professional.specializations || profProfile.specializations || [];
@@ -237,7 +217,6 @@ export function calculateMatchScore(
   const profApproaches = professional.approaches || [];
   const profAffinityTags = profProfile.affinityTags || [];
 
-  // Normalização de termos para busca cruzada
   const allProfSearchTerms = [
     ...profClinicalTags,
     ...profSpecializations,
@@ -264,7 +243,6 @@ export function calculateMatchScore(
     }
   }
 
-  // Identifica Especializações que correspondem às queixas e ao relato pessoal do paciente
   profSpecializations.forEach(spec => {
     const sLower = spec.toLowerCase().trim();
     const matchesReason = patProfile.reasonsForCare.some(reason => {
@@ -282,7 +260,6 @@ export function calculateMatchScore(
     }
   });
 
-  // Identifica Formações Acadêmicas qualificadas para a demanda
   profFormations.forEach(form => {
     const fLower = form.toLowerCase().trim();
     const matchesReason = patProfile.reasonsForCare.some(reason => {
@@ -290,20 +267,24 @@ export function calculateMatchScore(
       return mapped.some(m => fLower.includes(m));
     });
 
-    const isBiblicalAffinity =
-      (fLower.includes('teologia') || fLower.includes('bíblico')) &&
-      (patProfile.preferredCareCategory === 'biblical' || patProfile.reasonsForCare.some(r => r.includes('Bíblica')));
+    const isWellnessAffinity =
+      (fLower.includes('educação física') || fLower.includes('nutrição') || fLower.includes('fisiologia') || fLower.includes('yoga')) &&
+      (patProfile.preferredCareCategory === 'wellness' ||
+        patProfile.reasonsForCare.some(
+          r => r.includes('Nutrição') || r.includes('Personal') || r.includes('Fisiologia') || r.includes('Yoga')
+        ));
 
-    const isClinicalAffinity =
-      (fLower.includes('psicologia') || fLower.includes('saúde mental') || fLower.includes('psicoterapia')) &&
-      patProfile.reasonsForCare.some(r => r.includes('Ansiedade') || r.includes('Depressão') || r.includes('Luto'));
+    const isRehabAffinity =
+      (fLower.includes('fisioterapia') || fLower.includes('quiropraxia') || fLower.includes('osteopatia') || fLower.includes('acupuntura') || fLower.includes('ocupacional') || fLower.includes('fonoaudiologia') || fLower.includes('podologia')) &&
+      patProfile.reasonsForCare.some(
+        r => r.includes('Dor') || r.includes('Reabilitação') || r.includes('Lesão') || r.includes('Postura') || r.includes('Terapia Ocupacional') || r.includes('Podologia') || r.includes('Fonoaudiologia')
+      );
 
-    if ((matchesReason || isBiblicalAffinity || isClinicalAffinity) && !matchedFormations.includes(form)) {
+    if ((matchesReason || isWellnessAffinity || isRehabAffinity) && !matchedFormations.includes(form)) {
       matchedFormations.push(form);
     }
   });
 
-  // Tags de experiência clínica explícitas (ex: Ansiedade, Luto, Relacionamentos)
   profClinicalTags.forEach(cTag => {
     const cLower = cTag.toLowerCase().trim();
     const isDirectlyRelevant = patProfile.reasonsForCare.some(reason => {
@@ -323,70 +304,61 @@ export function calculateMatchScore(
 
   if (patProfile.reasonsForCare.length > 0) {
     const ratio = matchedReasonsCount / patProfile.reasonsForCare.length;
-    // Base de aderência às queixas: até 14 pontos
     const baseComplaintPoints = Math.round(ratio * 14);
-    // Bônus de especializações clínicas específicas (+4 pts por especialização, max 8 pts)
     const specBonus = Math.min(8, matchedSpecializations.length * 4);
-    // Bônus de formações acadêmicas validadas (+2 pts por formação, max 4 pts)
     const formBonus = Math.min(4, matchedFormations.length * 2);
-    // Bônus de tags clínicas e relato (+2 pts por tag clínica coincidente, max 4 pts)
     const clinicalTagBonus = Math.min(4, matchedClinicalTags.length * 2);
 
     reasonsScore = Math.min(30, baseComplaintPoints + specBonus + formBonus + clinicalTagBonus);
 
     if (matchedSpecializations.length > 0) {
-      highlights.push(`Especialização clínica afim: ${matchedSpecializations.join(', ')}`);
+      highlights.push(`Especialidade clínica afim: ${matchedSpecializations.join(', ')}`);
     }
     if (matchedFormations.length > 0) {
-      highlights.push(`Formação acadêmica qualificada: ${matchedFormations.join(', ')}`);
+      highlights.push(`Formação qualificada: ${matchedFormations.join(', ')}`);
     }
     if (matchedClinicalTags.length > 0) {
-      highlights.push(`Experiência clínica comprovada: ${matchedClinicalTags.join(', ')}`);
+      highlights.push(`Experiência prática comprovada: ${matchedClinicalTags.join(', ')}`);
     } else if (matchedReasonsCount > 0) {
-      highlights.push(`Afinidade com as queixas selecionadas (${matchedReasonsCount}/${patProfile.reasonsForCare.length} motivos)`);
+      highlights.push(`Afinidade com os objetivos do paciente (${matchedReasonsCount}/${patProfile.reasonsForCare.length} demandas)`);
     }
 
     if (patProfile.personalNote && (matchedSpecializations.length > 0 || matchedClinicalTags.length > 0)) {
-      highlights.push('Relato pessoal do paciente contemplado diretamente nas especialidades');
+      highlights.push('Relato de dor ou objetivo contemplado diretamente nas especialidades');
     }
   } else {
     reasonsScore = 15;
   }
   reasonsScore = Math.max(0, Math.min(30, reasonsScore));
 
-  // 3. Estado Civil (Peso: 20% - máximo 20 pontos)
+  // 3. Rotina & Estado Civil (20 pts)
   let maritalScore = 0;
   const isProfCoupled = profProfile.maritalStatus === 'married' || profProfile.maritalStatus === 'stable_union';
   const isPatCoupled = patProfile.maritalStatus === 'married' || patProfile.maritalStatus === 'stable_union';
 
   if (profProfile.maritalStatus === patProfile.maritalStatus) {
     maritalScore = 20;
-    highlights.push(`Estado civil em comum: ${MARITAL_STATUS_LABELS[patProfile.maritalStatus]} (20/20 pts)`);
+    highlights.push(`Perfil de rotina em comum: ${MARITAL_STATUS_LABELS[patProfile.maritalStatus]} (20/20 pts)`);
   } else if (isProfCoupled && isPatCoupled) {
     maritalScore = 18;
-    highlights.push('Vivência conjugal similar (casados / união estável - 18/20 pts)');
+    highlights.push('Rotina familiar similar compatível (18/20 pts)');
   } else if (!isProfCoupled && !isPatCoupled) {
     maritalScore = 12;
-    highlights.push('Situação conjugal independente compartilhada (12/20 pts)');
-  } else {
-    maritalScore = 0;
+    highlights.push('Rotina independente compatível (12/20 pts)');
   }
   maritalScore = Math.max(0, Math.min(20, maritalScore));
 
-  // 4. Filhos (Peso: 20% - máximo 20 pontos)
+  // 4. Contexto Familiar (20 pts)
   let childrenScore = 0;
   if (profProfile.hasChildren && patProfile.hasChildren) {
     childrenScore = 20;
-    highlights.push('Experiência compartilhada com criação de filhos e parentalidade (20/20 pts)');
+    highlights.push('Experiência compartilhada com rotina familiar e filhos (20/20 pts)');
   } else if (!profProfile.hasChildren && !patProfile.hasChildren) {
     childrenScore = 16;
-    highlights.push('Momento de vida sem filhos compartilhado (16/20 pts)');
-  } else {
-    childrenScore = 0;
+    highlights.push('Rotina de horários e disponibilidade compatível (16/20 pts)');
   }
   childrenScore = Math.max(0, Math.min(20, childrenScore));
 
-  // Pontuação Total (Soma exata dos 4 pilares: 0 a 100 pontos)
   const rawTotal = ageGroupScore + reasonsScore + maritalScore + childrenScore;
   const totalScore = Math.min(100, Math.max(0, rawTotal));
 
@@ -409,9 +381,6 @@ export function calculateMatchScore(
   };
 }
 
-/**
- * Ordena e filtra uma lista de pacientes para um profissional específico
- */
 export function getRecommendedPatientsForProfessional(
   professional: User,
   allPatients: User[]
@@ -440,7 +409,5 @@ export function getRecommendedPatientsForProfessional(
       };
     });
 
-  // Ordena por maior pontuação de compatibilidade
   return results.sort((a, b) => b.score - a.score);
 }
-

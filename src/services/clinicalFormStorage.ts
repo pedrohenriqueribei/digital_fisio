@@ -6,7 +6,14 @@ import {
 } from '../types/clinicalForm';
 import { UserRole, isProfessionalRole } from '../types';
 import { recordSecurity } from './recordSecurity';
-import { db, auth, OperationType, handleFirestoreError, stripUndefinedDeep } from './firebase';
+import {
+  db,
+  auth,
+  isFirebaseConfigured,
+  OperationType,
+  handleFirestoreError,
+  stripUndefinedDeep,
+} from './firebase';
 import {
   doc,
   getDoc,
@@ -19,6 +26,29 @@ import {
   where,
   Unsubscribe,
 } from 'firebase/firestore';
+
+const STORAGE_KEYS = {
+  FORMS: 'digitalfisio_clinical_forms_v1',
+  DISPATCHES: 'digitalfisio_form_dispatches_v1',
+  SUBMISSIONS: 'digitalfisio_form_submissions_v1',
+};
+
+function readLocal<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal<T>(key: string, data: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    // ignore quota errors
+  }
+}
 
 class ClinicalFormStorageService {
   private formsCache: ClinicalForm[] = [];
@@ -42,10 +72,20 @@ class ClinicalFormStorageService {
     }
   }
 
-  /**
-   * Attaches strictly tenant-scoped Firestore listeners once authenticated.
-   */
   public startAuthSync(uid: string, role: UserRole, isAdmin = false): void {
+    if (!isFirebaseConfigured || !db) {
+      this.activeUid = uid;
+      this.formsCache = readLocal<ClinicalForm[]>(STORAGE_KEYS.FORMS, []);
+      this.dispatchesCache = readLocal<FormDispatch[]>(STORAGE_KEYS.DISPATCHES, []);
+      const rawSubs = readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []);
+      Promise.all(rawSubs.map(s => this.hydrateSubmissionAnswers(s))).then(hydrated => {
+        this.submissionsCache = hydrated;
+        this.notify();
+      });
+      this.notify();
+      return;
+    }
+
     if (this.activeUid === uid && this.unsubs.length > 0) return;
     this.stopAuthSync();
     this.activeUid = uid;
@@ -101,7 +141,6 @@ class ClinicalFormStorageService {
         )
       );
     } else {
-      // Patient: dispatches addressed to them + their own submissions + published forms referenced by dispatches
       const dispQ = query(collection(db, 'formDispatches'), where('patientId', '==', uid));
       this.unsubs.push(
         onSnapshot(
@@ -110,7 +149,6 @@ class ClinicalFormStorageService {
             const docs: FormDispatch[] = [];
             snapshot.forEach(d => docs.push(d.data() as FormDispatch));
             this.dispatchesCache = docs;
-            // Fetch published forms corresponding to dispatches
             const formIds = Array.from(new Set(docs.map(d => d.formId)));
             await Promise.all(formIds.map(fid => this.fetchPublishedFormById(fid)));
             this.notify();
@@ -145,9 +183,11 @@ class ClinicalFormStorageService {
     });
     this.unsubs = [];
     this.activeUid = null;
-    this.formsCache = [];
-    this.dispatchesCache = [];
-    this.submissionsCache = [];
+    if (isFirebaseConfigured) {
+      this.formsCache = [];
+      this.dispatchesCache = [];
+      this.submissionsCache = [];
+    }
     this.notify();
   }
 
@@ -156,7 +196,7 @@ class ClinicalFormStorageService {
       try {
         l();
       } catch {
-        // ignore isolated subscriber errors
+        // ignore
       }
     });
   }
@@ -167,10 +207,6 @@ class ClinicalFormStorageService {
       this.listeners.delete(listener);
     };
   }
-
-  // ==========================================
-  // 1. FORMS MANAGEMENT & RIGID TENANT ISOLATION
-  // ==========================================
 
   getFormsByProfessional(professionalId: string): ClinicalForm[] {
     return this.formsCache.filter(f => f.professionalId === professionalId);
@@ -194,6 +230,15 @@ class ClinicalFormStorageService {
   async fetchPublishedFormById(formId: string): Promise<ClinicalForm | undefined> {
     const cached = this.getPublishedFormForPatient(formId);
     if (cached) return cached;
+    if (!isFirebaseConfigured || !db) {
+      const localForms = readLocal<ClinicalForm[]>(STORAGE_KEYS.FORMS, []);
+      const found = localForms.find(f => f.id === formId && f.status === 'published');
+      if (found) {
+        this.formsCache = [found, ...this.formsCache.filter(f => f.id !== found.id)];
+        this.notify();
+      }
+      return found;
+    }
     try {
       const snap = await getDoc(doc(db, 'clinicalForms', formId));
       if (snap.exists()) {
@@ -216,7 +261,15 @@ class ClinicalFormStorageService {
       const form = await this.fetchPublishedFormById(cachedDisp.formId);
       return form ? { form, dispatch: cachedDisp } : null;
     }
-    const uid = auth.currentUser?.uid;
+    if (!isFirebaseConfigured || !db) {
+      const localDisp = readLocal<FormDispatch[]>(STORAGE_KEYS.DISPATCHES, []).find(
+        d => d.shareToken === shareToken
+      );
+      if (!localDisp) return null;
+      const form = await this.fetchPublishedFormById(localDisp.formId);
+      return form ? { form, dispatch: localDisp } : null;
+    }
+    const uid = auth?.currentUser?.uid;
     if (!uid) return null;
     try {
       const q = query(collection(db, 'formDispatches'), where('patientId', '==', uid));
@@ -249,10 +302,14 @@ class ClinicalFormStorageService {
     }
     this.notify();
 
-    try {
-      await setDoc(doc(db, 'clinicalForms', updatedForm.id), updatedForm);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `clinicalForms/${updatedForm.id}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await setDoc(doc(db, 'clinicalForms', updatedForm.id), updatedForm);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `clinicalForms/${updatedForm.id}`);
+      }
+    } else {
+      writeLocal(STORAGE_KEYS.FORMS, this.formsCache);
     }
 
     return updatedForm;
@@ -292,16 +349,16 @@ class ClinicalFormStorageService {
     this.formsCache = this.formsCache.filter(f => f.id !== formId);
     this.notify();
 
-    try {
-      await deleteDoc(doc(db, 'clinicalForms', formId));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `clinicalForms/${formId}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await deleteDoc(doc(db, 'clinicalForms', formId));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `clinicalForms/${formId}`);
+      }
+    } else {
+      writeLocal(STORAGE_KEYS.FORMS, this.formsCache);
     }
   }
-
-  // ==========================================
-  // 2. DISPATCHES & MANDATORY TIMESTAMP AUDITING
-  // ==========================================
 
   async dispatchForm(params: {
     formId: string;
@@ -340,10 +397,14 @@ class ClinicalFormStorageService {
     this.dispatchesCache.unshift(dispatch);
     this.notify();
 
-    try {
-      await setDoc(doc(db, 'formDispatches', dispatch.id), dispatch);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `formDispatches/${dispatch.id}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await setDoc(doc(db, 'formDispatches', dispatch.id), dispatch);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `formDispatches/${dispatch.id}`);
+      }
+    } else {
+      writeLocal(STORAGE_KEYS.DISPATCHES, this.dispatchesCache);
     }
 
     return dispatch;
@@ -365,14 +426,6 @@ class ClinicalFormStorageService {
     return this.dispatchesCache.find(d => d.id === dispatchId);
   }
 
-  // ==========================================
-  // 3. SUBMISSIONS, REAL AES-256-GCM ENCRYPTION & HISTORY
-  // ==========================================
-
-  /**
-   * Submits a patient's answers encrypted via AES-256-GCM (`encryptedPayload` only; zero plaintext `answers` written to Firestore).
-   * Prevents anonymous patientId collisions by scoping `patientId: anon_<uid>` and `submittedByUid: uid`.
-   */
   async submitFormResponse(params: {
     formId: string;
     dispatchId?: string;
@@ -386,7 +439,7 @@ class ClinicalFormStorageService {
       throw new Error('Formulário não encontrado ou não está disponível para preenchimento.');
     }
 
-    const submitterUid = auth.currentUser?.uid || params.patientId;
+    const submitterUid = auth?.currentUser?.uid || params.patientId;
     const submittedAt = new Date().toISOString();
 
     const plainJson = JSON.stringify(params.answers);
@@ -427,10 +480,14 @@ class ClinicalFormStorageService {
           lastSubmittedAt: submittedAt,
         };
         this.dispatchesCache = this.dispatchesCache.map(d => (d.id === dispatch.id ? updatedDispatch : d));
-        try {
-          await setDoc(doc(db, 'formDispatches', dispatch.id), stripUndefinedDeep(updatedDispatch), { merge: true });
-        } catch (err) {
-          handleFirestoreError(err, OperationType.UPDATE, `formDispatches/${dispatch.id}`);
+        if (isFirebaseConfigured && db) {
+          try {
+            await setDoc(doc(db, 'formDispatches', dispatch.id), stripUndefinedDeep(updatedDispatch), { merge: true });
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `formDispatches/${dispatch.id}`);
+          }
+        } else {
+          writeLocal(STORAGE_KEYS.DISPATCHES, this.dispatchesCache);
         }
       }
     }
@@ -438,10 +495,18 @@ class ClinicalFormStorageService {
     this.submissionsCache.unshift(hydratedSubmission);
     this.notify();
 
-    try {
-      await setDoc(doc(db, 'formSubmissions', firestoreDoc.id), firestoreDoc);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `formSubmissions/${firestoreDoc.id}`);
+    if (isFirebaseConfigured && db) {
+      try {
+        await setDoc(doc(db, 'formSubmissions', firestoreDoc.id), firestoreDoc);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `formSubmissions/${firestoreDoc.id}`);
+      }
+    } else {
+      const storedList = [
+        firestoreDoc,
+        ...readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []).filter(s => s.id !== firestoreDoc.id),
+      ];
+      writeLocal(STORAGE_KEYS.SUBMISSIONS, storedList);
     }
 
     return hydratedSubmission;
@@ -481,14 +546,21 @@ class ClinicalFormStorageService {
       sub.isReadByProfessional = true;
       sub.readAt = readAt;
       this.notify();
-      try {
-        await setDoc(
-          doc(db, 'formSubmissions', sub.id),
-          { isReadByProfessional: true, readAt },
-          { merge: true }
+      if (isFirebaseConfigured && db) {
+        try {
+          await setDoc(
+            doc(db, 'formSubmissions', sub.id),
+            { isReadByProfessional: true, readAt },
+            { merge: true }
+          );
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, `formSubmissions/${sub.id}`);
+        }
+      } else {
+        const storedList = readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []).map(item =>
+          item.id === sub.id ? { ...item, isReadByProfessional: true, readAt } : item
         );
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `formSubmissions/${sub.id}`);
+        writeLocal(STORAGE_KEYS.SUBMISSIONS, storedList);
       }
     }
   }

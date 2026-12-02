@@ -1,6 +1,6 @@
 /**
  * Serviço de visualização de mapas estáticos leves e resolução de geolocalização por CEP
- * Especialmente otimizado para a plataforma Psiconnect, com zero dependências externas pesadas,
+ * Especialmente otimizado para a plataforma Digital Fisio, com zero dependências externas pesadas,
  * suporte nativo a modo claro e escuro, cache em memória e fallback algorítmico por faixa de CEP nacional.
  */
 

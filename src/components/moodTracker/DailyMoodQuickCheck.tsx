@@ -64,14 +64,14 @@ export const DailyMoodQuickCheck: React.FC<DailyMoodQuickCheckProps> = ({
 
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
             {todayEntry
-              ? `Olá${patientName ? `, ${patientName}` : ''}! Seu humor de hoje está registrado:`
-              : `Como você está se sentindo hoje${patientName ? `, ${patientName}` : ''}?`}
+              ? `Olá${patientName ? `, ${patientName}` : ''}! Seu check-in de bem-estar de hoje está registrado:`
+              : `Como seu corpo e sua disposição estão hoje${patientName ? `, ${patientName}` : ''}?`}
           </h3>
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {todayEntry
-              ? 'Você pode atualizar o nível a qualquer momento ou adicionar notas e sentimentos detalhados.'
-              : 'Clique em um dos ícones para registrar seu estado emocional em 1 segundo.'}
+              ? 'Você pode atualizar o nível a qualquer momento ou detalhar sintomas físicos, treinos e sensações.'
+              : 'Clique em um dos ícones para registrar sua percepção física e bem-estar em 1 segundo.'}
           </p>
         </div>
 

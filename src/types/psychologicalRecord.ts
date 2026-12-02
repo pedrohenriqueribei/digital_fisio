@@ -31,11 +31,11 @@ export interface EvolutionScaleInfo {
 }
 
 export const EVOLUTION_SCALE_MAP: Record<number, EvolutionScaleInfo> = {
-  1: { score: 1, trend: 'piora', label: '1 - Piora Significativa', description: 'Agravamento acentuado de sintomas, sofrimento intenso ou crise aguda.' },
-  2: { score: 2, trend: 'piora', label: '2 - Leve Piora', description: 'Oscilação negativa de humor, dificuldades pontuais ou reativação de queixas.' },
-  3: { score: 3, trend: 'estavel', label: '3 - Estável / Sem Alterações', description: 'Manutenção do quadro clínico, sem recaídas nem ganhos substanciais.' },
-  4: { score: 4, trend: 'melhora', label: '4 - Melhora Progressiva', description: 'Redução evidente de sintomas, adesão a tarefas e regulação emocional.' },
-  5: { score: 5, trend: 'melhora', label: '5 - Melhora Expressiva / Excelente', description: 'Grande autonomia, resolução de conflitos centrais, aproximação da alta.' },
+  1: { score: 1, trend: 'piora', label: '1 - Piora Significativa', description: 'Agravamento acentuado de dor, limitação funcional intensa ou restrição aguda de movimento.' },
+  2: { score: 2, trend: 'piora', label: '2 - Leve Piora', description: 'Oscilação negativa de desconforto, sobrecarga pontual ou reativação de queixas.' },
+  3: { score: 3, trend: 'estavel', label: '3 - Estável / Sem Alterações', description: 'Manutenção do quadro funcional, sem recaídas nem ganhos substanciais de amplitude ou força.' },
+  4: { score: 4, trend: 'melhora', label: '4 - Melhora Progressiva', description: 'Redução evidente de dor, ganho de mobilidade e boa adesão aos exercícios/condutas.' },
+  5: { score: 5, trend: 'melhora', label: '5 - Melhora Expressiva / Excelente', description: 'Alta autonomia funcional, recuperação biomecânica avançada, aproximação da alta clínica.' },
 };
 
 export interface SessionAttachment {
@@ -71,14 +71,14 @@ export interface EvolutionSession {
   startTime: string; // HH:MM
   endTime: string; // HH:MM
   modality: 'online' | 'presencial';
-  emotionalState: string; // Estado emocional observado (ex: Ansioso, Eutímico, Lábil)
+  emotionalState: string; // Estado funcional / percepção de dor (ex: Dor moderada EVA 5, Boa amplitude, Fadiga)
   summaryContent: string; // Resumo do conteúdo da sessão (dado sensível criptografado)
-  interventions: string; // Intervenções e técnicas realizadas (dado sensível criptografado)
+  interventions: string; // Intervenções, cinesioterapia, ajustes e condutas realizadas (dado sensível criptografado)
   evolutionTrend: EvolutionTrend;
   evolutionScore: number; // 1 a 5
   evolutionNotes: string; // Observações da evolução
-  risks: IdentifiedRisks; // Ideação, autolesão, violência com alerta visual
-  nextSessionTasks?: string; // Tarefas / orientações para a próxima sessão
+  risks: IdentifiedRisks; // Sinais de alerta / bandeiras vermelhas clínicas
+  nextSessionTasks?: string; // Exercícios domiciliares / orientações para a próxima sessão
   nextSessionAppointmentId?: string; // Vinculado a agendamento
   nextSessionDate?: string; // Data e horário previsto
   attachments?: SessionAttachment[];
@@ -137,36 +137,36 @@ export interface EmergencyContact {
 export interface ResponsibleProfessional {
   id: string;
   name: string;
-  type: 'psychologist' | 'therapist' | 'psychoanalyst' | 'pastor';
+  type: import('./index').ProfessionalType;
   role?: string;
-  registration: string; // CRP, CRT, etc.
+  registration: string; // CREFITO, CREF, CRN, CRFa, ABQ, etc.
   email?: string;
 }
 
 export interface InitialDemand {
   chiefComplaint: string; // Queixa principal
-  reasonForCare: string; // Motivo da busca
+  reasonForCare: string; // Motivo da busca / região acometida
   treatmentStartDate: string; // Data de início
-  referral?: string; // Encaminhamento (médico, escola, etc.)
+  referral?: string; // Encaminhamento (ortopedista, médico do esporte, etc.)
 }
 
 export interface PatientClinicalHistory {
-  familyHistory: string; // Dinâmica e histórico familiar
-  socialHistory: string; // Rede de apoio, trabalho, social
-  previousMentalHealth: string; // Saúde mental anterior e diagnósticos prévios
-  medications: string; // Medicações em uso atual e dosagens
-  psychiatricFollowUp: boolean; // Faz acompanhamento psiquiátrico?
+  familyHistory: string; // Histórico familiar e comorbidades
+  socialHistory: string; // Rotina de trabalho, esporte, ergonomia
+  previousMentalHealth: string; // Cirurgias prévias, lesões anteriores e diagnósticos
+  medications: string; // Medicações em uso atual e suplementação
+  psychiatricFollowUp: boolean; // Faz acompanhamento médico / ortopédico paralelo?
   psychiatristName?: string;
-  hospitalizationHistory: string; // Histórico de internações
+  hospitalizationHistory: string; // Histórico de internações ou cirurgias
 }
 
 export interface InitialAssessment {
-  diagnosticHypothesis: string; // Hipótese diagnóstica / CID-11 / DSM-5 / Formulação
-  theoreticalApproach: string; // TCC, Fenomenologia, Psicanálise, Gestalt, etc.
+  diagnosticHypothesis: string; // Diagnóstico cinesiológico funcional / CID-11 / Avaliação física
+  theoreticalApproach: string; // Cinesioterapia, Quiropraxia, Osteopatia, Pilates, Nutrição, etc.
 }
 
 export interface TherapeuticPlan {
-  goals: string[]; // Objetivos do tratamento
+  goals: string[]; // Objetivos funcionais do tratamento
   sessionFrequency: 'weekly' | 'biweekly' | 'twice_weekly' | 'monthly';
   strategiesAndTechniques: string[];
   reassessmentMilestone?: string;
@@ -209,7 +209,7 @@ export interface AuditLogEntry {
   actorRole: string;
   ipOrDevice: string;
   details: string;
-  legalBasis: string; // 'CFP Resolução 01/2009 & LGPD Art. 11'
+  legalBasis: string; // 'Resolução COFFITO nº 414/2012 & LGPD Art. 11'
 }
 
 export interface PsychologicalRecord {
@@ -265,5 +265,5 @@ export interface PsychologicalRecord {
   // Conformidade & Criptografia
   isEncrypted: boolean;
   encryptionAlgorithm: string;
-  retentionUntil: string; // 5 anos mínimo conforme Resolução CFP 01/2009 art. 4º
+  retentionUntil: string; // Guarda legal obrigatória conforme COFFITO nº 414/2012 e CFM/LGPD
 }

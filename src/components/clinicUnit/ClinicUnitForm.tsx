@@ -325,11 +325,11 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
     }
 
     if (!technicalLeadName.trim()) {
-      errors.technicalLeadName = 'Nome do Psicólogo Responsável Técnico é obrigatório.';
+      errors.technicalLeadName = 'Nome do Profissional Responsável Técnico é obrigatório.';
     }
 
     if (!technicalLeadCrp.trim()) {
-      errors.technicalLeadCrp = 'O CRP/UF do Responsável Técnico é obrigatório.';
+      errors.technicalLeadCrp = 'O registro profissional (CREFITO/CREF/CRN/CRFa ou equivalente) do RT é obrigatório.';
     }
 
     if (!zipCode.trim() || zipCode.replace(/\D/g, '').length !== 8) {
@@ -484,7 +484,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                   <span>Dados Jurídicos e Regulatórios</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Identificação fiscal perante a Receita Federal e Conselho Regional de Psicologia (CRP).
+                  Identificação fiscal perante a Receita Federal e Conselho Regional de Classe (CREFITO, CREF, CRN, CRFa ou entidade da categoria).
                 </p>
               </div>
             </div>
@@ -543,7 +543,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 type="text"
                 value={tradeName}
                 onChange={e => setTradeName(e.target.value)}
-                placeholder="Ex: Clínica Psiconnect Jardins"
+                placeholder="Ex: Clínica Digital Fisio Jardins"
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.tradeName
                     ? 'border-red-500 focus:ring-red-400'
@@ -564,7 +564,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 type="text"
                 value={legalName}
                 onChange={e => setLegalName(e.target.value)}
-                placeholder="Ex: Psiconnect Serviços Psicológicos Ltda."
+                placeholder="Ex: Digital Fisio Reabilitação e Saúde Ltda."
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.legalName
                     ? 'border-red-500 focus:ring-red-400'
@@ -600,7 +600,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
             {/* Responsável Técnico: Nome */}
             <div className="sm:col-span-1">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Psicólogo Responsável Técnico (Nome) <span className="text-red-500">*</span>
+                Profissional Responsável Técnico (Nome) <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -618,16 +618,16 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
               )}
             </div>
 
-            {/* Responsável Técnico: CRP/UF */}
+            {/* Responsável Técnico: Registro/UF */}
             <div className="sm:col-span-1">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                CRP e UF do RT <span className="text-red-500">*</span>
+                Registro no Conselho / Entidade do RT <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 value={technicalLeadCrp}
                 onChange={e => setTechnicalLeadCrp(e.target.value.toUpperCase())}
-                placeholder="Ex: CRP 06/138420"
+                placeholder="Ex: CREFITO-3/138420-F"
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.technicalLeadCrp
                     ? 'border-red-500 focus:ring-red-400'

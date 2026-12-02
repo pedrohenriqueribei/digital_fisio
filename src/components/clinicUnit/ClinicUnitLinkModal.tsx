@@ -71,7 +71,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
                 Vincular a uma Unidade Existente
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Selecione um consultório ou clínica já cadastrada na plataforma Psiconnect.
+                Selecione um consultório ou clínica já cadastrada na plataforma Digital Fisio.
               </p>
             </div>
           </div>

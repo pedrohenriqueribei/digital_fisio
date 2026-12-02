@@ -4,10 +4,14 @@ import {
   User,
   UserRole,
   ProfessionalType,
+  PROFESSIONAL_TYPES_ORDER,
   PROFESSIONAL_TYPES_CONFIG,
   MAIN_APPROACH_OPTIONS,
+  CLINICAL_EXPERIENCE_TAGS,
   SUGGESTED_FORMATIONS_BY_TYPE,
   SUGGESTED_SPECIALIZATIONS_BY_TYPE,
+  resolveProfessionalType,
+  resolveCareCategory,
 } from '../types';
 import { maskPhone } from '../utils/maskUtils';
 import { formatDateBR } from '../utils/dateUtils';
@@ -22,10 +26,6 @@ import {
   Calendar,
   Clock,
   ShieldCheck,
-  Brain,
-  Leaf,
-  Compass,
-  BookOpen,
   FileCheck,
   Building2,
   DollarSign,
@@ -65,13 +65,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     initialRole === 'patient' ? 'patient' : 'professional'
   );
   const [selectedProfessionalType, setSelectedProfessionalType] = useState<ProfessionalType>(
-    initialRole === 'pastor'
-      ? 'pastor'
-      : initialRole === 'therapist'
-      ? 'therapist'
-      : initialRole === 'psychoanalyst'
-      ? 'psychoanalyst'
-      : 'psychologist'
+    initialRole === 'patient' ? 'physiotherapist' : resolveProfessionalType(initialRole)
   );
 
   const [email, setEmail] = useState('');
@@ -80,7 +74,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [phone, setPhone] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [ministryOrChurch, setMinistryOrChurch] = useState('');
-  const [approach, setApproach] = useState('Terapia Cognitivo-Comportamental (TCC)');
+  const [approach, setApproach] = useState(
+    PROFESSIONAL_TYPES_CONFIG.physiotherapist.defaultApproaches[0]
+  );
   const [hourlyRate, setHourlyRate] = useState<string>('180,00');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -88,23 +84,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[selectedProfessionalType];
 
   const availableApproaches = React.useMemo(() => {
-    if (selectedProfessionalType === 'pastor') {
-      return currentProfConfig.defaultApproaches;
-    }
-    if (selectedProfessionalType === 'therapist') {
-      return Array.from(new Set([...MAIN_APPROACH_OPTIONS, ...currentProfConfig.defaultApproaches]));
-    }
-    return MAIN_APPROACH_OPTIONS;
-  }, [selectedProfessionalType, currentProfConfig]);
+    return Array.from(new Set([...currentProfConfig.defaultApproaches, ...MAIN_APPROACH_OPTIONS]));
+  }, [currentProfConfig]);
 
   React.useEffect(() => {
-    setApproach(
-      selectedProfessionalType === 'psychoanalyst'
-        ? 'Psicanálise (Freudiana, Lacaniana, Winnicottiana, Kleiniana)'
-        : selectedProfessionalType === 'psychologist'
-        ? 'Terapia Cognitivo-Comportamental (TCC)'
-        : currentProfConfig.defaultApproaches[0]
-    );
+    setApproach(currentProfConfig.defaultApproaches[0] || MAIN_APPROACH_OPTIONS[0]);
     setHourlyRate(currentProfConfig.defaultRate.toFixed(2).replace('.', ','));
   }, [selectedProfessionalType, currentProfConfig]);
 
@@ -180,20 +164,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
-    if (selectedProfessionalType === 'psychologist' && !registrationNumber.trim()) {
-      setErrorMessage('Informe seu registro CRP para atuação como psicólogo(a).');
+    if (currentProfConfig.requiresCredential && !registrationNumber.trim()) {
+      setErrorMessage(
+        `Informe seu ${currentProfConfig.credentialLabel} para atuação como ${currentProfConfig.label}.`
+      );
       setLoading(false);
       return;
     }
 
     const parsedRate = Number(hourlyRate.replace(',', '.'));
-    const finalHourlyRate = Number.isFinite(parsedRate) && parsedRate >= 0
-      ? Math.round(parsedRate * 100) / 100
-      : currentProfConfig.defaultRate;
+    const finalHourlyRate =
+      Number.isFinite(parsedRate) && parsedRate >= 0
+        ? Math.round(parsedRate * 100) / 100
+        : currentProfConfig.defaultRate;
 
-    const careCategory = selectedProfessionalType === 'pastor' ? 'biblical' : 'therapy';
-    const finalCrp =
-      selectedProfessionalType === 'psychologist' ? registrationNumber.trim() : undefined;
+    const careCategory = resolveCareCategory(selectedProfessionalType);
+    const cleanedReg = registrationNumber.trim() || undefined;
 
     const res = await register({
       name: name.trim(),
@@ -203,18 +189,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       professionalType: selectedProfessionalType,
       careCategory,
       phone: phone.trim(),
-      crp: finalCrp,
-      registrationNumber: registrationNumber.trim() || undefined,
-      ministryOrChurch: selectedProfessionalType === 'pastor' ? ministryOrChurch.trim() : undefined,
+      crp: cleanedReg,
+      registrationNumber: cleanedReg,
+      ministryOrChurch: ministryOrChurch.trim() || undefined,
       approaches: [approach],
-      clinicalTags: ['Ansiedade', 'Relacionamentos'],
+      clinicalTags: [CLINICAL_EXPERIENCE_TAGS[0], CLINICAL_EXPERIENCE_TAGS[1]],
       formations: [SUGGESTED_FORMATIONS_BY_TYPE[selectedProfessionalType]?.[0] || 'Graduação'],
       specializations: [
         SUGGESTED_SPECIALIZATIONS_BY_TYPE[selectedProfessionalType]?.[0] || 'Atendimento Clínico',
       ],
       isAcceptingNewPatients: true,
       hourlyRate: finalHourlyRate,
-      sessionDuration: 50,
+      sessionDuration: currentProfConfig.defaultDuration,
       defaultMeetingType: 'native',
     });
 
@@ -292,11 +278,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <BrandLogo size="sm" showText={false} animated={false} />
             <div>
               <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                {mode === 'login' ? 'Entrar na sua Conta' : 'Criar Nova Conta'}
+                {mode === 'login' ? 'Entrar na Digital Fisio' : 'Criar Nova Conta'}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {mode === 'login'
-                  ? 'Autenticação segura para agendar sessões e acompanhar seu cuidado'
+                  ? 'Autenticação segura para gerenciar consultas, evolução e movimento'
                   : 'Preencha seus dados para acessar imediatamente'}
               </p>
             </div>
@@ -340,7 +326,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           {mode !== 'reset' && (
             <>
-              {/* Google Auth */}
               <button
                 type="button"
                 disabled={loading}
@@ -348,22 +333,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="w-full flex items-center justify-center gap-3 py-2.5 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-xl shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                 </svg>
                 <span>
                   {mode === 'login' ? 'Continuar com o Google' : 'Cadastrar com o Google'}
@@ -411,7 +384,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     }`}
                   >
                     <span className="block font-bold">Sou Paciente</span>
-                    <span className="text-[10px] opacity-80">Agendar consultas e sessões</span>
+                    <span className="text-[10px] opacity-80">Agendar reabilitação ou treino</span>
                   </button>
                   <button
                     type="button"
@@ -423,36 +396,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     }`}
                   >
                     <span className="block font-bold">Sou Profissional</span>
-                    <span className="text-[10px] opacity-80">Psicólogo, Terapeuta ou Pastor</span>
+                    <span className="text-[10px] opacity-80">13 especialidades disponíveis</span>
                   </button>
                 </div>
 
                 {accountCategory === 'professional' && (
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { id: 'psychologist' as const, label: 'Psicólogo(a)', icon: Brain },
-                      { id: 'therapist' as const, label: 'Terapeuta', icon: Leaf },
-                      { id: 'psychoanalyst' as const, label: 'Psicanalista', icon: Compass },
-                      { id: 'pastor' as const, label: 'Pastor(a)', icon: BookOpen },
-                    ].map(item => {
-                      const IconComp = item.icon;
-                      const active = selectedProfessionalType === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedProfessionalType(item.id)}
-                          className={`p-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-                            active
-                              ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-200'
-                              : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                          }`}
-                        >
-                          <IconComp className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                          <span>{item.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                      <span>Selecione sua especialidade:</span>
+                      <span className="text-sky-700 dark:text-sky-400">{currentProfConfig.label}</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
+                      {PROFESSIONAL_TYPES_ORDER.map(typeKey => {
+                        const cfg = PROFESSIONAL_TYPES_CONFIG[typeKey];
+                        const active = selectedProfessionalType === typeKey;
+                        return (
+                          <button
+                            key={typeKey}
+                            type="button"
+                            onClick={() => setSelectedProfessionalType(typeKey)}
+                            className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                              active
+                                ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 ring-1 ring-sky-600'
+                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                            }`}
+                          >
+                            <span className="block text-xs font-bold leading-tight">{cfg.label}</span>
+                            <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                              {cfg.shortDesc}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
@@ -549,47 +525,48 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 {accountCategory === 'professional' && (
                   <div className="space-y-3 pt-1">
-                    {selectedProfessionalType === 'psychologist' && (
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                          CRP <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <FileCheck className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-                          <input
-                            type="text"
-                            required
-                            value={registrationNumber}
-                            onChange={e => setRegistrationNumber(e.target.value)}
-                            placeholder="Ex: CRP 06/138420"
-                            className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                          />
-                        </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {currentProfConfig.credentialLabel}{' '}
+                        {currentProfConfig.requiresCredential ? (
+                          <span className="text-red-500">*</span>
+                        ) : (
+                          <span className="text-slate-400 font-normal">(Opcional)</span>
+                        )}
+                      </label>
+                      <div className="relative">
+                        <FileCheck className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          required={currentProfConfig.requiresCredential}
+                          value={registrationNumber}
+                          onChange={e => setRegistrationNumber(e.target.value)}
+                          placeholder={currentProfConfig.credentialPlaceholder}
+                          className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                        />
                       </div>
-                    )}
+                    </div>
 
-                    {selectedProfessionalType === 'pastor' && (
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                          Igreja ou Ministério
-                        </label>
-                        <div className="relative">
-                          <Building2 className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-                          <input
-                            type="text"
-                            value={ministryOrChurch}
-                            onChange={e => setMinistryOrChurch(e.target.value)}
-                            placeholder="Ex: Igreja Batista Esperança"
-                            className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                          />
-                        </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Clínica, Estúdio ou Consultório (Opcional)
+                      </label>
+                      <div className="relative">
+                        <Building2 className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          value={ministryOrChurch}
+                          onChange={e => setMinistryOrChurch(e.target.value)}
+                          placeholder="Ex: Instituto Movimento & Coluna"
+                          className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                        />
                       </div>
-                    )}
+                    </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                          Abordagem Principal
+                          Especialidade / Método Principal
                         </label>
                         <select
                           value={approach}
@@ -605,7 +582,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                          Honorário (R$)
+                          Valor da Sessão (R$)
                         </label>
                         <div className="relative">
                           <DollarSign className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-slate-400" />
@@ -636,7 +613,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 : mode === 'login'
                 ? redirectContext
                   ? 'Entrar e Continuar'
-                  : 'Entrar no PsiConnect'
+                  : 'Entrar na Digital Fisio'
                 : redirectContext
                 ? 'Criar Conta e Continuar'
                 : 'Concluir Cadastro'}
@@ -659,7 +636,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>Acesso protegido sob sigilo ético e conformidade com a LGPD</span>
+            <span>Acesso protegido sob sigilo clínico e conformidade com a LGPD</span>
           </div>
         </div>
       </div>

@@ -1,22 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Clock, 
-  Send, 
-  CheckCircle2, 
-  AlertCircle, 
-  Loader2, 
-  MessageSquare, 
-  ShieldCheck, 
-  Copy, 
-  Check, 
+import {
+  Mail,
+  MapPin,
+  Clock,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  MessageSquare,
+  ShieldCheck,
+  Copy,
+  Check,
   PhoneCall,
-  Sparkles,
-  ArrowRight
 } from 'lucide-react';
-import { CONTACT_SUBJECT_OPTIONS, ContactFormData, ContactFormErrors, ContactSubject } from '../types/contact';
+import { CONTACT_SUBJECT_OPTIONS, ContactFormData, ContactFormErrors } from '../types/contact';
 import { contactService } from '../services/contactService';
 import { maskPhone } from '../utils/maskUtils';
 
@@ -28,18 +25,17 @@ interface ContactUsProps {
 
 const MAX_MESSAGE_LENGTH = 1000;
 
-export const ContactUs: React.FC<ContactUsProps> = ({ 
+export const ContactUs: React.FC<ContactUsProps> = ({
   id = 'fale-conosco',
   onNavigateHome,
-  isStandalonePage = false
+  isStandalonePage = false,
 }) => {
-  // Form State
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     email: '',
     phone: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const [errors, setErrors] = useState<ContactFormErrors>({});
@@ -49,7 +45,6 @@ export const ContactUs: React.FC<ContactUsProps> = ({
     createdAt: string;
   } | null>(null);
 
-  // Quick feedback for copying email to clipboard
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,12 +61,11 @@ export const ContactUs: React.FC<ContactUsProps> = ({
     const { name, value } = e.target;
 
     if (name === 'message' && value.length > MAX_MESSAGE_LENGTH) {
-      return; // Respect character limit
+      return;
     }
 
     setFormData(prev => ({ ...prev, [name]: value }));
 
-    // Clear error for field upon typing
     if (errors[name as keyof ContactFormErrors]) {
       setErrors(prev => ({ ...prev, [name]: undefined }));
     }
@@ -80,14 +74,12 @@ export const ContactUs: React.FC<ContactUsProps> = ({
   const validateForm = (): boolean => {
     const newErrors: ContactFormErrors = {};
 
-    // Validate Name
     if (!formData.name.trim()) {
       newErrors.name = 'Por favor, informe seu nome completo.';
     } else if (formData.name.trim().length < 3) {
       newErrors.name = 'O nome deve ter no mínimo 3 caracteres.';
     }
 
-    // Validate Email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!formData.email.trim()) {
       newErrors.email = 'O e-mail é obrigatório para retornarmos o contato.';
@@ -95,18 +87,15 @@ export const ContactUs: React.FC<ContactUsProps> = ({
       newErrors.email = 'Insira um endereço de e-mail válido (ex: seuemail@exemplo.com).';
     }
 
-    // Validate Phone (optional, but if filled, validate minimum length)
     const rawPhoneDigits = formData.phone.replace(/\D/g, '');
     if (rawPhoneDigits.length > 0 && rawPhoneDigits.length < 10) {
       newErrors.phone = 'Informe um telefone completo com DDD válido.';
     }
 
-    // Validate Subject
     if (!formData.subject) {
       newErrors.subject = 'Por favor, selecione um assunto ou categoria.';
     }
 
-    // Validate Message
     if (!formData.message.trim()) {
       newErrors.message = 'Por favor, descreva sua mensagem ou dúvida.';
     } else if (formData.message.trim().length < 10) {
@@ -131,12 +120,12 @@ export const ContactUs: React.FC<ContactUsProps> = ({
       if (result.success) {
         setSubmissionSuccess({
           protocol: result.protocol,
-          createdAt: result.createdAt
+          createdAt: result.createdAt,
         });
       }
     } catch {
       setErrors({
-        message: 'Houve uma falha ao enviar sua mensagem. Por favor, tente novamente.'
+        message: 'Houve uma falha ao enviar sua mensagem. Por favor, tente novamente.',
       });
     } finally {
       setIsSubmitting(false);
@@ -149,14 +138,14 @@ export const ContactUs: React.FC<ContactUsProps> = ({
       email: '',
       phone: '',
       subject: '',
-      message: ''
+      message: '',
     });
     setErrors({});
     setSubmissionSuccess(null);
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('suporte@psiconnect.com.br');
+    navigator.clipboard.writeText('suporte@digitalfisio.com.br');
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
   };
@@ -165,37 +154,33 @@ export const ContactUs: React.FC<ContactUsProps> = ({
   const isNearLimit = charsRemaining <= 100;
 
   return (
-    <section 
-      id={id} 
+    <section
+      id={id}
       className={`relative w-full ${isStandalonePage ? 'py-10 sm:py-16' : 'py-12 sm:py-20'} bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 transition-colors`}
       aria-labelledby="contact-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/80 rounded-full text-xs font-semibold text-sky-800 dark:text-sky-300 mb-3 shadow-2xs">
             <MessageSquare className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
             <span>Fale Conosco</span>
             <span aria-hidden="true" className="text-sky-300 dark:text-sky-600">·</span>
-            <span className="text-slate-600 dark:text-slate-400 font-normal">Canal Oficial de Atendimento</span>
+            <span className="text-slate-600 dark:text-slate-400 font-normal">Canal Oficial Digital Fisio</span>
           </div>
 
           <h2 id="contact-heading" className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Estamos prontos para acolher você e esclarecer suas dúvidas
+            Estamos prontos para ajudar você em sua jornada de saúde e movimento
           </h2>
 
           <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-            Dúvidas sobre consultas, credenciamento profissional, sigilo ético ou suporte técnico? Nossa equipe está à disposição para ajudar.
+            Dúvidas sobre consultas, credenciamento profissional (CREFITO, CREF, CRN, CRFa), unidade clínica ou suporte técnico? Nossa equipe está à disposição.
           </p>
         </div>
 
         {/* 2-Column Responsive Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          
-          {/* ========================================================== */}
-          {/* COLUNA ESQUERDA: Informações de Contato & Canais           */}
-          {/* ========================================================== */}
+          {/* COLUNA ESQUERDA */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
               <div className="space-y-2 mb-6">
@@ -210,9 +195,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                 </p>
               </div>
 
-              {/* Informational Blocks */}
               <div className="space-y-4">
-                
                 {/* 1. E-mail de Suporte */}
                 <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 hover:border-sky-200 dark:hover:border-sky-700 hover:bg-sky-50/40 dark:hover:bg-slate-800 transition-colors group">
                   <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0 group-hover:bg-sky-700 group-hover:text-white transition-colors">
@@ -222,11 +205,11 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide block">
                       E-mail de Suporte
                     </span>
-                    <a 
-                      href="mailto:suporte@psiconnect.com.br"
+                    <a
+                      href="mailto:suporte@digitalfisio.com.br"
                       className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-sky-700 dark:hover:text-sky-400 transition-colors block truncate"
                     >
-                      suporte@psiconnect.com.br
+                      suporte@digitalfisio.com.br
                     </a>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
                       Resposta média em até 24h úteis
@@ -235,7 +218,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="p-2 text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600"
+                    className="p-2 text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600 cursor-pointer"
                     title="Copiar e-mail"
                     aria-label="Copiar endereço de e-mail"
                   >
@@ -258,15 +241,15 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       </span>
                     </div>
                     <div className="space-y-0.5 mt-0.5">
-                      <a 
-                        href="https://wa.me/5511987654321?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20a%20plataforma%20PsiConnect"
+                      <a
+                        href="https://wa.me/5511987654321?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20a%20plataforma%20Digital%20Fisio"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors block truncate"
                       >
                         (11) 98765-4321 <span className="font-normal text-slate-500 dark:text-slate-400">(WhatsApp)</span>
                       </a>
-                      <a 
+                      <a
                         href="tel:+551140028922"
                         className="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white block"
                       >
@@ -294,9 +277,9 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                   </div>
                 </div>
 
-                {/* 4. Endereço / Localização */}
+                {/* 4. Localização */}
                 <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 transition-colors">
-                  <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -307,7 +290,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       Sede Operacional: São Paulo - SP
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Atendimento 100% digital em todo o Brasil e para brasileiros no exterior
+                      Teleatendimento e clínicas presenciais integradas em todo o Brasil
                     </p>
                   </div>
                 </div>
@@ -320,42 +303,35 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                   <span>Sigilo Absoluto & Proteção de Dados</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Suas mensagens e dados pessoais são tratados sob estrita confidencialidade, em total conformidade com a LGPD e o Código de Ética Profissional (Res. CFP nº 011/2018).
+                  Suas mensagens e dados clínicos são tratados sob estrita confidencialidade, em conformidade com a LGPD (Art. 11) e os Conselhos Profissionais (COFFITO, CFN, CONFEF e CFFa).
                 </p>
               </div>
             </div>
 
-            {/* Emergency Support Card (Ethical Duty in Psychological Health) */}
+            {/* Emergency Support Card */}
             <div className="bg-amber-50/90 dark:bg-amber-950/50 rounded-2xl border border-amber-200/90 dark:border-amber-800 p-4 sm:p-5 text-amber-950 dark:text-amber-200 shadow-2xs">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-amber-200/80 dark:bg-amber-900 text-amber-900 dark:text-amber-200 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">
-                  188
+                  192
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
-                    Apoio Emocional de Emergência
+                    Urgência Médica & Trauma Agudo
                   </h4>
                   <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                    Se você ou alguém próximo estiver vivenciando uma crise aguda de saúde mental ou pensamentos autodestrutivos, ligue para o <strong>CVV (Centro de Valorização da Vida)</strong> pelo número <strong>188</strong> (ligação gratuita, sigilosa e 24 horas por dia).
+                    Em caso de trauma grave, suspeita de fratura, perda súbita de força, dor torácica ou falta de ar intensa, ligue para o <strong>SAMU (192)</strong> ou <strong>Bombeiros (193)</strong>. Para apoio emocional 24h, ligue para o <strong>CVV (188)</strong>.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ========================================================== */}
-          {/* COLUNA DIREITA: Formulário Funcional & Validações          */}
-          {/* ========================================================== */}
+          {/* COLUNA DIREITA: Formulário Funcional */}
           <div className="lg:col-span-7">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 md:p-10 shadow-xs relative overflow-hidden">
-              
-              {/* Decorative subtle ambient accent */}
               <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-sky-100/50 dark:from-sky-900/20 via-sky-50/20 to-transparent rounded-bl-full pointer-events-none -mr-6 -mt-6" />
 
               {submissionSuccess ? (
-                /* ========================================================== */
-                /* Feedback Visual de Sucesso Após Envio                      */
-                /* ========================================================== */
                 <div className="py-8 sm:py-12 flex flex-col items-center text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
                   <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs ring-8 ring-emerald-50">
                     <CheckCircle2 className="w-9 h-9" />
@@ -365,20 +341,23 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
                       Envio Confirmado
                     </span>
-                    <h3 className="text-2xl font-bold text-slate-900">
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
                       Mensagem enviada com sucesso!
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       Recebemos sua solicitação. Entraremos em contato em breve através do e-mail ou telefone informados.
                     </p>
                   </div>
 
-                  {/* Protocol Card */}
                   <div className="w-full max-w-md bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-left space-y-2">
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span>Protocolo de Atendimento</span>
                       <span className="font-semibold text-slate-700 dark:text-slate-200">
-                        {new Date(submissionSuccess.createdAt).toLocaleDateString('pt-BR')} às {new Date(submissionSuccess.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(submissionSuccess.createdAt).toLocaleDateString('pt-BR')} às{' '}
+                        {new Date(submissionSuccess.createdAt).toLocaleTimeString('pt-BR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -398,7 +377,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     <button
                       type="button"
                       onClick={handleResetForm}
-                      className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"
+                      className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
                     >
                       Enviar Outra Mensagem
                     </button>
@@ -406,7 +385,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       <button
                         type="button"
                         onClick={onNavigateHome}
-                        className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl transition-colors shadow-xs"
+                        className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl transition-colors shadow-xs cursor-pointer"
                       >
                         Voltar ao Início
                       </button>
@@ -414,9 +393,6 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                   </div>
                 </div>
               ) : (
-                /* ========================================================== */
-                /* Formulário Direto e Funcional                              */
-                /* ========================================================== */
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="space-y-1">
                     <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -427,12 +403,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     </p>
                   </div>
 
-                  {/* Nome Completo */}
                   <div>
-                    <label 
-                      htmlFor="contact-name" 
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
+                    <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                       Nome Completo <span className="text-red-500 font-bold">*</span>
                     </label>
                     <input
@@ -459,14 +431,9 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     )}
                   </div>
 
-                  {/* Grid de E-mail e Telefone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* E-mail */}
                     <div>
-                      <label 
-                        htmlFor="contact-email" 
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                      >
+                      <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                         E-mail de Contato <span className="text-red-500 font-bold">*</span>
                       </label>
                       <input
@@ -493,13 +460,9 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       )}
                     </div>
 
-                    {/* Telefone / WhatsApp */}
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label 
-                          htmlFor="contact-phone" 
-                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                        >
+                        <label htmlFor="contact-phone" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                           Telefone / WhatsApp
                         </label>
                         <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">Opcional</span>
@@ -529,12 +492,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     </div>
                   </div>
 
-                  {/* Assunto / Categoria */}
                   <div>
-                    <label 
-                      htmlFor="contact-subject" 
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
+                    <label htmlFor="contact-subject" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                       Assunto / Categoria <span className="text-red-500 font-bold">*</span>
                     </label>
                     <div className="relative">
@@ -554,14 +513,15 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                             : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
                         }`}
                       >
-                        <option value="" disabled className="text-slate-400 dark:text-slate-500">Selecione o assunto da sua mensagem...</option>
+                        <option value="" disabled className="text-slate-400 dark:text-slate-500">
+                          Selecione o assunto da sua mensagem...
+                        </option>
                         {CONTACT_SUBJECT_OPTIONS.map(opt => (
                           <option key={opt.value} value={opt.value} className="text-slate-900 dark:text-white bg-white dark:bg-slate-800">
                             {opt.label}
                           </option>
                         ))}
                       </select>
-                      {/* Custom dropdown arrow */}
                       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
                         <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
                           <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
@@ -576,20 +536,15 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     )}
                   </div>
 
-                  {/* Mensagem */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label 
-                        htmlFor="contact-message" 
-                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                      >
+                      <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Mensagem <span className="text-red-500 font-bold">*</span>
                       </label>
-                      <span 
+                      <span
                         className={`text-[11px] font-mono font-medium ${
                           isNearLimit ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-slate-400 dark:text-slate-500'
                         }`}
-                        title="Limite visual de caracteres"
                       >
                         {formData.message.length} / {MAX_MESSAGE_LENGTH} caracteres
                       </span>
@@ -618,7 +573,6 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     )}
                   </div>
 
-                  {/* Botão de Envio */}
                   <div className="pt-2">
                     <button
                       type="submit"
@@ -649,7 +603,6 @@ export const ContactUs: React.FC<ContactUsProps> = ({
               )}
             </div>
           </div>
-
         </div>
       </div>
     </section>

@@ -476,7 +476,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-900 leading-relaxed">
                 <Shield className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
-                  <strong>Sigilo Profissional CFP nº 011/2018 & LGPD:</strong> Suas respostas são armazenadas com criptografia restrita e auditada. Somente o(a) profissional responsável tem acesso ao seu histórico.
+                  <strong>Sigilo Profissional &amp; LGPD:</strong> Suas respostas são armazenadas com criptografia restrita e auditada. Somente o(a) profissional responsável tem acesso ao seu histórico clínico e funcional.
                 </div>
               </div>
 
