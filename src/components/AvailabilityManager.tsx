@@ -473,7 +473,7 @@ export const AvailabilityManager: React.FC = () => {
 
         {/* Quick status pills */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
             <Calendar className="w-3.5 h-3.5" />
             <span>{slots.length} vagas totais</span>
           </span>
@@ -512,13 +512,13 @@ export const AvailabilityManager: React.FC = () => {
               onClick={() => setCreationMode('period')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 creationMode === 'period'
-                  ? 'bg-white dark:bg-slate-700 text-sky-900 dark:text-sky-300 shadow-xs border border-slate-200 dark:border-slate-600'
+                  ? 'bg-white dark:bg-slate-700 text-teal-900 dark:text-teal-300 shadow-xs border border-slate-200 dark:border-slate-600'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-700/60'
               }`}
             >
-              <CalendarDays className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+              <CalendarDays className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               <span>Lançar por Período de Atendimento</span>
-              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 rounded-md">
+              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 rounded-md">
                 Recomendado
               </span>
             </button>
@@ -542,8 +542,8 @@ export const AvailabilityManager: React.FC = () => {
               /* --- FORM 1: PERIOD AVAILABILITY LAUNCH --- */
               <form onSubmit={handleAddPeriodSlots} className="space-y-6">
                 {/* Intro message */}
-                <div className="p-3 bg-sky-50/50 rounded-xl border border-sky-100 text-xs text-sky-950 flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
+                <div className="p-3 bg-teal-50/50 rounded-xl border border-teal-100 text-xs text-teal-950 flex items-start gap-2.5">
+                  <Sparkles className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
                   <p>
                     Configure um período de atendimento definindo a data de início, data de término, os dias recorrentes da semana e os horários das sessões.
                   </p>
@@ -552,7 +552,7 @@ export const AvailabilityManager: React.FC = () => {
                 {/* 1. Data Inicial e Data Final */}
                 <div>
                   <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-sky-700" />
+                    <Calendar className="w-4 h-4 text-teal-700" />
                     1. Período de Vigência
                   </label>
 
@@ -571,7 +571,7 @@ export const AvailabilityManager: React.FC = () => {
                             setPeriodEndDate(e.target.value);
                           }
                         }}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                       />
                     </div>
 
@@ -585,7 +585,7 @@ export const AvailabilityManager: React.FC = () => {
                         min={periodStartDate}
                         value={periodEndDate}
                         onChange={e => setPeriodEndDate(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                       />
                     </div>
                   </div>
@@ -640,10 +640,10 @@ export const AvailabilityManager: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                      <CalendarDays className="w-4 h-4 text-sky-700" />
+                      <CalendarDays className="w-4 h-4 text-teal-700" />
                       2. Selecione os Dias da Semana
                     </label>
-                    <span className="text-xs font-semibold text-sky-800">
+                    <span className="text-xs font-semibold text-teal-800">
                       {selectedDays.length} {selectedDays.length === 1 ? 'dia selecionado' : 'dias selecionados'}
                     </span>
                   </div>
@@ -659,7 +659,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => handleToggleDay(day.index)}
                           className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-sky-600 bg-sky-600 text-white shadow-xs ring-2 ring-sky-300'
+                              ? 'border-teal-600 bg-teal-600 text-white shadow-xs ring-2 ring-teal-300'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -708,10 +708,10 @@ export const AvailabilityManager: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-sky-700" />
+                      <Clock className="w-4 h-4 text-teal-700" />
                       3. Horário de Disponibilidade (Turno de Atendimento)
                     </label>
-                    <span className="text-xs font-semibold text-sky-800">
+                    <span className="text-xs font-semibold text-teal-800">
                       {formatTimeDisplay(periodStartTime)} às {formatTimeDisplay(periodEndTime)}
                     </span>
                   </div>
@@ -728,7 +728,7 @@ export const AvailabilityManager: React.FC = () => {
                       onClick={() => handleApplyShiftPreset('08:00', '12:00')}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors ${
                         periodStartTime === '08:00' && periodEndTime === '12:00'
-                          ? 'bg-sky-700 text-white shadow-2xs'
+                          ? 'bg-teal-700 text-white shadow-2xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -739,7 +739,7 @@ export const AvailabilityManager: React.FC = () => {
                       onClick={() => handleApplyShiftPreset('13:00', '18:00')}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors ${
                         periodStartTime === '13:00' && periodEndTime === '18:00'
-                          ? 'bg-sky-700 text-white shadow-2xs'
+                          ? 'bg-teal-700 text-white shadow-2xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -750,7 +750,7 @@ export const AvailabilityManager: React.FC = () => {
                       onClick={() => handleApplyShiftPreset('18:00', '22:00')}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors ${
                         periodStartTime === '18:00' && periodEndTime === '22:00'
-                          ? 'bg-sky-700 text-white shadow-2xs'
+                          ? 'bg-teal-700 text-white shadow-2xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -761,7 +761,7 @@ export const AvailabilityManager: React.FC = () => {
                       onClick={() => handleApplyShiftPreset('08:00', '18:00')}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors ${
                         periodStartTime === '08:00' && periodEndTime === '18:00'
-                          ? 'bg-sky-700 text-white shadow-2xs'
+                          ? 'bg-teal-700 text-white shadow-2xs'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -779,7 +779,7 @@ export const AvailabilityManager: React.FC = () => {
                         <select
                           value={periodStartTime}
                           onChange={e => setPeriodStartTime(e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 tabular-nums font-semibold"
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 tabular-nums font-semibold"
                         >
                           {Array.from({ length: 17 }, (_, i) => i + 6).map(hour => {
                             const hStr = hour.toString().padStart(2, '0');
@@ -800,7 +800,7 @@ export const AvailabilityManager: React.FC = () => {
                         <select
                           value={periodEndTime}
                           onChange={e => setPeriodEndTime(e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 tabular-nums font-semibold"
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 tabular-nums font-semibold"
                         >
                           {Array.from({ length: 17 }, (_, i) => i + 7).map(hour => {
                             const hStr = hour.toString().padStart(2, '0');
@@ -878,7 +878,7 @@ export const AvailabilityManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAddExtraTimeBlock}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800 hover:underline pt-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline pt-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Adicionar outro turno para os mesmos dias (ex: tarde 14h às 18h)
@@ -890,10 +890,10 @@ export const AvailabilityManager: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                      <Timer className="w-4 h-4 text-sky-700" />
+                      <Timer className="w-4 h-4 text-teal-700" />
                       4. Duração de atendimento
                     </label>
-                    <span className="text-xs font-semibold text-sky-800">
+                    <span className="text-xs font-semibold text-teal-800">
                       {periodDuration < 60
                         ? `${periodDuration} minutos`
                         : periodDuration === 60
@@ -917,7 +917,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => handleSelectPeriodDuration(sc.minutes)}
                           className={`flex flex-col items-center justify-center p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer relative ${
                             isSelected
-                              ? 'border-sky-600 bg-sky-600 text-white shadow-xs ring-2 ring-sky-300'
+                              ? 'border-teal-600 bg-teal-600 text-white shadow-xs ring-2 ring-teal-300'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300'
                           }`}
                         >
@@ -929,8 +929,8 @@ export const AvailabilityManager: React.FC = () => {
                             <span
                               className={`text-[10px] mt-1 font-semibold px-1.5 py-0.5 rounded ${
                                 isSelected
-                                  ? 'bg-sky-700/80 text-white'
-                                  : 'bg-sky-50 text-sky-700 border border-sky-200'
+                                  ? 'bg-teal-700/80 text-white'
+                                  : 'bg-teal-50 text-teal-700 border border-teal-200'
                               }`}
                             >
                               Padrão clínico
@@ -944,7 +944,7 @@ export const AvailabilityManager: React.FC = () => {
                   {/* Intervalo e customização */}
                   <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                      <Clock className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                       <span>
                         Intervalo entre sessões:
                       </span>
@@ -954,7 +954,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => setSessionInterval(10)}
                           className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                             sessionInterval === 10
-                              ? 'bg-sky-700 text-white'
+                              ? 'bg-teal-700 text-white'
                               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
@@ -965,7 +965,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => setSessionInterval(0)}
                           className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                             sessionInterval === 0
-                              ? 'bg-sky-700 text-white'
+                              ? 'bg-teal-700 text-white'
                               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
@@ -976,7 +976,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => setSessionInterval(15)}
                           className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                             sessionInterval === 15
-                              ? 'bg-sky-700 text-white'
+                              ? 'bg-teal-700 text-white'
                               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
@@ -997,7 +997,7 @@ export const AvailabilityManager: React.FC = () => {
                           const val = Number(e.target.value);
                           if (val > 0) handleSelectPeriodDuration(val);
                         }}
-                        className="w-16 px-2 py-0.5 text-xs border border-slate-300 rounded bg-white font-bold text-center text-slate-800 focus:outline-hidden focus:ring-1 focus:ring-sky-600"
+                        className="w-16 px-2 py-0.5 text-xs border border-slate-300 rounded bg-white font-bold text-center text-slate-800 focus:outline-hidden focus:ring-1 focus:ring-teal-600"
                       />
                       <span className="text-[11px] text-slate-500">min</span>
                     </div>
@@ -1005,30 +1005,30 @@ export const AvailabilityManager: React.FC = () => {
                 </div>
 
                 {/* Apresentação das Sessões de Atendimentos em Lote */}
-                <div className="p-4 rounded-xl border border-sky-300 bg-sky-50/70 space-y-3 shadow-2xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-sky-200">
+                <div className="p-4 rounded-xl border border-teal-300 bg-teal-50/70 space-y-3 shadow-2xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-teal-200">
                     <div>
                       <div className="flex items-center gap-2">
-                        <CalendarDays className="w-4 h-4 text-sky-700 shrink-0" />
-                        <h4 className="text-xs font-bold text-sky-950 uppercase tracking-wider">
+                        <CalendarDays className="w-4 h-4 text-teal-700 shrink-0" />
+                        <h4 className="text-xs font-bold text-teal-950 uppercase tracking-wider">
                           Sessões (Vagas) de Atendimento em Lote Calculadas
                         </h4>
                       </div>
-                      <p className="text-xs text-sky-900 mt-1">
+                      <p className="text-xs text-teal-900 mt-1">
                         Disponibilidade configurada: <strong>{periodDuration} min</strong> e horário das{' '}
                         <strong>{formatTimeDisplay(periodStartTime)} às {formatTimeDisplay(periodEndTime)}</strong>.
                         Apresenta <strong>{primaryBatchSessions.length} sessões (vaga)</strong> de disponibilidade por dia:
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-300 shadow-2xs shrink-0 self-start sm:self-auto">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-teal-900 border border-teal-300 shadow-2xs shrink-0 self-start sm:self-auto">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       {primaryBatchSessions.length} sessões geradas por dia
                     </span>
                   </div>
 
                   {/* Lista estruturada idêntica ao modelo solicitado */}
-                  <div className="bg-white rounded-xl p-3.5 border border-sky-200 shadow-2xs space-y-2">
+                  <div className="bg-white rounded-xl p-3.5 border border-teal-200 shadow-2xs space-y-2">
                     <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
                       Grade de Sessões Calculadas:
                     </span>
@@ -1041,7 +1041,7 @@ export const AvailabilityManager: React.FC = () => {
                             onClick={() => handleToggleSessionSelection(session.id)}
                             className={`flex items-center justify-between p-2.5 rounded-lg border text-xs transition-all cursor-pointer ${
                               !isDeselected
-                                ? 'bg-sky-50/60 border-sky-200 text-slate-900 hover:bg-sky-100/50'
+                                ? 'bg-teal-50/60 border-teal-200 text-slate-900 hover:bg-teal-100/50'
                                 : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'
                             }`}
                           >
@@ -1050,12 +1050,12 @@ export const AvailabilityManager: React.FC = () => {
                                 type="checkbox"
                                 checked={!isDeselected}
                                 onChange={() => {}}
-                                className="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500 cursor-pointer"
+                                className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500 cursor-pointer"
                               />
                               <span className="font-bold text-slate-900">
                                 - sessão {session.index}:
                               </span>
-                              <span className="font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-200">
+                              <span className="font-bold text-teal-900 bg-white px-2 py-0.5 rounded border border-teal-200">
                                 {session.displayRange}
                               </span>
                               <span className="text-[11px] text-slate-500 font-mono">
@@ -1081,7 +1081,7 @@ export const AvailabilityManager: React.FC = () => {
 
                   {/* Se houver turnos adicionais */}
                   {additionalBatchSessions.length > 0 && (
-                    <div className="bg-white rounded-xl p-3.5 border border-sky-200 shadow-2xs space-y-2">
+                    <div className="bg-white rounded-xl p-3.5 border border-teal-200 shadow-2xs space-y-2">
                       <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
                         Sessões dos Turnos Adicionais:
                       </span>
@@ -1094,7 +1094,7 @@ export const AvailabilityManager: React.FC = () => {
                               onClick={() => handleToggleSessionSelection(session.id)}
                               className={`flex items-center justify-between p-2.5 rounded-lg border text-xs transition-all cursor-pointer ${
                                 !isDeselected
-                                  ? 'bg-sky-50/60 border-sky-200 text-slate-900 hover:bg-sky-100/50'
+                                  ? 'bg-teal-50/60 border-teal-200 text-slate-900 hover:bg-teal-100/50'
                                   : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'
                               }`}
                             >
@@ -1103,12 +1103,12 @@ export const AvailabilityManager: React.FC = () => {
                                   type="checkbox"
                                   checked={!isDeselected}
                                   onChange={() => {}}
-                                  className="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500 cursor-pointer"
+                                  className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500 cursor-pointer"
                                 />
                                 <span className="font-bold text-slate-900">
                                   - sessão {session.index}:
                                 </span>
-                                <span className="font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-200">
+                                <span className="font-bold text-teal-900 bg-white px-2 py-0.5 rounded border border-teal-200">
                                   {session.displayRange}
                                 </span>
                                 <span className="text-[11px] text-slate-500 font-mono">
@@ -1126,7 +1126,7 @@ export const AvailabilityManager: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[11px] text-sky-900/80 pt-1 flex-wrap gap-2">
+                  <div className="flex items-center justify-between text-[11px] text-teal-900/80 pt-1 flex-wrap gap-2">
                     <span>
                       Total diário: <strong>{allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length} vagas</strong> ativas por dia de atendimento selecionado.
                     </span>
@@ -1203,7 +1203,7 @@ export const AvailabilityManager: React.FC = () => {
                 {/* Summary Strip */}
                 <div className="p-3 bg-slate-100 rounded-xl text-xs text-slate-700 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-sky-700 shrink-0" />
+                    <Info className="w-4 h-4 text-teal-700 shrink-0" />
                     <span>
                       Total no lote: <strong>{selectedDays.length} dia(s)</strong> ×{' '}
                       <strong>
@@ -1225,7 +1225,7 @@ export const AvailabilityManager: React.FC = () => {
                       selectedDays.length === 0 ||
                       allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length === 0
                     }
-                    className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-50 rounded-xl shadow-xs transition-colors"
+                    className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl shadow-xs transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                     Lançar{' '}
@@ -1250,7 +1250,7 @@ export const AvailabilityManager: React.FC = () => {
                     <select
                       value={singleDay}
                       onChange={e => setSingleDay(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     >
                       {DAYS_OF_WEEK.map(d => (
                         <option key={d.index} value={d.index}>
@@ -1267,7 +1267,7 @@ export const AvailabilityManager: React.FC = () => {
                     <select
                       value={singleStartTime}
                       onChange={e => handleSingleStartTimeChange(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 tabular-nums font-semibold"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 tabular-nums font-semibold"
                     >
                       {Array.from({ length: 15 }, (_, i) => i + 7).map(hour => {
                         const hStr = hour.toString().padStart(2, '0');
@@ -1289,7 +1289,7 @@ export const AvailabilityManager: React.FC = () => {
                       type="text"
                       value={singleEndTime}
                       onChange={e => setSingleEndTime(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white tabular-nums font-semibold focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white tabular-nums font-semibold focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -1298,10 +1298,10 @@ export const AvailabilityManager: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                      <Timer className="w-3.5 h-3.5 text-sky-700" />
+                      <Timer className="w-3.5 h-3.5 text-teal-700" />
                       Duração de atendimento
                     </label>
-                    <span className="text-[11px] font-medium text-sky-800">
+                    <span className="text-[11px] font-medium text-teal-800">
                       {singleDuration} min
                     </span>
                   </div>
@@ -1315,7 +1315,7 @@ export const AvailabilityManager: React.FC = () => {
                           onClick={() => handleSelectSingleDuration(sc.minutes)}
                           className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-sky-600 bg-sky-600 text-white shadow-xs'
+                              ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -1365,7 +1365,7 @@ export const AvailabilityManager: React.FC = () => {
                 <div className="flex justify-end pt-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg transition-colors shadow-xs"
+                    className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors shadow-xs"
                   >
                     <Plus className="w-4 h-4" />
                     Adicionar Horário Semanal
@@ -1380,7 +1380,7 @@ export const AvailabilityManager: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col justify-between transition-colors duration-200">
           <div>
             <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
-              <Video className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+              <Video className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                 Modalidade de Vídeo
               </h3>
@@ -1398,7 +1398,7 @@ export const AvailabilityManager: React.FC = () => {
                   value="native"
                   checked={defaultMeetingType === 'native'}
                   onChange={() => setDefaultMeetingType('native')}
-                  className="mt-0.5 text-sky-700 focus:ring-sky-600"
+                  className="mt-0.5 text-teal-700 focus:ring-teal-600"
                 />
                 <div>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
@@ -1417,7 +1417,7 @@ export const AvailabilityManager: React.FC = () => {
                   value="external"
                   checked={defaultMeetingType === 'external'}
                   onChange={() => setDefaultMeetingType('external')}
-                  className="mt-0.5 text-sky-700 focus:ring-sky-600"
+                  className="mt-0.5 text-teal-700 focus:ring-teal-600"
                 />
                 <div>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
@@ -1441,7 +1441,7 @@ export const AvailabilityManager: React.FC = () => {
                       value={externalMeetingUrl}
                       onChange={e => setExternalMeetingUrl(e.target.value)}
                       placeholder="https://meet.google.com/sua-sala"
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -1463,7 +1463,7 @@ export const AvailabilityManager: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-6 transition-colors duration-200">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+            <Calendar className="w-5 h-5 text-teal-700 dark:text-teal-400" />
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Grade de Disponibilidade ({filteredSlots.length} vagas ativas)
@@ -1531,7 +1531,7 @@ export const AvailabilityManager: React.FC = () => {
                 >
                   <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{dayObj.name}</span>
-                    <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-400">
+                    <span className="text-[11px] font-semibold text-teal-800 dark:text-teal-400">
                       {daySlots.length} {daySlots.length === 1 ? 'vaga' : 'vagas'}
                     </span>
                   </div>
@@ -1553,7 +1553,7 @@ export const AvailabilityManager: React.FC = () => {
                             <span className="font-bold tabular-nums text-slate-900 dark:text-white">
                               {slot.startTime} às {slot.endTime}
                             </span>
-                            <span className="text-[11px] font-medium text-sky-800 dark:text-sky-400 ml-1.5">
+                            <span className="text-[11px] font-medium text-teal-800 dark:text-teal-400 ml-1.5">
                               ({formatTimeRangeDisplay(slot.startTime, slot.endTime)})
                             </span>
                           </div>
@@ -1583,7 +1583,7 @@ export const AvailabilityManager: React.FC = () => {
                         {/* Badges for period dates and social care */}
                         <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                           {slot.startDate && slot.endDate ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded border border-sky-100 dark:border-sky-800">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-2 py-0.5 rounded border border-teal-100 dark:border-teal-800">
                               <Calendar className="w-2.5 h-2.5" />
                               <span>
                                 {formatDateBR(slot.startDate)} até{' '}

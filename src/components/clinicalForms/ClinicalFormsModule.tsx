@@ -202,7 +202,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
       {/* Top Banner and Navigation Bar */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 via-teal-900 to-teal-800 text-white flex items-center justify-center shrink-0 shadow-xs">
             <FileText className="w-6 h-6" />
           </div>
           <div>
@@ -210,7 +210,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
               <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                 Formulários de Pesquisa & Acompanhamento Clínico
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">
                 Isolamento Total por Profissional
               </span>
             </div>
@@ -225,9 +225,9 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
           <button
             type="button"
             onClick={() => setIsTemplatesModalOpen(true)}
-            className="px-3.5 py-2 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl transition-colors flex items-center gap-1.5"
+            className="px-3.5 py-2 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-xl transition-colors flex items-center gap-1.5"
           >
-            <Sparkles className="w-4 h-4 text-sky-600" />
+            <Sparkles className="w-4 h-4 text-teal-600" />
             <span>Modelos Prontos</span>
           </button>
 
@@ -237,7 +237,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
               setFormToEdit(null);
               setIsBuilderOpen(true);
             }}
-            className="px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Novo Formulário</span>
@@ -298,7 +298,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
           onClick={() => setActiveSubTab('evolution')}
           className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-2 ${
             activeSubTab === 'evolution'
-              ? 'bg-sky-700 text-white shadow-xs'
+              ? 'bg-teal-700 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -324,7 +324,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Buscar por título ou descrição de formulário..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50/50 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50/50 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -332,7 +332,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
               <select
                 value={categoryFilter}
                 onChange={e => setCategoryFilter(e.target.value as any)}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
               >
                 <option value="all">Todas as Categorias</option>
                 <option value="anxiety">Dor &amp; Escalas Funcionais (EVA)</option>
@@ -348,7 +348,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value as any)}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
               >
                 <option value="all">Todos os Status</option>
                 <option value="published">Apenas Publicados</option>
@@ -371,7 +371,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsTemplatesModalOpen(true)}
-                  className="px-4 py-2 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl hover:bg-sky-100"
+                  className="px-4 py-2 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-xl hover:bg-teal-100"
                 >
                   Ver Modelos Prontos
                 </button>
@@ -381,7 +381,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                     setFormToEdit(null);
                     setIsBuilderOpen(true);
                   }}
-                  className="px-4 py-2 text-xs font-bold text-white bg-sky-700 rounded-xl hover:bg-sky-800"
+                  className="px-4 py-2 text-xs font-bold text-white bg-teal-700 rounded-xl hover:bg-teal-800"
                 >
                   Criar do Zero
                 </button>
@@ -484,7 +484,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                               setSelectedFormId(form.id);
                               setActiveSubTab('evolution');
                             }}
-                            className="px-2.5 py-1.5 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors flex items-center gap-1"
+                            className="px-2.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors flex items-center gap-1"
                             title="Ver histórico e gráfico de evolução"
                           >
                             <TrendingUp className="w-3.5 h-3.5" />
@@ -496,7 +496,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                           type="button"
                           disabled={!isPublished}
                           onClick={() => setDispatchFormTarget(form)}
-                          className="px-3 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-40 rounded-lg shadow-2xs transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-40 rounded-lg shadow-2xs transition-colors flex items-center gap-1"
                           title={isPublished ? 'Disparar ao paciente' : 'Publique o formulário antes de enviar'}
                         >
                           <Send className="w-3.5 h-3.5" />
@@ -547,7 +547,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                           {disp.patientName}
                         </span>
                         <span className="text-xs text-slate-400">·</span>
-                        <span className="text-xs font-semibold text-sky-800">
+                        <span className="text-xs font-semibold text-teal-800">
                           {disp.formTitle}
                         </span>
                         <span
@@ -609,7 +609,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                             setSelectedFormId(disp.formId);
                             setActiveSubTab('evolution');
                           }}
-                          className="px-3.5 py-1.5 text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors flex items-center gap-1"
+                          className="px-3.5 py-1.5 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors flex items-center gap-1"
                         >
                           <BarChart3 className="w-3.5 h-3.5" />
                           <span>Ver Respostas</span>
@@ -637,7 +637,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 <select
                   value={selectedPatientId}
                   onChange={e => setSelectedPatientId(e.target.value)}
-                  className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-600 focus:outline-hidden"
+                  className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-hidden"
                 >
                   {allPatients.map(p => (
                     <option key={p.id} value={p.id}>
@@ -654,7 +654,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 <select
                   value={selectedFormId}
                   onChange={e => setSelectedFormId(e.target.value)}
-                  className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-sky-600 focus:outline-hidden"
+                  className="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-hidden"
                 >
                   {forms.map(f => (
                     <option key={f.id} value={f.id}>
@@ -689,7 +689,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setDispatchFormTarget(activeEvolutionForm)}
-                  className="px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors"
+                  className="px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors"
                 >
                   Disparar Formulário Agora
                 </button>
@@ -745,7 +745,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
             <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
-                <span className="text-[10px] font-bold text-sky-800 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
                   Modelos Clínicos Validados
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -769,14 +769,14 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                 {CLINICAL_FORM_TEMPLATES.map(tmpl => (
                   <div
                     key={tmpl.id}
-                    className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-sky-300 hover:shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                    className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-teal-300 hover:shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold text-slate-900">
                           {tmpl.title}
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                           {tmpl.questions.length} perguntas
                         </span>
                       </div>
@@ -791,7 +791,7 @@ export const ClinicalFormsModule: React.FC<ClinicalFormsModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => handleInstantiateTemplate(tmpl)}
-                      className="px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors whitespace-nowrap self-stretch sm:self-auto flex items-center justify-center gap-1.5"
+                      className="px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors whitespace-nowrap self-stretch sm:self-auto flex items-center justify-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Usar este Modelo</span>

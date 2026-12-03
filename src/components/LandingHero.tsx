@@ -46,8 +46,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight text-balance">
-                Reabilitação física, movimento funcional, terapias integrativas e performance em um só lugar.
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] text-balance">
+                Reabilitação física, movimento funcional, terapias integrativas e performance{' '}
+                <span className="bg-gradient-to-r from-teal-700 via-emerald-600 to-sky-600 dark:from-teal-400 dark:via-emerald-400 dark:to-sky-400 bg-clip-text text-transparent">
+                  em um só lugar.
+                </span>
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
@@ -62,7 +65,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={onFindPsychologist}
-                  className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
                   <span>Explorar Especialistas</span>
                   <ArrowRight className="w-4 h-4" />
@@ -70,9 +73,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
                 <button
                   onClick={onRegisterPatient}
-                  className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-sky-900 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-teal-900 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-xl transition-colors cursor-pointer"
                 >
-                  <Heart className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <Heart className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   <span>Cadastrar como Paciente</span>
                 </button>
 
@@ -89,7 +92,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <span>Já possui cadastro?</span>
                 <button
                   onClick={onOpenLogin}
-                  className="font-semibold text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Fazer login (acessar conta)</span>
@@ -104,11 +107,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 Reabilitação & Terapias Clínicas
               </span>
               <span className="flex items-center gap-1.5 font-medium">
-                <Dumbbell className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                <Dumbbell className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Movimento, Nutrição & Yoga
               </span>
               <span className="flex items-center gap-1.5 font-medium">
-                <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 Teleatendimento & Presencial
               </span>
             </div>
@@ -155,7 +158,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       {/* 2. Welcome Gateways: Duas Frentes Integradas de Cuidado */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-bold text-sky-800 dark:text-sky-400 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-teal-800 dark:text-teal-400 uppercase tracking-wider block mb-1">
             13 Segmentos Especializados
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -219,13 +222,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           </div>
 
           {/* Card 2: Movimento, Nutrição & Performance */}
-          <div className="bg-white dark:bg-slate-900 p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:border-sky-300 dark:hover:border-sky-700 hover:shadow-md transition-all">
+          <div className="bg-white dark:bg-slate-900 p-7 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md transition-all">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                 <Dumbbell className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-xs font-semibold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                   Movimento, Nutrição & Performance
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -238,19 +241,19 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
               <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                 <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-slate-900 dark:text-white">Personal Trainers (CREF) & Fisiologistas:</strong> Treinamento de força, hipertrofia, controle de carga e saúde metabólica.
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-slate-900 dark:text-white">Nutricionistas (CRN):</strong> Nutrição clínica, esportiva, modulação inflamatória e suporte à recuperação tecidual.
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-slate-900 dark:text-white">Avaliadores Físicos & Instrutores de Yoga:</strong> Cineantropometria, análise postural, mobilidade articular e respiração restaurativa.
                   </div>
@@ -261,7 +264,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button
                 onClick={onFindPsychologist}
-                className="flex items-center justify-center gap-2 py-3 px-5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="flex items-center justify-center gap-2 py-3 px-5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl transition-colors shadow-xs cursor-pointer"
               >
                 <span>Ver Movimento, Nutrição & Yoga</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -325,7 +328,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
             </div>
             <div className="flex items-start gap-3 pt-3 border-t border-slate-700">
-              <Dumbbell className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+              <Dumbbell className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-sm font-semibold text-white">
                   Personal Trainers, Fisiologistas, Nutricionistas, Avaliadores & Yoga

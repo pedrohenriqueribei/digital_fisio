@@ -13,7 +13,7 @@ export interface QrCodeOptions {
 export async function generateQrCodeDataUrl(text: string, options: QrCodeOptions = {}): Promise<string> {
   const width = options.size || 280;
   const margin = options.margin !== undefined ? options.margin : 2;
-  const dark = options.darkColor || '#0369a1';
+  const dark = options.darkColor || '#0f766e';
   const light = options.lightColor || '#ffffff';
 
   return QRCode.toDataURL(text, {
@@ -33,7 +33,7 @@ export async function generateQrCodeDataUrl(text: string, options: QrCodeOptions
 export async function generateQrCodeSvg(text: string, options: QrCodeOptions = {}): Promise<string> {
   const width = options.size || 280;
   const margin = options.margin !== undefined ? options.margin : 2;
-  const dark = options.darkColor || '#0369a1';
+  const dark = options.darkColor || '#0f766e';
   const light = options.lightColor || '#ffffff';
 
   return QRCode.toString(text, {

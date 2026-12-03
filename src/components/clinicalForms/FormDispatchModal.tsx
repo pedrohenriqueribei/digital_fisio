@@ -102,7 +102,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50/70">
           <div>
-            <span className="text-[10px] font-bold text-sky-800 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
               Disparo Clínico Individual
             </span>
             <h2 className="text-base font-bold text-slate-900 tracking-tight">
@@ -127,8 +127,8 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
           )}
 
           {/* Form Banner Summary */}
-          <div className="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center shrink-0">
+          <div className="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4" />
             </div>
             <div>
@@ -151,7 +151,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
                   <select
                     value={selectedPatientId}
                     onChange={e => setSelectedPatientId(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                     required
                   >
                     {allPatients.map(p => (
@@ -178,7 +178,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
                     type="checkbox"
                     checked={hasDeadline}
                     onChange={e => setHasDeadline(e.target.checked)}
-                    className="w-4 h-4 accent-sky-700 cursor-pointer"
+                    className="w-4 h-4 accent-teal-700 cursor-pointer"
                   />
                 </div>
 
@@ -213,7 +213,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="w-full py-2.5 px-4 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-2.5 px-4 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSending ? 'Registrando Envio...' : 'Confirmar e Disparar Formulário'}</span>
@@ -249,7 +249,7 @@ export const FormDispatchModal: React.FC<FormDispatchModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-3.5 py-2 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
+                    className="px-3.5 py-2 text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
                   >
                     {copiedLink ? (
                       <>

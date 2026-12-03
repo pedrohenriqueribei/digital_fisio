@@ -162,10 +162,10 @@ export const ContactUs: React.FC<ContactUsProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/80 rounded-full text-xs font-semibold text-sky-800 dark:text-sky-300 mb-3 shadow-2xs">
-            <MessageSquare className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/80 dark:border-teal-800/80 rounded-full text-xs font-semibold text-teal-800 dark:text-teal-300 mb-3 shadow-2xs">
+            <MessageSquare className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
             <span>Fale Conosco</span>
-            <span aria-hidden="true" className="text-sky-300 dark:text-sky-600">·</span>
+            <span aria-hidden="true" className="text-teal-300 dark:text-teal-600">·</span>
             <span className="text-slate-600 dark:text-slate-400 font-normal">Canal Oficial Digital Fisio</span>
           </div>
 
@@ -184,7 +184,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
               <div className="space-y-2 mb-6">
-                <span className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                   Canais de Atendimento
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">
@@ -197,8 +197,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({
 
               <div className="space-y-4">
                 {/* 1. E-mail de Suporte */}
-                <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 hover:border-sky-200 dark:hover:border-sky-700 hover:bg-sky-50/40 dark:hover:bg-slate-800 transition-colors group">
-                  <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0 group-hover:bg-sky-700 group-hover:text-white transition-colors">
+                <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 hover:border-teal-200 dark:hover:border-teal-700 hover:bg-teal-50/40 dark:hover:bg-slate-800 transition-colors group">
+                  <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0 group-hover:bg-teal-700 group-hover:text-white transition-colors">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -207,7 +207,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     </span>
                     <a
                       href="mailto:suporte@digitalfisio.com.br"
-                      className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-sky-700 dark:hover:text-sky-400 transition-colors block truncate"
+                      className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 transition-colors block truncate"
                     >
                       suporte@digitalfisio.com.br
                     </a>
@@ -218,7 +218,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="p-2 text-slate-400 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600 cursor-pointer"
+                    className="p-2 text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600 cursor-pointer"
                     title="Copiar e-mail"
                     aria-label="Copiar endereço de e-mail"
                   >
@@ -329,7 +329,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
           {/* COLUNA DIREITA: Formulário Funcional */}
           <div className="lg:col-span-7">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 md:p-10 shadow-xs relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-sky-100/50 dark:from-sky-900/20 via-sky-50/20 to-transparent rounded-bl-full pointer-events-none -mr-6 -mt-6" />
+              <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-teal-100/50 dark:from-teal-900/20 via-teal-50/20 to-transparent rounded-bl-full pointer-events-none -mr-6 -mt-6" />
 
               {submissionSuccess ? (
                 <div className="py-8 sm:py-12 flex flex-col items-center text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
@@ -361,7 +361,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-mono font-bold text-sky-800 dark:text-sky-300">
+                      <span className="text-lg font-mono font-bold text-teal-800 dark:text-teal-300">
                         {submissionSuccess.protocol}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
@@ -385,7 +385,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       <button
                         type="button"
                         onClick={onNavigateHome}
-                        className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl transition-colors shadow-xs cursor-pointer"
+                        className="w-full sm:w-auto flex-1 px-5 py-3 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl transition-colors shadow-xs cursor-pointer"
                       >
                         Voltar ao Início
                       </button>
@@ -420,7 +420,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all outline-none focus:ring-3 ${
                         errors.name
                           ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-100 dark:focus:ring-red-950/40 bg-red-50/20 dark:bg-red-950/20'
-                          : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
+                          : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 dark:focus:border-teal-400 focus:ring-teal-100 dark:focus:ring-teal-950/40'
                       }`}
                     />
                     {errors.name && (
@@ -449,7 +449,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                         className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all outline-none focus:ring-3 ${
                           errors.email
                             ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-100 dark:focus:ring-red-950/40 bg-red-50/20 dark:bg-red-950/20'
-                            : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
+                            : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 dark:focus:border-teal-400 focus:ring-teal-100 dark:focus:ring-teal-950/40'
                         }`}
                       />
                       {errors.email && (
@@ -480,7 +480,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                         className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all outline-none focus:ring-3 ${
                           errors.phone
                             ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-100 dark:focus:ring-red-950/40 bg-red-50/20 dark:bg-red-950/20'
-                            : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
+                            : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 dark:focus:border-teal-400 focus:ring-teal-100 dark:focus:ring-teal-950/40'
                         }`}
                       />
                       {errors.phone && (
@@ -510,7 +510,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                         } ${
                           errors.subject
                             ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-100 dark:focus:ring-red-950/40 bg-red-50/20 dark:bg-red-950/20'
-                            : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
+                            : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 dark:focus:border-teal-400 focus:ring-teal-100 dark:focus:ring-teal-950/40'
                         }`}
                       >
                         <option value="" disabled className="text-slate-400 dark:text-slate-500">
@@ -562,7 +562,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       className={`w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all outline-none focus:ring-3 resize-y min-h-[120px] ${
                         errors.message
                           ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-red-100 dark:focus:ring-red-950/40 bg-red-50/20 dark:bg-red-950/20'
-                          : 'border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400 focus:ring-sky-100 dark:focus:ring-sky-950/40'
+                          : 'border-slate-300 dark:border-slate-700 focus:border-teal-600 dark:focus:border-teal-400 focus:ring-teal-100 dark:focus:ring-teal-950/40'
                       }`}
                     />
                     {errors.message && (
@@ -579,8 +579,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       disabled={isSubmitting}
                       className={`w-full flex items-center justify-center gap-2 py-3 px-6 text-sm font-semibold rounded-xl text-white transition-all shadow-xs cursor-pointer ${
                         isSubmitting
-                          ? 'bg-sky-400 cursor-not-allowed opacity-80'
-                          : 'bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 active:scale-[0.99] focus:ring-4 focus:ring-sky-200 dark:focus:ring-sky-900 focus:outline-none'
+                          ? 'bg-teal-400 cursor-not-allowed opacity-80'
+                          : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 active:scale-[0.99] focus:ring-4 focus:ring-teal-200 dark:focus:ring-teal-900 focus:outline-none'
                       }`}
                     >
                       {isSubmitting ? (

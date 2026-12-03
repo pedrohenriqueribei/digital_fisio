@@ -89,18 +89,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             </>
           )}
         </div>
-
-        {/* Live care indicator dot */}
-        <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
       </div>
 
       {/* Typography / Wordmark */}
       {showText && (
         <div className="leading-tight">
-          <div className={`font-bold tracking-tight ${currentSize.text} flex items-center gap-1`}>
+          <div className={`font-['Outfit',sans-serif] font-bold tracking-tight ${currentSize.text} flex items-center gap-1 whitespace-nowrap`}>
             <span className={textDark ? 'text-slate-900 dark:text-white' : 'text-white'}>Digital</span>
             <span className="bg-gradient-to-r from-teal-600 via-emerald-600 to-sky-600 dark:from-teal-400 dark:via-emerald-400 dark:to-sky-400 bg-clip-text text-transparent font-extrabold">
               Fisio

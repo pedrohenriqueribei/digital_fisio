@@ -492,7 +492,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onClick={() => setAccountCategory('patient')}
                       className={`py-2 px-3 text-xs font-medium rounded-xl border text-left transition-all cursor-pointer ${
                         accountCategory === 'patient'
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 ring-1 ring-sky-600 font-semibold'
+                          ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-100 ring-1 ring-teal-600 font-semibold'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -507,7 +507,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onClick={() => setAccountCategory('professional')}
                       className={`py-2 px-3 text-xs font-medium rounded-xl border text-left transition-all cursor-pointer ${
                         accountCategory === 'professional'
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 ring-1 ring-sky-600 font-semibold'
+                          ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-100 ring-1 ring-teal-600 font-semibold'
                           : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -546,14 +546,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               isSelected
                                 ? isRehab
                                   ? 'border-teal-600 bg-teal-50/90 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600'
-                                  : 'border-sky-600 bg-sky-50/90 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600'
+                                  : 'border-teal-600 bg-teal-50/90 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600'
                                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300'
                             }`}
                           >
                             {isRehab ? (
                               <Stethoscope className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                             ) : (
-                              <Dumbbell className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0 mt-0.5" />
+                              <Dumbbell className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                             )}
                             <div className="min-w-0">
                               <span className="block font-bold truncate">{cfg.label}</span>
@@ -567,7 +567,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
 
                     <div className="p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                      <Info className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0 mt-0.5" />
+                      <Info className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                       <span>
                         <strong>{currentProfConfig.categoryLabel}:</strong> {currentProfConfig.description}
                       </span>
@@ -595,7 +595,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         ? 'Dr(a). / Prof. Seu Nome Sobrenome'
                         : 'Seu Nome Completo'
                     }
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
               </div>
@@ -614,7 +614,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="seu.email@exemplo.com"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -634,7 +634,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setErrorMessage('');
                         setResetSuccessMsg('');
                       }}
-                      className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                     >
                       Esqueci minha senha
                     </button>
@@ -649,7 +649,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
               </div>
@@ -663,7 +663,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setErrorMessage('');
                     setResetSuccessMsg('');
                   }}
-                  className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                 >
                   Voltar para login com senha
                 </button>
@@ -685,7 +685,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={e => setPhone(maskPhone(e.target.value))}
                     placeholder="(11) 98765-4321"
                     maxLength={15}
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-mono"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-mono"
                   />
                 </div>
               </div>
@@ -711,7 +711,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={registrationNumber}
                       onChange={e => setRegistrationNumber(e.target.value)}
                       placeholder={currentProfConfig.credentialPlaceholder}
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -727,7 +727,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={ministryOrChurch}
                       onChange={e => setMinistryOrChurch(e.target.value)}
                       placeholder="Ex: Clínica FisioAtiva / Estúdio Movimento"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -741,7 +741,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <select
                         value={approach}
                         onChange={e => setApproach(e.target.value)}
-                        className="w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                       >
                         {availableApproaches.map((ap, i) => (
                           <option key={i} value={ap}>
@@ -762,7 +762,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             setApproach(CUSTOM_APPROACH_VALUE);
                           }
                         }}
-                        className="mt-1 text-[11px] font-medium text-sky-700 dark:text-sky-400 hover:underline text-left cursor-pointer"
+                        className="mt-1 text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline text-left cursor-pointer"
                       >
                         {approach === CUSTOM_APPROACH_VALUE
                           ? '← Voltar para a lista de metodologias'
@@ -782,15 +782,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           value={hourlyRate}
                           onChange={e => handleHourlyRateChange(e.target.value)}
                           placeholder="Ex: 180,00"
-                          className="w-full pl-8 pr-2 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 tabular-nums"
+                          className="w-full pl-8 pr-2 py-2 text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 tabular-nums"
                         />
                       </div>
                     </div>
                   </div>
 
                   {approach === CUSTOM_APPROACH_VALUE && (
-                    <div className="p-3 bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-xl space-y-1.5">
-                      <label className="block text-xs font-semibold text-sky-900 dark:text-sky-200">
+                    <div className="p-3 bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 rounded-xl space-y-1.5">
+                      <label className="block text-xs font-semibold text-teal-900 dark:text-teal-200">
                         Escreva sua metodologia principal <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -799,7 +799,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={customApproach}
                         onChange={e => setCustomApproach(e.target.value)}
                         placeholder="Ex: Método McKenzie, Dry Needling, Pilates Solo..."
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-sky-300 dark:border-sky-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-teal-300 dark:border-teal-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                       />
                     </div>
                   )}
@@ -809,12 +809,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <GraduationCap className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
+                      <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                       <label className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         Formações & Certificações (+ de 1)
                       </label>
                     </div>
-                    <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 bg-indigo-100/80 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 bg-teal-100/80 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded-full">
                       {formations.length} informada(s)
                     </span>
                   </div>
@@ -837,13 +837,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             onClick={() => handleToggleFormation(f)}
                             className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-all cursor-pointer ${
                               isSelected
-                                ? 'bg-indigo-700 text-white border-indigo-700 shadow-2xs font-semibold'
+                                ? 'bg-teal-700 text-white border-teal-700 shadow-2xs font-semibold'
                                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300'
                             }`}
                           >
                             <span>{f}</span>
                             {isSelected ? (
-                              <Check className="w-3 h-3 text-indigo-200 shrink-0" />
+                              <Check className="w-3 h-3 text-teal-200 shrink-0" />
                             ) : (
                               <Plus className="w-3 h-3 text-slate-400 shrink-0" />
                             )}
@@ -862,14 +862,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         {formations.map(f => (
                           <span
                             key={f}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-lg"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800 rounded-lg"
                           >
-                            <GraduationCap className="w-3 h-3 text-indigo-600 shrink-0" />
+                            <GraduationCap className="w-3 h-3 text-teal-600 shrink-0" />
                             <span className="truncate max-w-[280px]">{f}</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveFormation(f)}
-                              className="text-indigo-400 hover:text-indigo-700 rounded p-0.5 transition-colors cursor-pointer"
+                              className="text-teal-400 hover:text-teal-700 rounded p-0.5 transition-colors cursor-pointer"
                               title="Remover formação"
                             >
                               <X className="w-3 h-3" />
@@ -894,7 +894,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           }
                         }}
                         placeholder="Adicionar formação (ex: Mestrado em Reabilitação - USP)..."
-                        className="w-full pl-8 pr-2 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-600"
+                        className="w-full pl-8 pr-2 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                       />
                     </div>
                     <button
@@ -1015,12 +1015,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                      <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                       <label className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         Foco de Atendimento & Demandas (Matching)
                       </label>
                     </div>
-                    <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 bg-teal-100/80 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded-full">
                       {selectedClinicalTags.length} selecionada(s)
                     </span>
                   </div>
@@ -1039,13 +1039,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClick={() => toggleClinicalTag(tag)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-all cursor-pointer ${
                             isSelected
-                              ? 'bg-sky-700 text-white border-sky-700 shadow-2xs font-semibold'
+                              ? 'bg-teal-700 text-white border-teal-700 shadow-2xs font-semibold'
                               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300'
                           }`}
                         >
                           <span>{tag}</span>
                           {isSelected ? (
-                            <Check className="w-3 h-3 text-sky-200 shrink-0" />
+                            <Check className="w-3 h-3 text-teal-200 shrink-0" />
                           ) : (
                             <Plus className="w-3 h-3 text-slate-400 shrink-0" />
                           )}
@@ -1068,7 +1068,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           }
                         }}
                         placeholder="Adicionar outra tag (ex: Corrida, Fascite Plantar, LER/DORT)..."
-                        className="w-full pl-8 pr-2 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                        className="w-full pl-8 pr-2 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                       />
                     </div>
                     <button
@@ -1087,7 +1087,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-50 rounded-lg shadow-xs transition-colors cursor-pointer"
+              className="w-full mt-2 py-2.5 px-4 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg shadow-xs transition-colors cursor-pointer"
             >
               {loading
                 ? 'Processando...'

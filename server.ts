@@ -1,0 +1,109 @@
+import 'dotenv/config';
+import { createServer } from 'node:http';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkMysqlHealth, closeMysqlPool, initializeMysqlSchema } from './src/db/mysql.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number.parseInt(process.env.PORT || '3000', 10) || 3000;
+const isProd = process.env.NODE_ENV === 'production';
+
+async function startServer() {
+  if (process.env.MYSQL_HOST) {
+    try {
+      const schemaResult = await initializeMysqlSchema();
+      console.log(
+        `MySQL schema ready on "${schemaResult.database}" (${schemaResult.tablesCount} tables).`
+      );
+    } catch (error) {
+      console.error(
+        'MySQL schema initialization warning:',
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+
+  const app = express();
+  const httpServer = createServer(app);
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'digital-fisio',
+    });
+  });
+
+  app.get('/api/db/health', async (_req, res) => {
+    try {
+      const health = await checkMysqlHealth();
+      if (!health.connected) {
+        return res.status(503).json({
+          connected: false,
+          database: health.database,
+          sslEnabled: health.sslEnabled,
+          errorCode: health.errorCode || 'UNAVAILABLE',
+        });
+      }
+      return res.json({
+        connected: true,
+        database: health.database,
+        version: health.version,
+        tablesCount: health.tablesCount,
+        sslEnabled: health.sslEnabled,
+      });
+    } catch {
+      return res.status(503).json({
+        connected: false,
+        errorCode: 'UNAVAILABLE',
+      });
+    }
+  });
+
+  if (!isProd) {
+    if (process.env.K_SERVICE && process.env.DISABLE_HMR === undefined) {
+      process.env.DISABLE_HMR = 'true';
+    }
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: !hmrDisabled,
+        ws: { server: httpServer },
+        watch: hmrDisabled ? null : {},
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('/{*splat}', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`Digital Fisio server listening on http://0.0.0.0:${PORT}`);
+  });
+
+  const shutdown = async () => {
+    httpServer.close(async () => {
+      await closeMysqlPool();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start Digital Fisio server:', err);
+  process.exit(1);
+});

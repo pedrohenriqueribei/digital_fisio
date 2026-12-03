@@ -137,7 +137,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-xs">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-teal-600 text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -171,7 +171,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
           {/* Date Picker Row */}
           <div className="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
             <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-              <Calendar className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <Calendar className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
               <span>Data do registro:</span>
             </div>
             <input
@@ -179,7 +179,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
               value={selectedDate}
               max={todayStr}
               onChange={e => handleDateChange(e.target.value)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+              className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
@@ -187,9 +187,9 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                1. Nível de Conforto & Bem-Estar <span className="text-sky-600">*</span>
+                1. Nível de Conforto & Bem-Estar <span className="text-teal-600">*</span>
               </label>
-              <span className="text-xs font-bold text-sky-700 dark:text-sky-400">
+              <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
                 {MOOD_LEVELS_CONFIG[selectedMood].label}
               </span>
             </div>
@@ -244,7 +244,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
               {(
                 [
                   { key: 'low', label: 'Baixa Energia', desc: 'Lento / Esgotado', color: 'text-amber-500' },
-                  { key: 'moderate', label: 'Moderada', desc: 'Equilibrado', color: 'text-sky-500' },
+                  { key: 'moderate', label: 'Moderada', desc: 'Equilibrado', color: 'text-teal-500' },
                   { key: 'high', label: 'Alta Energia', desc: 'Vigoroso / Disposto', color: 'text-emerald-500' },
                 ] as const
               ).map(item => (
@@ -254,7 +254,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
                   onClick={() => setSelectedEnergy(item.key)}
                   className={`p-2.5 rounded-xl border text-left transition-all ${
                     selectedEnergy === item.key
-                      ? 'border-sky-600 bg-sky-50/70 dark:bg-sky-950/60 text-sky-950 dark:text-sky-200 ring-1 ring-sky-600 font-semibold shadow-xs'
+                      ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200 ring-1 ring-teal-600 font-semibold shadow-xs'
                       : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -291,7 +291,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
                     onClick={() => toggleFeeling(feeling)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-sky-600 text-white font-semibold shadow-xs scale-102'
+                        ? 'bg-teal-600 text-white font-semibold shadow-xs scale-102'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
@@ -314,12 +314,12 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
                     handleAddCustomFeeling();
                   }
                 }}
-                className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-sky-500"
+                className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-teal-500"
               />
               <button
                 type="button"
                 onClick={handleAddCustomFeeling}
-                className="px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 rounded-xl hover:bg-sky-100 transition-colors flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 border border-teal-200 dark:border-teal-800 rounded-xl hover:bg-teal-100 transition-colors flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Adicionar</span>
@@ -342,7 +342,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
                     onClick={() => toggleFactor(factor)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-semibold ring-1 ring-indigo-600'
+                        ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-semibold ring-1 ring-teal-600'
                         : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -360,7 +360,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
                 htmlFor="mood-note"
                 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5"
               >
-                <MessageSquare className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <MessageSquare className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                 <span>5. Diário & Reflexão (Opcional)</span>
               </label>
               <span className="text-[10px] text-slate-400">{note.length}/300</span>
@@ -372,7 +372,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
               placeholder="Como reagiu às sessões, treinos ou orientações hoje? Alguma observação para sua próxima consulta?"
               value={note}
               onChange={e => setNote(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-sky-500 resize-none"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-teal-500 resize-none"
             />
           </div>
 
@@ -387,7 +387,7 @@ export const MoodLogModal: React.FC<MoodLogModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl shadow-xs transition-colors flex items-center gap-2"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
               <span>Salvar Check-in</span>

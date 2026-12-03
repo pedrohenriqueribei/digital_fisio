@@ -218,7 +218,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>
@@ -231,37 +231,37 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       {/* Contextual Return Banner */}
       {redirectContext && (
-        <div className="mb-5 p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/80 flex items-start gap-3.5">
+        <div className="mb-5 p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800/80 flex items-start gap-3.5">
           {redirectContext.professionalAvatar ? (
             <img
               src={redirectContext.professionalAvatar}
               alt={redirectContext.professionalName || 'Profissional'}
               referrerPolicy="no-referrer"
-              className="w-14 h-16 rounded-xl object-cover object-top border border-sky-200 dark:border-sky-800 shrink-0 shadow-2xs"
+              className="w-14 h-16 rounded-xl object-cover object-top border border-teal-200 dark:border-teal-800 shrink-0 shadow-2xs"
             />
           ) : (
-            <div className="w-14 h-16 rounded-xl bg-sky-700 text-white font-['Lora',Georgia,serif] font-bold text-lg flex items-center justify-center shrink-0">
+            <div className="w-14 h-16 rounded-xl bg-teal-700 text-white font-['Outfit',sans-serif] font-bold text-lg flex items-center justify-center shrink-0">
               {redirectContext.professionalName?.charAt(0) || 'P'}
             </div>
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-xs font-bold text-sky-950 dark:text-sky-100">
+            <p className="text-xs font-bold text-teal-950 dark:text-teal-100">
               {redirectContext.action === 'testimonial'
                 ? `Acesse sua conta para enviar um depoimento para ${redirectContext.professionalName || 'este especialista'}`
                 : `Acesse sua conta para concluir seu agendamento com ${redirectContext.professionalName || 'este especialista'}`}
             </p>
-            <p className="text-[11px] text-sky-800 dark:text-sky-300 leading-relaxed">
+            <p className="text-[11px] text-teal-800 dark:text-teal-300 leading-relaxed">
               Após fazer login ou criar sua conta, você será redirecionado automaticamente de volta para o perfil anterior.
             </p>
             {redirectContext.date && (
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-semibold text-sky-900 dark:text-sky-200 tabular-nums">
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-semibold text-teal-900 dark:text-teal-200 tabular-nums">
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                  <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   {formatDateBR(redirectContext.date)}
                 </span>
                 {redirectContext.time && (
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                    <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                     {redirectContext.time}
                   </span>
                 )}
@@ -379,7 +379,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     onClick={() => setAccountCategory('patient')}
                     className={`py-2.5 px-3 text-xs rounded-xl border text-left transition-all cursor-pointer ${
                       accountCategory === 'patient'
-                        ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600 font-semibold'
+                        ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600 font-semibold'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -391,7 +391,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     onClick={() => setAccountCategory('professional')}
                     className={`py-2.5 px-3 text-xs rounded-xl border text-left transition-all cursor-pointer ${
                       accountCategory === 'professional'
-                        ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600 font-semibold'
+                        ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600 font-semibold'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -404,7 +404,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200">
                       <span>Selecione sua especialidade:</span>
-                      <span className="text-sky-700 dark:text-sky-400">{currentProfConfig.label}</span>
+                      <span className="text-teal-700 dark:text-teal-400">{currentProfConfig.label}</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
                       {PROFESSIONAL_TYPES_ORDER.map(typeKey => {
@@ -417,7 +417,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                             onClick={() => setSelectedProfessionalType(typeKey)}
                             className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
                               active
-                                ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 ring-1 ring-sky-600'
+                                ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-100 ring-1 ring-teal-600'
                                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                             }`}
                           >
@@ -444,7 +444,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={name}
                       onChange={e => setName(e.target.value)}
                       placeholder="Seu nome completo"
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -463,7 +463,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="seu.email@exemplo.com"
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -482,7 +482,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         setErrorMessage('');
                         setResetSuccessMsg('');
                       }}
-                      className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                     >
                       Esqueci minha senha
                     </button>
@@ -497,7 +497,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
               </div>
@@ -518,7 +518,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onChange={e => setPhone(maskPhone(e.target.value))}
                       placeholder="(11) 98765-4321"
                       maxLength={15}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-mono"
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-mono"
                     />
                   </div>
                 </div>
@@ -604,7 +604,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 text-sm font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 disabled:opacity-50 rounded-xl shadow-sm transition-colors cursor-pointer"
+              className="w-full py-3 text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               {loading
                 ? 'Processando...'
@@ -627,7 +627,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   setErrorMessage('');
                   setResetSuccessMsg('');
                 }}
-                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-700 cursor-pointer"
+                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 cursor-pointer"
               >
                 Voltar para o login
               </button>

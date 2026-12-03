@@ -163,10 +163,10 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-4 bg-gradient-to-r from-sky-50 to-indigo-50/40">
+        <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-4 bg-gradient-to-r from-teal-50 to-teal-50/40">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-sky-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
                 Questionário Clínico
               </span>
               <span className="text-xs text-slate-400">·</span>
@@ -195,7 +195,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
         {!submittedReceipt && (
           <div className="w-full bg-slate-100 h-1.5 overflow-hidden">
             <div
-              className="bg-sky-600 h-full transition-all duration-300 ease-out"
+              className="bg-teal-600 h-full transition-all duration-300 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -245,7 +245,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors shadow-xs"
+                  className="px-6 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors shadow-xs"
                 >
                   Concluir e Voltar
                 </button>
@@ -294,7 +294,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                           value={qValue || ''}
                           onChange={e => handleUpdateAnswer(q.id, e.target.value)}
                           placeholder="Digite sua resposta..."
-                          className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                          className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                           required={q.required}
                         />
                       )}
@@ -306,7 +306,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                           value={qValue || ''}
                           onChange={e => handleUpdateAnswer(q.id, e.target.value)}
                           placeholder="Descreva detalhadamente o que você sentiu ou observou..."
-                          className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                          className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                           required={q.required}
                         />
                       )}
@@ -321,7 +321,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                 key={i}
                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                                   isSelected
-                                    ? 'bg-sky-50 border-sky-400 text-sky-950 font-bold ring-1 ring-sky-300 shadow-2xs'
+                                    ? 'bg-teal-50 border-teal-400 text-teal-950 font-bold ring-1 ring-teal-300 shadow-2xs'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
                               >
@@ -331,7 +331,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                   value={opt}
                                   checked={isSelected}
                                   onChange={() => handleUpdateAnswer(q.id, opt)}
-                                  className="w-4 h-4 accent-sky-700"
+                                  className="w-4 h-4 accent-teal-700"
                                 />
                                 <span className="text-xs">{opt}</span>
                               </label>
@@ -350,7 +350,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                 key={i}
                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                                   isChecked
-                                    ? 'bg-sky-50 border-sky-400 text-sky-950 font-bold ring-1 ring-sky-300 shadow-2xs'
+                                    ? 'bg-teal-50 border-teal-400 text-teal-950 font-bold ring-1 ring-teal-300 shadow-2xs'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
                               >
@@ -358,7 +358,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                   type="checkbox"
                                   checked={isChecked}
                                   onChange={() => handleToggleCheckbox(q.id, opt)}
-                                  className="w-4 h-4 accent-sky-700 rounded-sm"
+                                  className="w-4 h-4 accent-teal-700 rounded-sm"
                                 />
                                 <span className="text-xs">{opt}</span>
                               </label>
@@ -389,7 +389,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                   onClick={() => handleUpdateAnswer(q.id, numVal)}
                                   className={`py-3 rounded-xl font-black text-xs sm:text-sm tabular-nums transition-all ${
                                     isSelected
-                                      ? 'bg-sky-700 text-white shadow-md scale-105 ring-2 ring-sky-400'
+                                      ? 'bg-teal-700 text-white shadow-md scale-105 ring-2 ring-teal-400'
                                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
                                   }`}
                                 >
@@ -401,7 +401,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
 
                           {qValue !== '' && qValue !== undefined && (
                             <div className="text-center pt-1">
-                              <span className="text-xs font-bold text-sky-900 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                              <span className="text-xs font-bold text-teal-900 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
                                 Valor selecionado: {qValue} / {q.scaleConfig?.max ?? 10}
                               </span>
                             </div>
@@ -462,7 +462,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                                 })
                               }
                               placeholder="Detalhes ou justificativa..."
-                              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                             />
                           </div>
                         </div>
@@ -485,7 +485,7 @@ export const FormFillModal: React.FC<FormFillModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 px-5 text-xs sm:text-sm font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 px-5 text-xs sm:text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? 'Criptografando e Enviando...' : 'Finalizar e Enviar Respostas'}</span>

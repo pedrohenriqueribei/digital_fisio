@@ -381,12 +381,12 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   }}
                   className={`p-3.5 rounded-xl border text-left transition-all ${
                     categoryFilter === 'all'
-                      ? 'border-sky-700 dark:border-sky-500 bg-sky-50/70 dark:bg-sky-950/60 text-sky-950 dark:text-sky-200 ring-1 ring-sky-700 dark:ring-sky-500 font-semibold shadow-xs'
+                      ? 'border-teal-700 dark:border-teal-500 bg-teal-50/70 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200 ring-1 ring-teal-700 dark:ring-teal-500 font-semibold shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Heart className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <Heart className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span className="font-bold text-xs sm:text-sm">Todos os Especialistas</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
@@ -427,12 +427,12 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   }}
                   className={`p-3.5 rounded-xl border text-left transition-all ${
                     categoryFilter === 'wellness'
-                      ? 'border-sky-700 dark:border-sky-500 bg-sky-50/70 dark:bg-sky-950/60 text-sky-950 dark:text-sky-200 ring-1 ring-sky-700 dark:ring-sky-500 font-semibold shadow-xs'
+                      ? 'border-teal-700 dark:border-teal-500 bg-teal-50/70 dark:bg-teal-950/60 text-teal-950 dark:text-teal-200 ring-1 ring-teal-700 dark:ring-teal-500 font-semibold shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Dumbbell className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <Dumbbell className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span className="font-bold text-xs sm:text-sm">Movimento, Nutrição & Yoga</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
@@ -495,7 +495,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   step={10}
                   value={maxPrice}
                   onChange={e => setMaxPrice(Number(e.target.value))}
-                  className="w-full accent-sky-700 dark:accent-sky-500 cursor-pointer"
+                  className="w-full accent-teal-700 dark:accent-teal-500 cursor-pointer"
                 />
               </div>
             </div>
@@ -508,8 +508,8 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   onClick={() => setOnlyAcceptingFilter(!onlyAcceptingFilter)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                     onlyAcceptingFilter
-                      ? 'bg-sky-700 text-white border-sky-800 shadow-2xs'
-                      : 'bg-sky-50/70 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60'
+                      ? 'bg-teal-700 text-white border-teal-800 shadow-2xs'
+                      : 'bg-teal-50/70 dark:bg-teal-950/60 text-teal-900 dark:text-teal-300 border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60'
                   }`}
                 >
                   <UserCheck className="w-3.5 h-3.5" />
@@ -555,7 +555,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   setOnlySocialFilter(false);
                   setOnlyAcceptingFilter(false);
                 }}
-                className="text-sky-700 dark:text-sky-400 hover:underline font-semibold"
+                className="text-teal-700 dark:text-teal-400 hover:underline font-semibold"
               >
                 Limpar filtros
               </button>
@@ -599,7 +599,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                   setOnlySocialFilter(false);
                   setOnlyAcceptingFilter(false);
                 }}
-                className="mt-3 px-4 py-2 text-xs font-semibold text-sky-700 hover:underline"
+                className="mt-3 px-4 py-2 text-xs font-semibold text-teal-700 hover:underline"
               >
                 Limpar todos os filtros
               </button>
@@ -624,7 +624,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
 
           {user && invites.filter(i => i.status === 'pending').length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
                 <HeartHandshake className="w-4 h-4" />
                 Convites de Acompanhamento Recebidos ({invites.filter(i => i.status === 'pending').length})
               </h3>
@@ -633,7 +633,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                 .map(inv => (
                   <div
                     key={inv.id}
-                    className="p-4 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-4 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
                       <p className="text-xs font-bold text-slate-900 dark:text-white">
@@ -643,7 +643,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                         "{inv.message}"
                       </p>
                       {(inv.proposedDate || inv.proposedTime) && (
-                        <p className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+                        <p className="text-[11px] font-semibold text-teal-800 dark:text-teal-300">
                           Sugestão de horário: {inv.proposedDate ? formatDateBR(inv.proposedDate) : ''}{' '}
                           {inv.proposedTime || ''}
                         </p>
@@ -657,7 +657,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                           const prof = professionals.find(p => p.id === inv.professionalId);
                           if (prof) setSelectedProfessionalForBooking(prof);
                         }}
-                        className="px-3.5 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg transition-colors"
+                        className="px-3.5 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors"
                       >
                         Aceitar e Agendar
                       </button>
@@ -694,7 +694,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
               </p>
               <button
                 onClick={() => setCurrentTab('catalog')}
-                className="px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-lg shadow-xs"
+                className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs"
               >
                 Ver Especialistas Disponíveis
               </button>
@@ -709,7 +709,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                     key={apt.id}
                     className={`p-5 rounded-xl border transition-all ${
                       isToday && apt.status === 'scheduled'
-                        ? 'bg-sky-50/50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800 shadow-xs'
+                        ? 'bg-teal-50/50 dark:bg-teal-950/40 border-teal-300 dark:border-teal-800 shadow-xs'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                     }`}
                   >
@@ -723,7 +723,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                             className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-bold flex items-center justify-center text-sm">
+                          <div className="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-bold flex items-center justify-center text-sm">
                             {apt.psychologistName.charAt(0)}
                           </div>
                         )}
@@ -733,14 +733,14 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                               {apt.psychologistName}
                             </span>
                             {apt.psychologistCrp && (
-                              <span className="text-xs text-sky-800 dark:text-sky-300 font-medium">
+                              <span className="text-xs text-teal-800 dark:text-teal-300 font-medium">
                                 {apt.psychologistCrp}
                               </span>
                             )}
                             <span
                               className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
                                 apt.status === 'scheduled'
-                                  ? 'bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300'
+                                  ? 'bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300'
                                   : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
                               }`}
                             >
@@ -758,11 +758,11 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
 
                           <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300 mt-1 tabular-nums">
                             <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                              <Calendar className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                              <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                               {formatDateBR(apt.date)}
                             </span>
                             <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                              <Clock className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                              <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                               {apt.time} às {apt.endTime}
                             </span>
                           </div>
@@ -780,7 +780,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                         {apt.status === 'scheduled' && (
                           <button
                             onClick={() => onJoinRoom(apt)}
-                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-lg shadow-xs transition-colors"
+                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs transition-colors"
                           >
                             <Video className="w-3.5 h-3.5" />
                             Entrar no Teleatendimento
@@ -818,7 +818,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
             </p>
             <button
               onClick={onOpenAuth}
-              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-lg shadow-xs"
+              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs"
             >
               Fazer Login
             </button>
@@ -853,8 +853,8 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="p-3 bg-sky-50/60 dark:bg-sky-950/50 rounded-xl border border-sky-100 dark:border-sky-800/80">
-                <strong className="text-sky-950 dark:text-sky-200 font-bold block mb-1">
+              <div className="p-3 bg-teal-50/60 dark:bg-teal-950/50 rounded-xl border border-teal-100 dark:border-teal-800/80">
+                <strong className="text-teal-950 dark:text-teal-200 font-bold block mb-1">
                   Movimento, Nutrição & Performance:
                 </strong>
                 <p>
@@ -901,7 +901,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
             </p>
             <button
               onClick={onOpenAuth}
-              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-lg shadow-xs"
+              className="mt-3 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs"
             >
               Fazer Login
             </button>

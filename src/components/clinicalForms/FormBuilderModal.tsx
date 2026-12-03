@@ -40,17 +40,17 @@ interface FormBuilderModalProps {
 const QUESTION_TYPE_LABELS: Record<QuestionType, { label: string; icon: React.ReactNode; desc: string }> = {
   text: {
     label: 'Texto Livre Curto',
-    icon: <AlignLeft className="w-4 h-4 text-sky-700" />,
+    icon: <AlignLeft className="w-4 h-4 text-teal-700" />,
     desc: 'Resposta de 1 linha (ex: Nome, horário, palavra-chave)',
   },
   textarea: {
     label: 'Texto Livre Longo',
-    icon: <FileText className="w-4 h-4 text-sky-700" />,
+    icon: <FileText className="w-4 h-4 text-teal-700" />,
     desc: 'Campo para relato extenso, reflexões e anotações livres',
   },
   radio: {
     label: 'Múltipla Escolha (Única)',
-    icon: <List className="w-4 h-4 text-indigo-700" />,
+    icon: <List className="w-4 h-4 text-teal-700" />,
     desc: 'Paciente escolhe apenas 1 opção da lista',
   },
   checkbox: {
@@ -264,7 +264,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                 {formToEdit ? 'Editar Formulário de Pesquisa' : 'Criar Novo Formulário Clínico'}
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">
                 {professionalName}
               </span>
             </div>
@@ -296,7 +296,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Eye className="w-3.5 h-3.5 text-sky-700" />
+                <Eye className="w-3.5 h-3.5 text-teal-700" />
                 <span>Pré-visualização</span>
               </button>
             </div>
@@ -324,7 +324,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
               {/* Form Metadata Section */}
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  <Settings className="w-3.5 h-3.5 text-sky-700" />
+                  <Settings className="w-3.5 h-3.5 text-teal-700" />
                   <span>Configurações Gerais do Formulário</span>
                 </div>
 
@@ -339,7 +339,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                       value={title}
                       onChange={e => setTitle(e.target.value)}
                       placeholder="Ex: Escala Visual Analógica de Dor (EVA) & Mobilidade Semanal"
-                      className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                      className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                     />
                   </div>
 
@@ -351,7 +351,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                     <select
                       value={status}
                       onChange={e => setStatus(e.target.value as FormStatus)}
-                      className={`w-full px-3 py-2 text-xs border rounded-xl font-bold focus:outline-hidden focus:ring-2 focus:ring-sky-600 ${
+                      className={`w-full px-3 py-2 text-xs border rounded-xl font-bold focus:outline-hidden focus:ring-2 focus:ring-teal-600 ${
                         status === 'published'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                           : 'bg-amber-50 text-amber-800 border-amber-300'
@@ -370,7 +370,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                     <select
                       value={category}
                       onChange={e => setCategory(e.target.value as FormCategory)}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     >
                       <option value="anxiety">Dor &amp; Escalas Funcionais (EVA)</option>
                       <option value="mood">Recuperação, Sono &amp; Mobilidade</option>
@@ -389,7 +389,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                     <select
                       value={periodicity}
                       onChange={e => setPeriodicity(e.target.value as PeriodicityType)}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     >
                       <option value="weekly">Semanal (Toda semana)</option>
                       <option value="biweekly">Quinzenal</option>
@@ -412,7 +412,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                       type="checkbox"
                       checked={allowMultipleSubmissions}
                       onChange={e => setAllowMultipleSubmissions(e.target.checked)}
-                      className="w-4 h-4 accent-sky-700 cursor-pointer"
+                      className="w-4 h-4 accent-teal-700 cursor-pointer"
                     />
                   </div>
 
@@ -426,7 +426,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                       value={description}
                       onChange={e => setDescription(e.target.value)}
                       placeholder="Instruções claras sobre como e quando responder este questionário..."
-                      className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -449,7 +449,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAddQuestion('textarea')}
-                      className="px-3 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5"
+                      className="px-3 py-1.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Nova Pergunta</span>
@@ -469,7 +469,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                         {/* Question Header & Order controls */}
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center">
+                            <span className="w-6 h-6 rounded-lg bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center">
                               {qIndex + 1}
                             </span>
                             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -488,9 +488,9 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                 onChange={e =>
                                   handleUpdateQuestion(qIndex, { required: e.target.checked })
                                 }
-                                className="w-3.5 h-3.5 accent-sky-700"
+                                className="w-3.5 h-3.5 accent-teal-700"
                               />
-                              <span className={q.required ? 'font-bold text-sky-900' : 'text-slate-400'}>
+                              <span className={q.required ? 'font-bold text-teal-900' : 'text-slate-400'}>
                                 {q.required ? 'Obrigatória' : 'Opcional'}
                               </span>
                             </label>
@@ -545,7 +545,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                 handleUpdateQuestion(qIndex, { title: e.target.value })
                               }
                               placeholder="Ex: Como você avalia seu nível de dor ou rigidez após os exercícios?"
-                              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-sky-600 font-medium"
+                              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-teal-600 font-medium"
                             />
                           </div>
 
@@ -590,7 +590,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                   return copy;
                                 });
                               }}
-                              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                             >
                               <option value="text">Texto Livre Curto</option>
                               <option value="textarea">Texto Livre Longo</option>
@@ -612,7 +612,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                 handleUpdateQuestion(qIndex, { description: e.target.value })
                               }
                               placeholder="Ex: Leve em consideração os últimos 7 dias da sua rotina."
-                              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                             />
                           </div>
                         </div>
@@ -628,7 +628,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleAddOption(qIndex)}
-                                className="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1"
+                                className="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Adicionar Opção</span>
@@ -648,7 +648,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
                                       handleUpdateOption(qIndex, optIdx, e.target.value)
                                     }
                                     placeholder={`Opção ${optIdx + 1}`}
-                                    className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                                    className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                                   />
                                   <button
                                     type="button"
@@ -784,8 +784,8 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
           ) : (
             /* Live Interactive Preview for the Professional */
             <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-6">
-              <div className="p-4 bg-white rounded-xl border border-sky-200 space-y-1">
-                <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider block">
+              <div className="p-4 bg-white rounded-xl border border-teal-200 space-y-1">
+                <span className="text-[11px] font-bold text-teal-800 uppercase tracking-wider block">
                   Prévia da Experiência do Paciente
                 </span>
                 <h3 className="text-lg font-extrabold text-slate-900">{title || 'Título do Formulário'}</h3>
@@ -912,7 +912,7 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="px-6 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{isSaving ? 'Salvando...' : formToEdit ? 'Atualizar Formulário' : 'Salvar Formulário'}</span>

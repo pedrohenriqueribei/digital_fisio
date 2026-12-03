@@ -68,7 +68,7 @@ export const PatientFormList: React.FC<PatientFormListProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <FileText className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+              <FileText className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               <span>Questionários Pendentes de Preenchimento</span>
               {pendingDispatches.length > 0 && (
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
@@ -101,7 +101,7 @@ export const PatientFormList: React.FC<PatientFormListProps> = ({
               return (
                 <div
                   key={disp.id}
-                  className="p-5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/40 hover:bg-sky-50/70 dark:hover:bg-sky-950/60 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs"
+                  className="p-5 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/40 dark:bg-teal-950/40 hover:bg-teal-50/70 dark:hover:bg-teal-950/60 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs"
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -126,7 +126,7 @@ export const PatientFormList: React.FC<PatientFormListProps> = ({
 
                     <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                        <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                         Enviado em {new Date(disp.sentAt).toLocaleDateString('pt-BR')} às{' '}
                         {new Date(disp.sentAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -135,7 +135,7 @@ export const PatientFormList: React.FC<PatientFormListProps> = ({
 
                   <button
                     onClick={() => handleOpenFormToFill(disp)}
-                    className="px-5 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-center"
+                    className="px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-center"
                   >
                     <span>Responder Agora</span>
                     <ChevronRight className="w-4 h-4" />

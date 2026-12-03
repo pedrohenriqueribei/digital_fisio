@@ -44,12 +44,12 @@ export const DailyMoodQuickCheck: React.FC<DailyMoodQuickCheckProps> = ({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-sky-50/40 to-indigo-50/40 dark:from-slate-900 dark:via-slate-800/80 dark:to-slate-900 border border-sky-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-all duration-200">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-teal-50/40 to-teal-50/40 dark:from-slate-900 dark:via-slate-800/80 dark:to-slate-900 border border-teal-100 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-all duration-200">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         {/* Left: Heading & Status */}
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300">
               <Sparkles className="w-3.5 h-3.5" />
               Check-in Diário
             </span>
@@ -92,7 +92,7 @@ export const DailyMoodQuickCheck: React.FC<DailyMoodQuickCheckProps> = ({
           <button
             type="button"
             onClick={() => onOpenLogModal(todayEntry?.mood, todayStr)}
-            className="px-4 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-slate-700/80 border border-sky-200 dark:border-slate-700 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
+            className="px-4 py-2 text-xs font-bold text-teal-700 dark:text-teal-300 bg-white dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-slate-700/80 border border-teal-200 dark:border-slate-700 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span>{todayEntry ? 'Detalhar / Adicionar Notas' : 'Diário Completo'}</span>
@@ -115,7 +115,7 @@ export const DailyMoodQuickCheck: React.FC<DailyMoodQuickCheckProps> = ({
                 onClick={() => handleQuickSelect(level)}
                 className={`group flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 cursor-pointer ${
                   isTodaySelected
-                    ? `ring-2 ring-sky-500 ${config.bgColor} ${config.borderColor} ${config.darkBgColor} shadow-md scale-102`
+                    ? `ring-2 ring-teal-500 ${config.bgColor} ${config.borderColor} ${config.darkBgColor} shadow-md scale-102`
                     : 'bg-white/80 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs hover:border-slate-300'
                 } ${isAnimating ? 'animate-bounce' : ''}`}
                 title={`Registrar como: ${config.label}`}

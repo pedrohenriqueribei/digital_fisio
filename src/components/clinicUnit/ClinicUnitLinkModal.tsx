@@ -63,7 +63,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
         {/* Modal Header */}
         <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
@@ -93,7 +93,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Buscar por nome da clínica, CNPJ, cidade ou responsável técnico..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600"
+              className="w-full pl-10 pr-4 py-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
         </div>
@@ -112,7 +112,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
                   onClose();
                   onCreateNewUnit();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-sky-700 text-white shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-teal-700 text-white shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Cadastrar nova unidade agora</span>
@@ -129,7 +129,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
                   className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
                     isCurrent
                       ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-300 dark:hover:border-sky-700'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-300 dark:hover:border-teal-700'
                   }`}
                 >
                   <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -181,7 +181,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
                         type="button"
                         disabled={isLinking}
                         onClick={() => handleConfirmLink(unit)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 transition-colors shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 transition-colors shadow-xs"
                       >
                         <span>Vincular a esta Unidade</span>
                       </button>
@@ -201,7 +201,7 @@ export const ClinicUnitLinkModal: React.FC<ClinicUnitLinkModalProps> = ({
               onClose();
               onCreateNewUnit();
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Não encontrou sua clínica? Cadastrar nova</span>

@@ -241,13 +241,13 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-400/30">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center border border-teal-400/30">
               <Shield className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base font-bold flex items-center gap-2">
                 Abertura de Prontuário Clínico Único
-                <span className="text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 px-2 py-0.5 rounded-full">
                   1º Atendimento
                 </span>
               </h3>
@@ -265,15 +265,15 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
         </div>
 
         {/* Existing Patient Quick Pick */}
-        <div className="px-6 py-3 bg-sky-50/60 border-b border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-sky-950 font-semibold">
-            <Users className="w-4 h-4 text-sky-700" />
+        <div className="px-6 py-3 bg-teal-50/60 border-b border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-teal-950 font-semibold">
+            <Users className="w-4 h-4 text-teal-700" />
             <span>Vincular Paciente Cadastrado na Plataforma:</span>
           </div>
           <select
             value={selectedExistingPatientId}
             onChange={e => handleSelectExistingPatient(e.target.value)}
-            className="px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-sky-600 max-w-xs"
+            className="px-3 py-1.5 bg-white border border-teal-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-600 max-w-xs"
           >
             <option value="manual">Digitar Novo Paciente Manualmente</option>
             {allPatients.map(p => (
@@ -296,7 +296,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 1: Identificação */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">1</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">1</span>
               <span>Identificação Completa do Paciente</span>
             </h4>
 
@@ -309,7 +309,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
                   placeholder="Nome civil completo do paciente"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -320,7 +320,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   value={socialName}
                   onChange={e => setSocialName(e.target.value)}
                   placeholder="Se houver"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -333,7 +333,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   required
                   value={birthDate}
                   onChange={e => setBirthDate(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -342,7 +342,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 <select
                   value={gender}
                   onChange={e => setGender(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="Feminino">Feminino</option>
                   <option value="Masculino">Masculino</option>
@@ -361,7 +361,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   onChange={e => setCpf(maskCPF(e.target.value))}
                   placeholder="000.000.000-00"
                   maxLength={14}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600 font-mono"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 font-mono"
                 />
               </div>
 
@@ -375,7 +375,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   onChange={e => setPhone(maskPhone(e.target.value))}
                   placeholder="(11) 90000-0000"
                   maxLength={15}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600 font-mono"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 font-mono"
                 />
               </div>
 
@@ -387,7 +387,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="paciente@exemplo.com"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 <select
                   value={maritalStatus}
                   onChange={e => setMaritalStatus(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="Solteiro(a)">Solteiro(a)</option>
                   <option value="Casado(a)">Casado(a)</option>
@@ -413,7 +413,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   value={profession}
                   onChange={e => setProfession(e.target.value)}
                   placeholder="Ex: Engenheiro, Estudante..."
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -422,7 +422,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 <select
                   value={education}
                   onChange={e => setEducation(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="Ensino Fundamental">Ensino Fundamental</option>
                   <option value="Ensino Médio Incompleto">Ensino Médio Incompleto</option>
@@ -443,7 +443,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                     setCity(parts[0]?.trim() || '');
                     setState(parts[1]?.trim() || 'SP');
                   }}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -459,7 +459,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           >
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">2</span>
+                <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">2</span>
                 <span>Responsável Legal {isMinor && '(Obrigatório por Lei: Menor de 18 Anos)'}</span>
               </h4>
               {isMinor && (
@@ -527,7 +527,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 3: Contato de Emergência */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">3</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">3</span>
               <span>Contato de Emergência</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -567,14 +567,14 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           </div>
 
           {/* Section 4: Profissional Responsável (Automático) */}
-          <div className="p-3 bg-sky-50 rounded-xl border border-sky-200 flex items-center justify-between text-xs text-sky-900">
+          <div className="p-3 bg-teal-50 rounded-xl border border-teal-200 flex items-center justify-between text-xs text-teal-900">
             <div>
               <span className="font-bold block">Profissional Responsável:</span>
               <span>
                 {currentProfessional.name} · {currentProfessional.registration} ({currentProfessional.type})
               </span>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold border border-sky-300">
+            <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold border border-teal-300">
               Acesso Exclusivo & Sigiloso
             </span>
           </div>
@@ -582,7 +582,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 5: Demanda Inicial */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">5</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">5</span>
               <span>Demanda Inicial & Queixa Principal</span>
             </h4>
 
@@ -596,7 +596,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 value={chiefComplaint}
                 onChange={e => setChiefComplaint(e.target.value)}
                 placeholder="Descreva a queixa que motivou a procura do atendimento..."
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-600"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -627,7 +627,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 6: Histórico */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">6</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">6</span>
               <span>Histórico Clínico e Social</span>
             </h4>
 
@@ -678,7 +678,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 7: Avaliação Inicial & 8: Plano */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-1.5 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">7 & 8</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">7 & 8</span>
               <span>Avaliação Inicial & Plano Terapêutico</span>
             </h4>
 
@@ -723,7 +723,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
           {/* Section 9: Consentimentos & LGPD */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[11px]">9 & 10</span>
+              <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center text-[11px]">9 & 10</span>
               <span>Consentimento Livre (TCLE), LGPD e Status Inicial</span>
             </h4>
 
@@ -733,7 +733,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   type="checkbox"
                   checked={tcleAccepted}
                   onChange={e => setTcleAccepted(e.target.checked)}
-                  className="rounded text-sky-700 focus:ring-sky-600"
+                  className="rounded text-teal-700 focus:ring-teal-600"
                 />
                 <span>Termo de Consentimento Livre e Esclarecido (TCLE) aceito e arquivado.</span>
               </label>
@@ -743,7 +743,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                   type="checkbox"
                   checked={lgpdAuthorized}
                   onChange={e => setLgpdAuthorized(e.target.checked)}
-                  className="rounded text-sky-700 focus:ring-sky-600"
+                  className="rounded text-teal-700 focus:ring-teal-600"
                 />
                 <span>Autorização LGPD expressa para tratamento e guarda segura de dados clínicos e funcionais.</span>
               </label>
@@ -762,7 +762,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
 
             <button
               type="submit"
-              className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>Salvar e Iniciar Prontuário</span>

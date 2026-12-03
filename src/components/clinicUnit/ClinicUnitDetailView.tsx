@@ -64,7 +64,7 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs transition-colors">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0 shadow-inner">
+            <div className="w-14 h-14 rounded-2xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0 shadow-inner">
               <Building2 className="w-7 h-7" />
             </div>
 
@@ -75,7 +75,7 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
                   Unidade Ativa & Vinculada
                 </span>
                 {unit.cnesNumber && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                     CNES: {unit.cnesNumber}
                   </span>
                 )}
@@ -101,10 +101,10 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
             {/* Gallery Jump Button */}
             <a
               href="#clinic-gallery-section"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-teal-50 dark:bg-teal-950/70 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 transition-colors"
               title="Ir para a Galeria de Fotos dos Ambientes"
             >
-              <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span>Ver Fotos ({unit.photos.length})</span>
             </a>
 
@@ -122,7 +122,7 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
             <button
               type="button"
               onClick={onEdit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Editar Unidade</span>
@@ -153,7 +153,7 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
           {/* Telefone & WhatsApp */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-1">
             <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
-              <Phone className="w-3.5 h-3.5 text-sky-600" />
+              <Phone className="w-3.5 h-3.5 text-teal-600" />
               Canais de Contato
             </div>
             {unit.landlinePhone && (
@@ -192,7 +192,7 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
               <div className="flex items-center gap-2">
                 <a
                   href="#clinic-map-section"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-400 hover:underline"
                 >
                   <MapPin className="w-3 h-3" />
                   <span>Ver no Mapa</span>
@@ -247,10 +247,10 @@ export const ClinicUnitDetailView: React.FC<ClinicUnitDetailViewProps> = ({
         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Accessibility className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+              <Accessibility className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               <span>Itens de Acessibilidade PCD</span>
             </h3>
-            <span className="text-xs font-bold text-sky-700 dark:text-sky-400">
+            <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
               {unit.accessibilityItems.length} itens certificados
             </span>
           </div>

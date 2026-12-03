@@ -427,8 +427,8 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 text-xs font-bold mb-2">
-            <Building2 className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-xs font-bold mb-2">
+            <Building2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             <span>{initialUnit ? 'Editar Unidade Clínica' : 'Cadastro de Unidade Clínica'}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -475,12 +475,12 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
                 1
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   <span>Dados Jurídicos e Regulatórios</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -493,7 +493,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
               <button
                 type="button"
                 onClick={handleUseMyCredentials}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors"
                 title="Preencher RT com meus dados cadastrados"
               >
                 <UserCheck className="w-3.5 h-3.5" />
@@ -520,7 +520,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                       ? 'border-red-500 focus:ring-red-400'
                       : cnpj.length === 18 && isValidCNPJ(cnpj)
                       ? 'border-emerald-500 focus:ring-emerald-400'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                   }`}
                 />
                 {cnpj.length === 18 && isValidCNPJ(cnpj) && (
@@ -547,7 +547,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.tradeName
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.tradeName && (
@@ -568,7 +568,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.legalName
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.legalName && (
@@ -590,7 +590,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 onChange={e => setCnesNumber(e.target.value.replace(/\D/g, '').slice(0, 7))}
                 placeholder="Ex: 9841203 (7 dígitos)"
                 maxLength={7}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
               <p className="text-[10px] text-slate-400 mt-1">
                 Cadastro Nacional de Estabelecimentos de Saúde (necessário para convênios e saúde pública).
@@ -610,7 +610,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.technicalLeadName
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.technicalLeadName && (
@@ -631,7 +631,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.technicalLeadCrp
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.technicalLeadCrp && (
@@ -647,12 +647,12 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
         <div className="space-y-4">
           <div className="pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
                 2
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <Phone className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   <span>Contato e Mídias</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -675,7 +675,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 onChange={e => setLandlinePhone(maskPhone(e.target.value))}
                 placeholder="(00) 0000-0000"
                 maxLength={15}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 font-mono"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 font-mono"
               />
             </div>
 
@@ -691,7 +691,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 onChange={e => setReceptionWhatsapp(maskPhone(e.target.value))}
                 placeholder="(00) 00000-0000"
                 maxLength={15}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 font-mono"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 font-mono"
               />
             </div>
 
@@ -705,7 +705,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 value={institutionalEmail}
                 onChange={e => setInstitutionalEmail(e.target.value)}
                 placeholder="recepcao@suaclinica.com.br"
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
           </div>
@@ -741,7 +741,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                   type="button"
                   onClick={handleTriggerUpload}
                   disabled={isProcessingPhoto}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/60 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg transition-colors"
                 >
                   {isProcessingPhoto ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -764,7 +764,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSamplePhotoSelector(!showSamplePhotoSelector)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Fotos Sugeridas</span>
@@ -791,10 +791,10 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
 
             {/* Sample photo drawer */}
             {showSamplePhotoSelector && (
-              <div className="p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/80 rounded-2xl space-y-2.5">
+              <div className="p-3.5 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/80 rounded-2xl space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span className="text-xs font-bold text-teal-950 dark:text-teal-200 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                     Galeria Sugerida de Consultórios & Recepções
                   </span>
                   <button
@@ -810,13 +810,13 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                     <div
                       key={sample.id}
                       onClick={() => handleAddSamplePhoto(sample)}
-                      className="group cursor-pointer rounded-xl overflow-hidden border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 hover:shadow-md transition-all relative"
+                      className="group cursor-pointer rounded-xl overflow-hidden border border-teal-200 dark:border-teal-800 bg-white dark:bg-slate-900 hover:shadow-md transition-all relative"
                     >
                       <img src={sample.url} alt={sample.label} className="w-full h-20 object-cover group-hover:scale-105 transition-transform" />
                       <div className="p-1.5 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate">
                         {sample.label}
                       </div>
-                      <div className="absolute inset-0 bg-sky-950/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[10px] font-bold transition-opacity">
+                      <div className="absolute inset-0 bg-teal-950/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[10px] font-bold transition-opacity">
                         + Adicionar
                       </div>
                     </div>
@@ -906,12 +906,12 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
         <div className="space-y-4">
           <div className="pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
                 3
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <MapPin className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   <span>Endereço Completo & Localização</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -937,14 +937,14 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                   className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl font-mono focus:outline-none focus:ring-2 transition-all ${
                     formErrors.zipCode
                       ? 'border-red-500 focus:ring-red-400'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => searchCep(zipCode.replace(/\D/g, ''))}
                   disabled={isSearchingCep || zipCode.replace(/\D/g, '').length !== 8}
-                  className="absolute right-1.5 top-1.5 p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-900/40 dark:hover:bg-sky-900/80 text-sky-700 dark:text-sky-300 transition-colors disabled:opacity-40"
+                  className="absolute right-1.5 top-1.5 p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/40 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300 transition-colors disabled:opacity-40"
                   title="Buscar endereço por CEP"
                 >
                   {isSearchingCep ? (
@@ -976,7 +976,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.street
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.street && (
@@ -998,7 +998,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.number
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.number && (
@@ -1016,7 +1016,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 value={complement}
                 onChange={e => setComplement(e.target.value)}
                 placeholder="Ex: Conjunto 142 - 14º Andar"
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -1033,7 +1033,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.neighborhood
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.neighborhood && (
@@ -1054,7 +1054,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                 className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                   formErrors.city
                     ? 'border-red-500 focus:ring-red-400'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
                 }`}
               />
               {formErrors.city && (
@@ -1070,7 +1070,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
               <select
                 value={state}
                 onChange={e => setState(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"
               >
                 {BRAZILIAN_STATES.map(st => (
                   <option key={st.uf} value={st.uf}>
@@ -1088,12 +1088,12 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
         <div className="space-y-6">
           <div className="pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
                 4
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Accessibility className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <Accessibility className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   <span>Estrutura e Operação</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1116,7 +1116,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
               className={`w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                 formErrors.operatingHours
                   ? 'border-red-500 focus:ring-red-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                  : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
               }`}
             />
             {formErrors.operatingHours && (
@@ -1155,7 +1155,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                   Sinalize a infraestrutura física adaptada para pacientes com deficiência ou mobilidade reduzida.
                 </p>
               </div>
-              <span className="text-xs font-bold text-sky-700 dark:text-sky-400">
+              <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
                 {accessibilityItems.length} selecionado{accessibilityItems.length === 1 ? '' : 's'}
               </span>
             </div>
@@ -1170,14 +1170,14 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
                     onClick={() => toggleAccessibility(opt.id)}
                     className={`flex items-start gap-3 p-3 rounded-2xl border text-left transition-all ${
                       isSelected
-                        ? 'border-sky-600 bg-sky-50/70 dark:bg-sky-950/40 dark:border-sky-500/60 ring-1 ring-sky-600/30'
+                        ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40 dark:border-teal-500/60 ring-1 ring-teal-600/30'
                         : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800/60'
                     }`}
                   >
                     <div
                       className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                         isSelected
-                          ? 'bg-sky-700 text-white'
+                          ? 'bg-teal-700 text-white'
                           : 'border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
                       }`}
                     >
@@ -1276,7 +1276,7 @@ export const ClinicUnitForm: React.FC<ClinicUnitFormProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-all disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs hover:shadow-md transition-all disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

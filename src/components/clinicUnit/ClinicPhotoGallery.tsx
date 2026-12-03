@@ -432,7 +432,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-2xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center shadow-2xs">
               <ImageIcon className="w-5 h-5" />
             </div>
             <div>
@@ -440,7 +440,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   Galeria de Fotos dos Ambientes
                 </h3>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold border border-sky-200 dark:border-sky-800">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-bold border border-teal-200 dark:border-teal-800">
                   {photos.length} {photos.length === 1 ? 'foto' : 'fotos'}
                 </span>
               </div>
@@ -460,7 +460,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
               onClick={() => setViewMode('grid')}
               className={`p-1.5 sm:px-2.5 sm:py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-2xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Visualização em Grade Filtrada"
@@ -474,7 +474,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
               onClick={() => setViewMode('grouped')}
               className={`p-1.5 sm:px-2.5 sm:py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 viewMode === 'grouped'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-2xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Visualização por Ambientes Agrupados"
@@ -488,7 +488,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
               onClick={() => setViewMode('showcase')}
               className={`p-1.5 sm:px-2.5 sm:py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 viewMode === 'showcase'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-2xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Modo Apresentação / Showcase"
@@ -503,7 +503,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 onClick={() => setViewMode('manager')}
                 className={`p-1.5 sm:px-2.5 sm:py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                   viewMode === 'manager'
-                    ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-2xs'
+                    ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
                 title="Modo Gerenciador e Reordenação"
@@ -519,10 +519,10 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
             <button
               type="button"
               onClick={() => setShowSampleDrawer(!showSampleDrawer)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-teal-50 dark:bg-teal-950/70 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 transition-colors"
               title="Explorar biblioteca de fotos sugeridas para consultórios"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span className="hidden sm:inline">Fotos Sugeridas</span>
             </button>
           )}
@@ -535,7 +535,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 setNewPhotoCategory('consultorio');
                 setIsAddModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Adicionar Foto</span>
@@ -546,11 +546,11 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
 
       {/* Suggested Demo Library Drawer */}
       {showSampleDrawer && (
-        <div className="p-4 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/80 rounded-3xl space-y-3 animate-in fade-in duration-200">
+        <div className="p-4 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/80 rounded-3xl space-y-3 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <h4 className="text-xs font-bold text-indigo-950 dark:text-indigo-200">
+              <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <h4 className="text-xs font-bold text-teal-950 dark:text-teal-200">
                 Biblioteca de Fotos Sugeridas de Consultórios & Recepções
               </h4>
             </div>
@@ -576,7 +576,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                   className={`group relative rounded-2xl overflow-hidden border transition-all text-left ${
                     alreadyHas
                       ? 'border-emerald-300 dark:border-emerald-800 opacity-60 cursor-default'
-                      : 'border-indigo-200 dark:border-indigo-800 hover:border-indigo-400 hover:shadow-md cursor-pointer bg-white dark:bg-slate-900'
+                      : 'border-teal-200 dark:border-teal-800 hover:border-teal-400 hover:shadow-md cursor-pointer bg-white dark:bg-slate-900'
                   }`}
                 >
                   <div className="aspect-4/3 overflow-hidden bg-slate-900 relative">
@@ -600,7 +600,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                       {sample.label}
                     </p>
                     {sample.highlightTag && (
-                      <span className="inline-block mt-0.5 text-[9px] px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-medium">
+                      <span className="inline-block mt-0.5 text-[9px] px-1.5 py-0.2 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-medium">
                         {sample.highlightTag}
                       </span>
                     )}
@@ -642,7 +642,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     onClick={() => setActiveCategory(cat)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                       isActive
-                        ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-2xs'
+                        ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-2xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -650,7 +650,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
                         isActive
-                          ? 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300'
+                          ? 'bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300'
                           : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
@@ -669,7 +669,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 placeholder="Buscar por legenda ou tag..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 text-slate-800 dark:text-slate-100"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 text-slate-800 dark:text-slate-100"
               />
               {searchQuery && (
                 <button
@@ -706,7 +706,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     }
                     setIsAddModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white shadow-xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Inserir Foto Agora</span>
@@ -751,7 +751,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                       {/* Highlight Tag Badge */}
                       {photo.highlightTag && (
                         <div className="absolute top-2 right-2 z-10">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-600/90 text-white backdrop-blur-xs flex items-center gap-1 shadow-xs">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-600/90 text-white backdrop-blur-xs flex items-center gap-1 shadow-xs">
                             <Tag className="w-2.5 h-2.5" />
                             {photo.highlightTag}
                           </span>
@@ -813,7 +813,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                             <button
                               type="button"
                               onClick={() => saveEditPhoto(photo.id)}
-                              className="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-700 hover:bg-sky-800 text-white"
+                              className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-700 hover:bg-teal-800 text-white"
                             >
                               Salvar
                             </button>
@@ -829,7 +829,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                             {photo.highlightTag && (
                               <>
                                 <span>•</span>
-                                <span className="text-sky-600 dark:text-sky-400 font-medium">
+                                <span className="text-teal-600 dark:text-teal-400 font-medium">
                                   {photo.highlightTag}
                                 </span>
                               </>
@@ -861,7 +861,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                             <button
                               type="button"
                               onClick={() => startEditPhoto(photo)}
-                              className="p-1 text-slate-400 hover:text-sky-600 rounded-md"
+                              className="p-1 text-slate-400 hover:text-teal-600 rounded-md"
                               title="Editar legenda e tag"
                             >
                               <Edit2 className="w-3 h-3" />
@@ -922,7 +922,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                         setNewPhotoCategory(catKey);
                         setIsAddModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white self-start sm:self-auto shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white self-start sm:self-auto shadow-2xs"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Adicionar a este ambiente</span>
@@ -943,7 +943,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                           setNewPhotoCategory(catKey);
                           setIsAddModalOpen(true);
                         }}
-                        className="text-xs font-bold text-sky-700 dark:text-sky-400 hover:underline inline-flex items-center gap-1"
+                        className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline inline-flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Inserir primeira foto deste espaço</span>
@@ -973,7 +973,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                             </span>
                           )}
                           {photo.highlightTag && (
-                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-600/90 text-white backdrop-blur-xs flex items-center gap-1 shadow-xs">
+                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-600/90 text-white backdrop-blur-xs flex items-center gap-1 shadow-xs">
                               <Tag className="w-2.5 h-2.5" />
                               {photo.highlightTag}
                             </span>
@@ -1007,7 +1007,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => startEditPhoto(photo)}
-                                  className="p-1 hover:text-sky-600 rounded"
+                                  className="p-1 hover:text-teal-600 rounded"
                                 >
                                   <Edit2 className="w-3 h-3" />
                                 </button>
@@ -1054,7 +1054,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 {/* Top Overlay Bar */}
                 <div className="absolute top-4 inset-x-4 flex items-center justify-between z-10">
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-900/90 text-sky-200 border border-sky-700/60 capitalize">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-900/90 text-teal-200 border border-teal-700/60 capitalize">
                       {getCategoryTitle(currentShowcasePhoto.category)}
                     </span>
                     {currentShowcasePhoto.highlightTag && (
@@ -1143,7 +1143,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     onClick={() => setShowcaseIndex(idx)}
                     className={`relative w-16 h-12 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
                       showcaseIndex === idx
-                        ? 'border-sky-500 scale-105 shadow-md'
+                        ? 'border-teal-500 scale-105 shadow-md'
                         : 'border-transparent opacity-60 hover:opacity-100'
                     }`}
                   >
@@ -1164,7 +1164,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
           <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/40">
             <div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <span>Gerenciador de Ordem e Metadados das Imagens</span>
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1174,7 +1174,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
             <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white self-start sm:self-auto shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white self-start sm:self-auto shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Adicionar Foto</span>
@@ -1197,7 +1197,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                         type="button"
                         onClick={() => handleMovePhoto(idx, 'up')}
                         disabled={idx === 0}
-                        className="p-1 text-slate-400 hover:text-sky-600 disabled:opacity-20"
+                        className="p-1 text-slate-400 hover:text-teal-600 disabled:opacity-20"
                         title="Mover para cima"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -1209,7 +1209,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                         type="button"
                         onClick={() => handleMovePhoto(idx, 'down')}
                         disabled={idx === photos.length - 1}
-                        className="p-1 text-slate-400 hover:text-sky-600 disabled:opacity-20"
+                        className="p-1 text-slate-400 hover:text-teal-600 disabled:opacity-20"
                         title="Mover para baixo"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -1273,7 +1273,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                           {photo.highlightTag && (
                             <>
                               <span>•</span>
-                              <span className="text-sky-600 dark:text-sky-400 font-medium">
+                              <span className="text-teal-600 dark:text-teal-400 font-medium">
                                 {photo.highlightTag}
                               </span>
                             </>
@@ -1321,7 +1321,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                         <button
                           type="button"
                           onClick={() => startEditPhoto(photo)}
-                          className="p-1.5 text-slate-400 hover:text-sky-600 rounded-lg"
+                          className="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg"
                           title="Editar"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -1363,7 +1363,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
             {/* Header */}
             <div className="p-4 bg-slate-900/90 backdrop-blur-xs flex items-center justify-between border-b border-slate-800 z-10 shrink-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-900/90 text-sky-200 capitalize border border-sky-700/60">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-900/90 text-teal-200 capitalize border border-teal-700/60">
                   {getCategoryTitle(currentLightboxPhoto.category)}
                 </span>
                 {currentLightboxPhoto.isCover && (
@@ -1511,7 +1511,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     }}
                     className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${
                       selectedPhotoIndex === idx
-                        ? 'border-sky-500 scale-105 shadow-md'
+                        ? 'border-teal-500 scale-105 shadow-md'
                         : 'border-transparent opacity-50 hover:opacity-100'
                     }`}
                   >
@@ -1539,7 +1539,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div>
@@ -1584,7 +1584,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                         onClick={() => setNewPhotoCategory(cat.id)}
                         className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all ${
                           isSelected
-                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 ring-1 ring-sky-600/30'
+                            ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 ring-1 ring-teal-600/30'
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
                         }`}
                       >
@@ -1606,7 +1606,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                   placeholder="Ex: Consultório 01 - Poltronas e Iluminação Quente"
                   value={newPhotoLabel}
                   onChange={e => setNewPhotoLabel(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3.5 py-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -1626,7 +1626,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                       onClick={() => setNewPhotoTag(presetTag)}
                       className={`text-[10px] px-2 py-0.5 rounded-lg border transition-all ${
                         newPhotoTag === presetTag
-                          ? 'bg-sky-700 text-white border-sky-700'
+                          ? 'bg-teal-700 text-white border-teal-700'
                           : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
                       }`}
                     >
@@ -1656,7 +1656,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                     disabled={isProcessingUpload}
                     className="py-2.5 px-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-1.5"
                   >
-                    <Upload className="w-3.5 h-3.5 text-sky-600" />
+                    <Upload className="w-3.5 h-3.5 text-teal-600" />
                     <span>Upload de Arquivo</span>
                   </button>
 
@@ -1711,7 +1711,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                   type="checkbox"
                   checked={isCover}
                   onChange={e => setIsCover(e.target.checked)}
-                  className="rounded text-sky-700 focus:ring-sky-600"
+                  className="rounded text-teal-700 focus:ring-teal-600"
                 />
                 <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
                   Definir como foto de capa principal da unidade clínica
@@ -1730,7 +1730,7 @@ export const ClinicPhotoGallery: React.FC<ClinicPhotoGalleryProps> = ({
                 <button
                   type="submit"
                   disabled={!newPhotoUrl.trim()}
-                  className="px-5 py-2.5 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-50 shadow-xs"
+                  className="px-5 py-2.5 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-50 shadow-xs"
                 >
                   Salvar Foto na Galeria
                 </button>

@@ -225,11 +225,11 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                         key={st}
                         onClick={() => handleStatusChange(st)}
                         className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 ${
-                          record.status === st ? 'font-bold text-sky-800 bg-sky-50/50' : 'text-slate-700'
+                          record.status === st ? 'font-bold text-teal-800 bg-teal-50/50' : 'text-slate-700'
                         }`}
                       >
                         <span>{RECORD_STATUS_LABELS[st].label}</span>
-                        {record.status === st && <Check className="w-3.5 h-3.5 text-sky-700" />}
+                        {record.status === st && <Check className="w-3.5 h-3.5 text-teal-700" />}
                       </button>
                     ))}
                   </div>
@@ -275,7 +275,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
             onClick={() => setPdfExporterOpen(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl shadow-2xs transition-colors"
           >
-            <Printer className="w-4 h-4 text-sky-700" />
+            <Printer className="w-4 h-4 text-teal-700" />
             <span>Exportar Relatório PDF</span>
           </button>
 
@@ -284,7 +284,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               setEditingSession(null);
               setSessionModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Registrar Nova Sessão</span>
@@ -328,7 +328,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'border-sky-700 text-sky-800 font-bold'
+                  ? 'border-teal-700 text-teal-800 font-bold'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -356,7 +356,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   setEditingSession(null);
                   setSessionModalOpen(true);
                 }}
-                className="px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors shadow-xs"
+                className="px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors shadow-xs"
               >
                 Registrar 1ª Sessão de Evolução
               </button>
@@ -379,7 +379,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                           : session.evolutionScore >= 4
                           ? 'bg-emerald-600 text-white'
                           : session.evolutionScore === 3
-                          ? 'bg-sky-700 text-white'
+                          ? 'bg-teal-700 text-white'
                           : 'bg-rose-500 text-white'
                       }`}
                     >
@@ -400,7 +400,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                           </h3>
                           <span className="text-slate-400">·</span>
                           <span className="text-xs font-semibold text-slate-800 flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-sky-700" />
+                            <Calendar className="w-3.5 h-3.5 text-teal-700" />
                             {formatDateBR(session.date)}
                           </span>
                           <span className="text-slate-400">·</span>
@@ -427,7 +427,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                               session.evolutionScore >= 4
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                 : session.evolutionScore === 3
-                                ? 'bg-sky-50 text-sky-800 border-sky-300'
+                                ? 'bg-teal-50 text-teal-800 border-teal-300'
                                 : 'bg-rose-50 text-rose-800 border-rose-300'
                             }`}
                           >
@@ -439,7 +439,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                               setEditingSession(session);
                               setSessionModalOpen(true);
                             }}
-                            className="px-3 py-1.5 text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors border border-sky-200"
+                            className="px-3 py-1.5 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors border border-teal-200"
                           >
                             Editar Sessão
                           </button>
@@ -509,8 +509,8 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
 
                       {/* Observações da Evolução */}
                       {session.evolutionNotes && (
-                        <div className="p-3 bg-sky-50/50 rounded-xl border border-sky-100 text-xs">
-                          <strong className="text-sky-950 block text-[11px] mb-0.5">
+                        <div className="p-3 bg-teal-50/50 rounded-xl border border-teal-100 text-xs">
+                          <strong className="text-teal-950 block text-[11px] mb-0.5">
                             Apontamentos de Evolução:
                           </strong>
                           <p className="text-slate-700">{session.evolutionNotes}</p>
@@ -529,7 +529,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
 
                         {session.nextSessionDate && (
                           <div className="text-slate-700 font-semibold flex items-center gap-1.5 shrink-0">
-                            <Clock className="w-3.5 h-3.5 text-sky-700" />
+                            <Clock className="w-3.5 h-3.5 text-teal-700" />
                             <span>Próxima Sessão: {formatDateBR(session.nextSessionDate)}</span>
                           </div>
                         )}
@@ -728,17 +728,17 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-2">
               4. Profissional Responsável
             </h3>
-            <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <span className="text-sky-700 block text-[11px] font-medium">Nome</span>
+                <span className="text-teal-700 block text-[11px] font-medium">Nome</span>
                 <span className="font-bold">{record.professional.name}</span>
               </div>
               <div>
-                <span className="text-sky-700 block text-[11px] font-medium">Especialidade</span>
+                <span className="text-teal-700 block text-[11px] font-medium">Especialidade</span>
                 <span className="font-semibold capitalize">{record.professional.type}</span>
               </div>
               <div>
-                <span className="text-sky-700 block text-[11px] font-medium">Registro Profissional</span>
+                <span className="text-teal-700 block text-[11px] font-medium">Registro Profissional</span>
                 <span className="font-bold">{record.professional.registration}</span>
               </div>
             </div>
@@ -822,7 +822,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               </div>
               <div>
                 <span className="text-slate-400 block text-[11px]">Abordagem Teórica Utilizada:</span>
-                <p className="font-semibold text-sky-900 mt-0.5">{record.initialAssessment.theoreticalApproach}</p>
+                <p className="font-semibold text-teal-900 mt-0.5">{record.initialAssessment.theoreticalApproach}</p>
               </div>
             </div>
           </div>
@@ -845,7 +845,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">Guarda Mínima Legal (COFFITO/LGPD)</span>
-              <span className="font-bold text-sky-900 block mt-0.5">
+              <span className="font-bold text-teal-900 block mt-0.5">
                 Até {formatDateBR(record.retentionUntil)} (5 anos)
               </span>
             </div>
@@ -858,7 +858,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 space-y-6 shadow-xs text-xs">
           <div>
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Target className="w-5 h-5 text-sky-700" />
+              <Target className="w-5 h-5 text-teal-700" />
               Plano Terapêutico & Objetivos de Cuidado
             </h3>
             <p className="text-slate-500 mt-1">
@@ -867,11 +867,11 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-sky-50 border border-sky-200">
-              <span className="text-sky-700 font-bold uppercase tracking-wider text-[11px] block mb-1">
+            <div className="p-4 rounded-xl bg-teal-50 border border-teal-200">
+              <span className="text-teal-700 font-bold uppercase tracking-wider text-[11px] block mb-1">
                 Frequência Prevista das Sessões
               </span>
-              <span className="text-base font-bold text-sky-950">
+              <span className="text-base font-bold text-teal-950">
                 {record.therapeuticPlan.sessionFrequency === 'weekly'
                   ? 'Semanal (1 vez por semana)'
                   : record.therapeuticPlan.sessionFrequency === 'biweekly'
@@ -902,7 +902,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   key={idx}
                   className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3 text-slate-800"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{goal}</span>
                 </div>
               ))}
@@ -917,7 +917,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               {record.therapeuticPlan.strategiesAndTechniques.map((strat, idx) => (
                 <span
                   key={idx}
-                  className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 font-medium text-sky-900 text-xs shadow-2xs"
+                  className="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 font-medium text-teal-900 text-xs shadow-2xs"
                 >
                   {strat}
                 </span>
@@ -933,7 +933,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Paperclip className="w-5 h-5 text-sky-700" />
+                <Paperclip className="w-5 h-5 text-teal-700" />
                 Anexos & Documentos do Prontuário
               </h3>
               <p className="text-slate-500 mt-1">
@@ -943,7 +943,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
 
             <button
               onClick={() => setShowAttachmentModal(true)}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors shadow-xs self-start sm:self-auto"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors shadow-xs self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" />
               <span>Anexar Novo Documento</span>
@@ -968,7 +968,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                   <div className="space-y-1">
                     <span className="font-bold text-slate-900 block">{att.name}</span>
                     <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                      <span className="uppercase font-semibold text-sky-800">{att.category}</span>
+                      <span className="uppercase font-semibold text-teal-800">{att.category}</span>
                       <span>·</span>
                       <span>{att.size}</span>
                       <span>·</span>
@@ -1014,7 +1014,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
             </div>
             <div>
               <span className="text-slate-400 font-bold uppercase text-[10px] block">Acesso & Sigilo</span>
-              <span className="text-sm font-bold text-sky-900">Privativo do Profissional</span>
+              <span className="text-sm font-bold text-teal-900">Privativo do Profissional</span>
               <span className="text-[11px] text-slate-500 block">Sigilo Profissional em Saúde & LGPD</span>
             </div>
           </div>
@@ -1035,7 +1035,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                       </span>
                       <span className="text-slate-400">·</span>
                       <span className="text-slate-600 font-medium">{log.actorName}</span>
-                      <span className="px-1.5 py-0.2 rounded text-[10px] bg-sky-50 text-sky-800 font-semibold border border-sky-200 capitalize">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] bg-teal-50 text-teal-800 font-semibold border border-teal-200 capitalize">
                         {log.actorRole}
                       </span>
                     </div>
@@ -1143,7 +1143,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs"
+                  className="px-4 py-1.5 font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs"
                 >
                   Salvar Anexo
                 </button>
@@ -1188,7 +1188,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmStatusChange}
-                className="px-4 py-1.5 font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs"
+                className="px-4 py-1.5 font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs"
               >
                 Confirmar Alteração
               </button>

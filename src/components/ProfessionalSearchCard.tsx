@@ -53,83 +53,83 @@ export const getProfessionalBadgeInfo = (prof: User) => {
     case 'osteopath':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-sky-50 dark:bg-sky-950/60',
-        text: 'text-sky-900 dark:text-sky-300',
-        border: 'border-sky-200 dark:border-sky-800',
-        icon: <Stethoscope className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Stethoscope className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
     case 'occupational_therapist':
       return {
         label: `${cfg.label} · ${cfg.credentialShort}`,
-        bg: 'bg-indigo-50 dark:bg-indigo-950/60',
-        text: 'text-indigo-900 dark:text-indigo-300',
-        border: 'border-indigo-200 dark:border-indigo-800',
-        icon: <Accessibility className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Accessibility className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
     case 'massage_therapist':
     case 'acupuncturist':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
-        text: 'text-emerald-900 dark:text-emerald-300',
-        border: 'border-emerald-200 dark:border-emerald-800',
-        icon: <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Sparkles className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
     case 'podiatrist':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-cyan-50 dark:bg-cyan-950/60',
-        text: 'text-cyan-900 dark:text-cyan-300',
-        border: 'border-cyan-200 dark:border-cyan-800',
-        icon: <Footprints className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Footprints className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
     case 'speech_therapist':
       return {
         label: `${cfg.label} · ${cfg.credentialShort}`,
-        bg: 'bg-violet-50 dark:bg-violet-950/60',
-        text: 'text-violet-900 dark:text-violet-300',
-        border: 'border-violet-200 dark:border-violet-800',
-        icon: <Mic className="w-3.5 h-3.5 text-violet-700 dark:text-violet-400" />,
+        bg: 'bg-teal-50 dark:bg-teal-950/60',
+        text: 'text-teal-900 dark:text-teal-300',
+        border: 'border-teal-200 dark:border-teal-800',
+        icon: <Mic className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />,
       };
     case 'personal_trainer':
       return {
         label: `${cfg.label} · ${cfg.credentialShort}`,
-        bg: 'bg-amber-50 dark:bg-amber-950/60',
-        text: 'text-amber-900 dark:text-amber-300',
-        border: 'border-amber-200 dark:border-amber-800',
-        icon: <Dumbbell className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <Dumbbell className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
       };
     case 'physiologist':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-blue-50 dark:bg-blue-950/60',
-        text: 'text-blue-900 dark:text-blue-300',
-        border: 'border-blue-200 dark:border-blue-800',
-        icon: <HeartPulse className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <HeartPulse className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
       };
     case 'nutritionist':
       return {
         label: `${cfg.label} · ${cfg.credentialShort}`,
-        bg: 'bg-lime-50 dark:bg-lime-950/60',
-        text: 'text-lime-900 dark:text-lime-300',
-        border: 'border-lime-200 dark:border-lime-800',
-        icon: <Apple className="w-3.5 h-3.5 text-lime-700 dark:text-lime-400" />,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <Apple className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
       };
     case 'physical_evaluator':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-slate-100 dark:bg-slate-800',
-        text: 'text-slate-900 dark:text-slate-200',
-        border: 'border-slate-300 dark:border-slate-700',
-        icon: <ClipboardCheck className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <ClipboardCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
       };
     case 'yoga_instructor':
       return {
         label: `${cfg.label} · ${cfg.shortDesc}`,
-        bg: 'bg-rose-50 dark:bg-rose-950/60',
-        text: 'text-rose-900 dark:text-rose-300',
-        border: 'border-rose-200 dark:border-rose-800',
-        icon: <Flame className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />,
+        bg: 'bg-emerald-50 dark:bg-emerald-950/60',
+        text: 'text-emerald-900 dark:text-emerald-300',
+        border: 'border-emerald-200 dark:border-emerald-800',
+        icon: <Flame className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />,
       };
     default:
       return {
@@ -195,7 +195,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
               className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-teal-100 via-slate-100 to-sky-100 dark:from-teal-950/80 dark:via-slate-900 dark:to-slate-800 text-teal-800 dark:text-teal-200 font-['Lora',Georgia,serif] font-semibold flex items-center justify-center text-6xl">
+            <div className="w-full h-full bg-gradient-to-br from-teal-100 via-slate-100 to-teal-100 dark:from-teal-950/80 dark:via-slate-900 dark:to-slate-800 text-teal-800 dark:text-teal-200 font-['Outfit',sans-serif] font-semibold flex items-center justify-center text-6xl">
               {professional.name.charAt(0)}
             </div>
           )}
@@ -256,7 +256,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
               )}
               {professional.ministryOrChurch && (
                 <>
-                  <span className="inline-flex items-center gap-1 text-sky-200">
+                  <span className="inline-flex items-center gap-1 text-teal-200">
                     <Building2 className="w-3 h-3" />
                     {professional.ministryOrChurch}
                   </span>
@@ -287,11 +287,11 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
                     match.score >= 85
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
-                      : 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800'
+                      : 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800'
                   }`}
                   title={match.highlights.join(' · ')}
                 >
-                  <Sparkles className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                  <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                   <span>{match.score}% Compatível</span>
                 </div>
               );
@@ -339,7 +339,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
                     key={idx}
                     className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
                       careCategory === 'wellness'
-                        ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border border-sky-100 dark:border-sky-900'
+                        ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-300 border border-teal-100 dark:border-teal-900'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -395,7 +395,7 @@ export const ProfessionalSearchCard: React.FC<ProfessionalSearchCardProps> = ({
               !isAccepting
                 ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed shadow-none'
                 : careCategory === 'wellness'
-                ? 'text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500'
+                ? 'text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500'
                 : 'text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500'
             }`}
           >

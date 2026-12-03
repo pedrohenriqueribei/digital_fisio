@@ -452,7 +452,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
           <button
             type="button"
             onClick={onBackToCatalog}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Ver Especialistas Disponíveis</span>
@@ -473,7 +473,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
 
   const getTypeIcon = () =>
     careCategory === 'rehabilitation' ? (
-      <Activity className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+      <Activity className="w-4 h-4 text-teal-700 dark:text-teal-400" />
     ) : (
       <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
     );
@@ -539,7 +539,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
         <button
           type="button"
           onClick={onBackToCatalog}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Voltar para Especialistas</span>
@@ -558,7 +558,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                <Share2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                 <span>Compartilhar Perfil</span>
               </>
             )}
@@ -568,7 +568,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
             <button
               type="button"
               onClick={onEditOwnProfile}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-2xs transition-colors cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Editar Página Pública</span>
@@ -610,7 +610,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     type="button"
                     onClick={() => setPortraitLightboxOpen(true)}
                     aria-label={`Ampliar retrato de ${professional.name}`}
-                    className="group relative block w-full aspect-[4/5] rounded-[1.35rem] p-1.5 bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/90 dark:to-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-md overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                    className="group relative block w-full aspect-[4/5] rounded-[1.35rem] p-1.5 bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/90 dark:to-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-md overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                   >
                     <div className="relative w-full h-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <img
@@ -630,7 +630,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   </button>
                 ) : (
                   <div className="w-full aspect-[4/5] rounded-[1.35rem] p-1.5 bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/90 dark:to-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-md">
-                    <div className="w-full h-full rounded-2xl bg-gradient-to-br from-sky-50 via-slate-50 to-indigo-50 dark:from-sky-950/70 dark:via-slate-900 dark:to-slate-800 text-sky-800 dark:text-sky-200 font-['Lora',Georgia,serif] font-semibold flex flex-col items-center justify-center gap-2 text-5xl">
+                    <div className="w-full h-full rounded-2xl bg-gradient-to-br from-teal-50 via-slate-50 to-emerald-50 dark:from-teal-950/70 dark:via-slate-900 dark:to-slate-800 text-teal-800 dark:text-teal-200 font-['Outfit',sans-serif] font-semibold flex flex-col items-center justify-center gap-2 text-5xl">
                       <span>{professional.name.charAt(0)}</span>
                       <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
                         Especialista
@@ -643,7 +643,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               <div className="flex-1 min-w-0 flex flex-col justify-between gap-4 text-center sm:text-left">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 dark:text-sky-300">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 dark:text-teal-300">
                       {getTypeIcon()}
                       <span>{profConfig.label}</span>
                     </div>
@@ -666,7 +666,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
                     {(professional.crp || professional.registrationNumber) && (
                       <>
-                        <span className="font-semibold text-sky-800 dark:text-sky-300">
+                        <span className="font-semibold text-teal-800 dark:text-teal-300">
                           {professional.crp || professional.registrationNumber}
                         </span>
                         <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -704,7 +704,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
 
                 {professional.professionalProfile?.welcomeIntro ? (
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                    <p className="font-['Lora',Georgia,serif] italic text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="font-['Outfit',sans-serif] italic text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       "{professional.professionalProfile.welcomeIntro}"
                     </p>
                   </div>
@@ -723,7 +723,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     Sigilo LGPD & Ética Profissional
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Video className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                    <Video className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                     Teleconsulta Criptografada
                   </span>
                   {(linkedUnit || hasCustomInPerson) && (
@@ -753,7 +753,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 <a
                   key={link.href}
                   href={link.href}
-                  className="whitespace-nowrap hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  className="whitespace-nowrap hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
                 >
                   {link.label}
                 </a>
@@ -788,7 +788,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     key={photo.id}
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
-                    className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left focus:outline-hidden focus:ring-2 focus:ring-sky-600 cursor-pointer"
+                    className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left focus:outline-hidden focus:ring-2 focus:ring-teal-600 cursor-pointer"
                   >
                     {!isFailed ? (
                       <img
@@ -808,7 +808,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     )}
 
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-200">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">
                         {GALLERY_CATEGORY_LABELS[photo.category || 'ambiente'] || 'Ambiente'}
                       </span>
                       <span className="text-xs font-semibold text-white line-clamp-2 leading-snug">
@@ -849,7 +849,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               {/* Formação Acadêmica */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <GraduationCap className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <GraduationCap className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   Formação Acadêmica
                 </h3>
                 {formationsList.length > 0 ? (
@@ -871,7 +871,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               {/* Especializações & Abordagem */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <Award className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   Abordagens & Especializações
                 </h3>
                 {approachesList.length > 0 && (
@@ -888,7 +888,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 pt-1">
                     {specializationsList.map((spec, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                        <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                         <span>{spec}</span>
                       </li>
                     ))}
@@ -942,7 +942,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                       }}
                       className={`shrink-0 w-16 py-2 px-2 rounded-xl border text-center transition-colors cursor-pointer ${
                         active
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 font-bold'
+                          ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 font-bold'
                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -980,8 +980,8 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                           slot.isBooked
                             ? 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/70 text-slate-400 line-through cursor-not-allowed'
                             : active
-                            ? 'border-sky-700 bg-sky-700 text-white'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500'
+                            ? 'border-teal-700 bg-teal-700 text-white'
+                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
                         }`}
                       >
                         {slot.startTime}
@@ -995,7 +995,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 type="button"
                 disabled={!isAccepting}
                 onClick={handleAgendarClick}
-                className="w-full py-3 text-sm font-bold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
+                className="w-full py-3 text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 {!isAccepting ? 'Agenda Indisponível' : 'Agendar'}
               </button>
@@ -1024,9 +1024,9 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2">
-                      <Quote className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                      <Quote className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                       {ref.quote && (
-                        <p className="font-['Lora',Georgia,serif] text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <p className="font-['Outfit',sans-serif] text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                           "{ref.quote}"
                         </p>
                       )}
@@ -1067,7 +1067,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     <button
                       type="button"
                       onClick={onEditOwnProfile}
-                      className="text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline pt-1 cursor-pointer"
+                      className="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline pt-1 cursor-pointer"
                     >
                       Adicionar referências de colegas ou supervisores →
                     </button>
@@ -1140,7 +1140,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                           {new Date(item.createdAt).toLocaleDateString('pt-BR')}
                         </span>
                       </div>
-                      <p className="font-['Lora',Georgia,serif] text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <p className="font-['Outfit',sans-serif] text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                         "{item.comment}"
                       </p>
                     </div>
@@ -1223,7 +1223,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                           type="checkbox"
                           checked={useInitialsOnly}
                           onChange={e => setUseInitialsOnly(e.target.checked)}
-                          className="rounded border-slate-300 text-sky-700 focus:ring-sky-600"
+                          className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                         />
                         <span>Exibir apenas minhas iniciais (privacidade)</span>
                       </label>
@@ -1234,14 +1234,14 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                       value={newComment}
                       onChange={e => setNewComment(e.target.value)}
                       placeholder="Compartilhe como foi seu acompanhamento com este especialista..."
-                      className="w-full p-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                      className="w-full p-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                     />
 
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={isSubmittingTestimonial}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>
@@ -1253,7 +1253,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 ) : (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
-                      <UserCheck className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                      <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                       <span>
                         Já realizou atendimento com este profissional? Entre para publicar seu depoimento.
                       </span>
@@ -1261,7 +1261,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     <button
                       type="button"
                       onClick={() => onRequireLogin('testimonial')}
-                      className="px-4 py-2 text-xs font-bold text-sky-800 dark:text-sky-200 bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                      className="px-4 py-2 text-xs font-bold text-teal-800 dark:text-teal-200 bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-slate-800 border border-teal-200 dark:border-teal-800 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                     >
                       Entrar para Avaliar
                     </button>
@@ -1277,7 +1277,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               <div className="space-y-3">
                 <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                       Local de Atendimento Presencial
                     </span>
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
@@ -1300,7 +1300,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+                      <Building2 className="w-5 h-5 text-teal-700 dark:text-teal-400" />
                       Local de Atendimento Presencial
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1352,18 +1352,18 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                           href={customNavLinks.googleMaps}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-sky-500 text-xs font-bold text-slate-800 dark:text-slate-200"
+                          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-xs font-bold text-slate-800 dark:text-slate-200"
                         >
-                          <Navigation className="w-3.5 h-3.5 text-sky-600" />
+                          <Navigation className="w-3.5 h-3.5 text-teal-600" />
                           <span>Maps</span>
                         </a>
                         <a
                           href={customNavLinks.waze}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500 text-xs font-bold text-slate-800 dark:text-slate-200"
+                          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-xs font-bold text-slate-800 dark:text-slate-200"
                         >
-                          <Compass className="w-3.5 h-3.5 text-cyan-600" />
+                          <Compass className="w-3.5 h-3.5 text-teal-600" />
                           <span>Waze</span>
                         </a>
                         <a
@@ -1382,7 +1382,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               </div>
             ) : (
               <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs flex items-start gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
                   <Video className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
@@ -1433,7 +1433,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     key={tool.id}
                     className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
                       <IconComp className="w-4 h-4" />
                     </div>
                     <div className="space-y-1">
@@ -1483,7 +1483,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   className="w-14 h-16 rounded-xl object-cover object-top border border-slate-200 dark:border-slate-700 shrink-0 shadow-2xs"
                 />
               ) : (
-                <div className="w-14 h-16 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-['Lora',Georgia,serif] font-bold flex items-center justify-center text-xl shrink-0">
+                <div className="w-14 h-16 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-['Outfit',sans-serif] font-bold flex items-center justify-center text-xl shrink-0">
                   {professional.name.charAt(0)}
                 </div>
               )}
@@ -1495,7 +1495,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                   {profConfig.label}
                 </p>
                 {(professional.crp || professional.registrationNumber) && (
-                  <p className="text-[11px] font-semibold text-sky-800 dark:text-sky-300 truncate">
+                  <p className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
                     {professional.crp || professional.registrationNumber}
                   </p>
                 )}
@@ -1536,7 +1536,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                  <Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   Disponibilidade de Agenda
                 </span>
                 <span className="text-[11px] text-slate-400 dark:text-slate-500">
@@ -1560,7 +1560,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                       }}
                       className={`shrink-0 w-14 py-2 px-1 rounded-xl border text-center transition-all cursor-pointer ${
                         active
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 ring-1 ring-sky-600 font-bold'
+                          ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 ring-1 ring-teal-600 font-bold'
                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -1609,10 +1609,10 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                             : active
                             ? slot.isSocial
                               ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs'
-                              : 'border-sky-700 bg-sky-700 text-white shadow-xs'
+                              : 'border-teal-700 bg-teal-700 text-white shadow-xs'
                             : slot.isSocial
                             ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 hover:border-emerald-500'
-                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500'
+                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'
                         }`}
                       >
                         <span>{slot.startTime}</span>
@@ -1638,7 +1638,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 className={`w-full py-3.5 px-4 text-sm font-bold text-white rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   careCategory === 'wellness'
                     ? 'bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500'
-                    : 'bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500'
+                    : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500'
                 }`}
               >
                 {!isAccepting ? 'Agenda Indisponível' : 'Agendar'}
@@ -1678,7 +1678,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
           className={`px-6 py-2.5 text-sm font-bold text-white rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 ${
             careCategory === 'wellness'
               ? 'bg-emerald-700 hover:bg-emerald-800'
-              : 'bg-sky-700 hover:bg-sky-800'
+              : 'bg-teal-700 hover:bg-teal-800'
           }`}
         >
           {!isAccepting ? 'Indisponível' : 'Agendar'}

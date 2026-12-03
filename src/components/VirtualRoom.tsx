@@ -406,7 +406,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
               href={appointment.meetingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sky-400 hover:text-sky-300 bg-sky-950/60 border border-sky-800 rounded-lg transition-colors"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-400 hover:text-teal-300 bg-teal-950/60 border border-teal-800 rounded-lg transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Abrir Sala Externa
@@ -414,7 +414,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
           )}
 
           <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-800 rounded-lg text-xs font-semibold text-slate-300 tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-sky-400" />
+            <Clock className="w-3.5 h-3.5 text-teal-400" />
             <span>{formatTimer(elapsedSeconds)} / 50:00</span>
           </div>
 
@@ -445,7 +445,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                 <div className="flex flex-col items-center justify-center p-6 text-center">
                   <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-slate-700 shadow-md mb-3">
                     {isProfessional ? (
-                      <div className="w-full h-full bg-sky-900/60 flex items-center justify-center text-sky-200 text-3xl font-bold">
+                      <div className="w-full h-full bg-teal-900/60 flex items-center justify-center text-teal-200 text-3xl font-bold">
                         {appointment.patientName.charAt(0)}
                       </div>
                     ) : (
@@ -466,7 +466,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                   </span>
 
                   <div className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] text-slate-300">
-                    <Wifi className={`w-3.5 h-3.5 ${rtcStatus === 'failed' ? 'text-amber-400' : 'text-sky-400'}`} />
+                    <Wifi className={`w-3.5 h-3.5 ${rtcStatus === 'failed' ? 'text-amber-400' : 'text-teal-400'}`} />
                     <span>
                       {rtcStatus === 'connecting'
                         ? 'Estabelecendo conexão WebRTC...'
@@ -556,7 +556,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
               onClick={() => setChatOpen(!chatOpen)}
               className={`p-3 rounded-full transition-colors ${
                 chatOpen
-                  ? 'bg-sky-700 hover:bg-sky-800 text-white'
+                  ? 'bg-teal-700 hover:bg-teal-800 text-white'
                   : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
               }`}
               title="Chat da Consulta"
@@ -598,7 +598,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                   setNotesOpen(false);
                 }}
                 className={`flex-1 py-3 text-center transition-colors ${
-                  chatOpen ? 'border-b-2 border-sky-500 text-white bg-slate-800/40' : 'text-slate-400 hover:text-slate-200'
+                  chatOpen ? 'border-b-2 border-teal-500 text-white bg-slate-800/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Chat da Sessão ({messages.length})
@@ -642,7 +642,7 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                           <div
                             className={`p-2.5 rounded-xl max-w-[85%] leading-relaxed ${
                               isMe
-                                ? 'bg-sky-700 text-white rounded-br-none'
+                                ? 'bg-teal-700 text-white rounded-br-none'
                                 : 'bg-slate-800 text-slate-200 rounded-bl-none'
                             }`}
                           >
@@ -660,11 +660,11 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
                     value={chatInput}
                     onChange={e => setChatInput(e.target.value)}
                     placeholder="Digite uma mensagem..."
-                    className="flex-1 px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-sky-500"
+                    className="flex-1 px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-teal-500"
                   />
                   <button
                     type="submit"
-                    className="p-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg transition-colors"
+                    className="p-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg transition-colors"
                   >
                     <Send className="w-4 h-4" />
                   </button>

@@ -49,7 +49,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
     generateQrCodeDataUrl(targetUrl, {
       size: 280,
       margin: 3,
-      darkColor: '#0369a1',
+      darkColor: '#0f766e',
       lightColor: '#ffffff',
     })
       .then(url => {
@@ -73,7 +73,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
     const svgString = await generateQrCodeSvg(targetUrl, {
       size: 280,
       margin: 3,
-      darkColor: '#0369a1',
+      darkColor: '#0f766e',
       lightColor: '#ffffff',
     });
     const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
@@ -97,7 +97,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
@@ -128,7 +128,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
               onClick={() => setQrType('checkin')}
               className={`flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
                 qrType === 'checkin'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
@@ -140,7 +140,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
               onClick={() => setQrType('profile')}
               className={`flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
                 qrType === 'profile'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
@@ -150,9 +150,9 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
           </div>
 
           {/* QR Code Graphic Frame (Printable Display) */}
-          <div className="p-6 bg-gradient-to-b from-sky-50 to-white dark:from-slate-800/60 dark:to-slate-900 rounded-3xl border border-sky-100 dark:border-slate-800 text-center space-y-4 shadow-sm">
+          <div className="p-6 bg-gradient-to-b from-teal-50 to-white dark:from-slate-800/60 dark:to-slate-900 rounded-3xl border border-teal-100 dark:border-slate-800 text-center space-y-4 shadow-sm">
             <div className="space-y-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                 {qrType === 'checkin' ? 'RECEPCAO INTELIGENTE' : 'ACESSO AO PERFIL DIGITAL'}
               </span>
               <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -192,7 +192,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
                 Compatível com iPhone & Android
               </span>
               <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
                 Sem necessidade de app extra
               </span>
             </div>
@@ -205,7 +205,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
               onClick={handlePrintDeskCard}
               className="flex flex-col items-center justify-center p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors text-center"
             >
-              <Printer className="w-4 h-4 text-sky-600 mb-1" />
+              <Printer className="w-4 h-4 text-teal-600 mb-1" />
               <span className="text-[11px] font-bold">Imprimir Display</span>
               <span className="text-[9px] text-slate-400">Placa A4/Mesa</span>
             </button>
@@ -228,7 +228,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
               {copiedLink ? (
                 <Check className="w-4 h-4 text-emerald-600 mb-1" />
               ) : (
-                <Copy className="w-4 h-4 text-indigo-600 mb-1" />
+                <Copy className="w-4 h-4 text-teal-600 mb-1" />
               )}
               <span className="text-[11px] font-bold">
                 {copiedLink ? 'Copiado!' : 'Copiar Link'}
@@ -239,11 +239,11 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
             <button
               type="button"
               onClick={() => setShowSimulatedPatientView(true)}
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/70 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-900 dark:text-sky-300 transition-colors text-center"
+              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-900 dark:text-teal-300 transition-colors text-center"
             >
-              <Smartphone className="w-4 h-4 text-sky-700 dark:text-sky-400 mb-1" />
+              <Smartphone className="w-4 h-4 text-teal-700 dark:text-teal-400 mb-1" />
               <span className="text-[11px] font-bold">Simular Celular</span>
-              <span className="text-[9px] text-sky-600 dark:text-sky-400">Visão do Paciente</span>
+              <span className="text-[9px] text-teal-600 dark:text-teal-400">Visão do Paciente</span>
             </button>
           </div>
         </div>
@@ -283,7 +283,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
             <div className="bg-white text-slate-900 rounded-[28px] overflow-hidden p-5 space-y-4 max-h-[75vh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div>
@@ -302,7 +302,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
 
               {!checkinConfirmed ? (
                 <div className="space-y-4 text-center py-2">
-                  <div className="w-12 h-12 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center mx-auto">
                     <Smartphone className="w-6 h-6" />
                   </div>
 
@@ -322,7 +322,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
                       placeholder="Digite seu nome completo"
                       value={simulatedPatientName}
                       onChange={e => setSimulatedPatientName(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
 
@@ -330,7 +330,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
                     type="button"
                     disabled={!simulatedPatientName.trim()}
                     onClick={() => setCheckinConfirmed(true)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors"
+                    className="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors"
                   >
                     Confirmar Check-in na Recepção
                   </button>
@@ -356,7 +356,7 @@ export const ClinicQrCodeModal: React.FC<ClinicQrCodeModalProps> = ({
                   {/* Clinic Wifi Card */}
                   <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left space-y-1 text-xs">
                     <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                      <Wifi className="w-3.5 h-3.5 text-sky-600" />
+                      <Wifi className="w-3.5 h-3.5 text-teal-600" />
                       <span>Wi-Fi da Sala de Espera</span>
                     </div>
                     {unit.guestWifiName && (

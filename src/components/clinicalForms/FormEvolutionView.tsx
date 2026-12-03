@@ -175,7 +175,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-sky-700" />
+                <BarChart3 className="w-4 h-4 text-teal-700" />
                 <span>Gráfico de Evolução Temporal</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -187,7 +187,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
               <select
                 value={selectedScaleQId}
                 onChange={e => setSelectedScaleQId(e.target.value)}
-                className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-700 font-medium focus:ring-2 focus:ring-sky-600 focus:outline-hidden"
+                className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-700 font-medium focus:ring-2 focus:ring-teal-600 focus:outline-hidden"
               >
                 {scaleQuestions.map(q => (
                   <option key={q.id} value={q.id}>
@@ -251,7 +251,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
               {dataPoints.length > 1 && (
                 <polyline
                   fill="none"
-                  stroke="#0284c7"
+                  stroke="#0f766e"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -284,7 +284,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                       cx={x}
                       y={y}
                       r={isLatest ? 10 : 8}
-                      fill={isLatest ? '#38bdf8' : '#e0f2fe'}
+                      fill={isLatest ? '#14b8a6' : '#ccfbf1'}
                       opacity="0.8"
                     />
                     {/* Main point circle */}
@@ -355,7 +355,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-sky-700" />
+            <Layers className="w-4 h-4 text-teal-700" />
             <span>Histórico Detalhado de Submissões ({submissions.length})</span>
           </span>
           <span className="text-[11px] font-normal text-slate-500">
@@ -374,7 +374,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
               key={sub.id}
               className={`rounded-2xl border transition-all ${
                 isUnread
-                  ? 'bg-sky-50/70 border-sky-300 ring-1 ring-sky-200'
+                  ? 'bg-teal-50/70 border-teal-300 ring-1 ring-teal-200'
                   : 'bg-white border-slate-200 hover:border-slate-300'
               }`}
             >
@@ -387,7 +387,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
                       isUnread
-                        ? 'bg-sky-700 text-white'
+                        ? 'bg-teal-700 text-white'
                         : 'bg-slate-100 text-slate-700'
                     }`}
                   >
@@ -401,7 +401,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                         {subDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {isUnread && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 animate-pulse">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 animate-pulse">
                           Nova Resposta
                         </span>
                       )}
@@ -436,7 +436,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                         e.stopPropagation();
                         handleMarkAsRead(sub.id);
                       }}
-                      className="px-2.5 py-1 text-[11px] font-semibold text-sky-800 bg-white hover:bg-sky-50 border border-sky-200 rounded-lg transition-colors"
+                      className="px-2.5 py-1 text-[11px] font-semibold text-teal-800 bg-white hover:bg-teal-50 border border-teal-200 rounded-lg transition-colors"
                     >
                       Marcar como lida
                     </button>
@@ -489,7 +489,7 @@ export const FormEvolutionView: React.FC<FormEvolutionViewProps> = ({
                         {/* Rendering by response type */}
                         {ans.questionType === 'likert_scale' ? (
                           <div className="flex items-center gap-3 pt-1">
-                            <span className="px-3 py-1 bg-sky-50 border border-sky-200 text-sky-900 rounded-lg font-bold text-sm tabular-nums">
+                            <span className="px-3 py-1 bg-teal-50 border border-teal-200 text-teal-900 rounded-lg font-bold text-sm tabular-nums">
                               {String(ans.scaleValue ?? ans.value)} / 10
                             </span>
                             <div className="flex-1 bg-slate-100 h-2 rounded-full overflow-hidden">

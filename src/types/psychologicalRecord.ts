@@ -3,9 +3,9 @@ export type RecordStatus = 'active' | 'paused' | 'discharged' | 'abandoned' | 'r
 export const RECORD_STATUS_LABELS: Record<RecordStatus, { label: string; color: string; bg: string; border: string }> = {
   active: { label: 'Ativo em Atendimento', color: 'text-emerald-800', bg: 'bg-emerald-50', border: 'border-emerald-200' },
   paused: { label: 'Em Pausa Temporária', color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200' },
-  discharged: { label: 'Alta Clínica Concluída', color: 'text-sky-800', bg: 'bg-sky-50', border: 'border-sky-200' },
+  discharged: { label: 'Alta Clínica Concluída', color: 'text-teal-800', bg: 'bg-teal-50', border: 'border-teal-200' },
   abandoned: { label: 'Abandono de Tratamento', color: 'text-rose-800', bg: 'bg-rose-50', border: 'border-rose-200' },
-  referred: { label: 'Encaminhado a Outro Especialista', color: 'text-purple-800', bg: 'bg-purple-50', border: 'border-purple-200' },
+  referred: { label: 'Encaminhado a Outro Especialista', color: 'text-emerald-800', bg: 'bg-emerald-50', border: 'border-emerald-200' },
 };
 
 export type SuicideRiskLevel = 'none' | 'passive' | 'active' | 'imminent';

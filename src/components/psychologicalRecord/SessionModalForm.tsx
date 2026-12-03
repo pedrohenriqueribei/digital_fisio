@@ -173,13 +173,13 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-400/30">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center border border-teal-400/30">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base font-bold flex items-center gap-2">
                 {isEditing ? `Editar Sessão nº ${initialSession?.sessionNumber}` : `Registrar Nova Sessão nº ${nextSessionNumber}`}
-                <span className="text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 px-2 py-0.5 rounded-full">
                   Paciente: {patientName}
                 </span>
               </h3>
@@ -218,7 +218,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 required
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -231,7 +231,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 required
                 value={startTime}
                 onChange={e => setStartTime(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -244,7 +244,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 required
                 value={endTime}
                 onChange={e => setEndTime(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -255,7 +255,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               <select
                 value={modality}
                 onChange={e => setModality(e.target.value as any)}
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               >
                 <option value="online">Online (Teleatendimento / Teleconsulta)</option>
                 <option value="presencial">Presencial (Consultório / Estúdio)</option>
@@ -284,7 +284,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                   onClick={() => {
                     setEmotionalState(prev => (prev ? `${prev}, ${tag}` : tag));
                   }}
-                  className="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-800 border border-slate-200 rounded-lg transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 rounded-lg transition-colors"
                 >
                   + {tag}
                 </button>
@@ -296,7 +296,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               value={emotionalState}
               onChange={e => setEmotionalState(e.target.value)}
               placeholder="Ex: Boa tolerância à carga, dor lombar EVA 3/10 ao final da sessão..."
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
@@ -314,7 +314,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               value={summaryContent}
               onChange={e => setSummaryContent(e.target.value)}
               placeholder="Descreva os principais achados clínicos, amplitude de movimento, percepção de dor (EVA), resposta funcional e relatos do paciente no atendimento..."
-              className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
+              className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 leading-relaxed font-sans"
             />
           </div>
 
@@ -329,7 +329,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
               value={interventions}
               onChange={e => setInterventions(e.target.value)}
               placeholder="Descreva as condutas aplicadas (ex: cinesioterapia, liberação miofascial, ajuste quiroprático, acupuntura, treino funcional, orientações nutricionais/posturais)..."
-              className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
+              className="w-full p-3 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 leading-relaxed font-sans"
             />
           </div>
 
@@ -344,7 +344,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                   evolutionScore >= 4
                     ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                     : evolutionScore === 3
-                    ? 'bg-sky-100 text-sky-800 border-sky-300'
+                    ? 'bg-teal-100 text-teal-800 border-teal-300'
                     : 'bg-rose-100 text-rose-800 border-rose-300'
                 }`}
               >
@@ -366,7 +366,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                         ? score >= 4
                           ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm font-bold ring-2 ring-emerald-300'
                           : score === 3
-                          ? 'bg-sky-700 text-white border-sky-800 shadow-sm font-bold ring-2 ring-sky-300'
+                          ? 'bg-teal-700 text-white border-teal-800 shadow-sm font-bold ring-2 ring-teal-300'
                           : 'bg-rose-600 text-white border-rose-700 shadow-sm font-bold ring-2 ring-rose-300'
                         : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                     }`}
@@ -393,7 +393,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 value={evolutionNotes}
                 onChange={e => setEvolutionNotes(e.target.value)}
                 placeholder="Ex: Paciente relatou redução da dor matinal e maior autonomia na marcha..."
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
           </div>
@@ -521,7 +521,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 value={nextSessionTasks}
                 onChange={e => setNextSessionTasks(e.target.value)}
                 placeholder="Ex: Executar série de mobilidade torácica 2x ao dia, manter hidratação, evitar sobrecarga..."
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -534,7 +534,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
                 value={nextSessionDate}
                 onChange={e => setNextSessionDate(e.target.value)}
                 placeholder="Ex: 12/03/2025 às 14:00 (ou horário a confirmar)"
-                className="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 mb-2"
+                className="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 mb-2"
               />
               <span className="text-[10px] text-slate-500 block">
                 Permite acompanhar a regularidade das sessões conforme o plano terapêutico.
@@ -580,7 +580,7 @@ export const SessionModalForm: React.FC<SessionModalFormProps> = ({
 
             <button
               type="submit"
-              className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>{isEditing ? 'Salvar Nova Versão da Sessão' : 'Salvar Registro de Sessão'}</span>

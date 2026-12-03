@@ -84,7 +84,7 @@ export const EncryptionInspectorModal: React.FC<EncryptionInspectorModalProps> =
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-400/30">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center border border-teal-400/30">
               <Shield className="w-5 h-5" />
             </div>
             <div>
@@ -123,7 +123,7 @@ export const EncryptionInspectorModal: React.FC<EncryptionInspectorModalProps> =
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] font-medium">Guarda Mínima</span>
-            <span className="font-bold text-sky-700 text-[11px]">5 Anos (COFFITO 414/2012)</span>
+            <span className="font-bold text-teal-700 text-[11px]">5 Anos (COFFITO 414/2012)</span>
           </div>
         </div>
 
@@ -184,7 +184,7 @@ export const EncryptionInspectorModal: React.FC<EncryptionInspectorModalProps> =
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5 text-sky-700" />
+                  <Eye className="w-3.5 h-3.5 text-teal-700" />
                   Texto Descriptografado em Memória (Apenas para {record.professional.name}):
                 </span>
                 <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -198,12 +198,12 @@ export const EncryptionInspectorModal: React.FC<EncryptionInspectorModalProps> =
           </div>
 
           {/* Compliance Box */}
-          <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
-            <h4 className="font-bold text-sky-900 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-sky-700 shrink-0" />
+          <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
+            <h4 className="font-bold text-teal-900 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
               Conformidade Regulatória & LGPD
             </h4>
-            <ul className="space-y-1 text-sky-800 text-[11px]">
+            <ul className="space-y-1 text-teal-800 text-[11px]">
               <li>
                 <strong>• Normativas de Saúde (COFFITO nº 414/2012):</strong> Sigilo profissional absoluto, guarda obrigatória de 5 anos a contar do encerramento (limite atual: {record.retentionUntil}).
               </li>

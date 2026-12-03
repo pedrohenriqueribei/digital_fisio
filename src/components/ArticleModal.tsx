@@ -43,12 +43,12 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
         };
       case 'Movimento & Nutrição':
         return {
-          badge: 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+          badge: 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800',
           icon: Dumbbell,
         };
       default:
         return {
-          badge: 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+          badge: 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800',
           icon: BookOpen,
         };
     }
@@ -147,7 +147,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
                 onClose();
                 onNavigateAction(target);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <span>{article.relatedActionLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />

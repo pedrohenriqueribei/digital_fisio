@@ -159,7 +159,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
           {/* Main Empty State Content */}
           <div className="max-w-2xl mx-auto text-center space-y-4">
             <div className="relative inline-block">
-              <div className="w-20 h-20 rounded-3xl bg-sky-50 dark:bg-sky-950/60 border border-sky-100 dark:border-sky-800/80 text-sky-700 dark:text-sky-300 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-20 h-20 rounded-3xl bg-teal-50 dark:bg-teal-950/60 border border-teal-100 dark:border-teal-800/80 text-teal-700 dark:text-teal-300 flex items-center justify-center mx-auto shadow-sm">
                 <Building2 className="w-10 h-10" />
               </div>
               <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm">
@@ -187,7 +187,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
                   setIsEditingExisting(false);
                   setViewMode('form');
                 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all active:scale-98"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all active:scale-98"
               >
                 <Plus className="w-4 h-4" />
                 <span>Cadastrar unidade de atendimento</span>
@@ -198,7 +198,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
                 onClick={() => setIsLinkModalOpen(true)}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-all"
               >
-                <Link2 className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                <Link2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <span>Me vincular a uma unidade existente</span>
               </button>
             </div>
@@ -207,7 +207,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
           {/* Value props & regulatory badges */}
           <div className="pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-1.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 flex items-center justify-center mb-1">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-1">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -243,7 +243,7 @@ export const ClinicUnitModule: React.FC<ClinicUnitModuleProps> = ({
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-1.5">
-              <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mb-1">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-1">
                 <Stethoscope className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white">

@@ -69,7 +69,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-sky-700" />
+            <TrendingUp className="w-4 h-4 text-teal-700" />
             Curva de Evolução Clínica do Paciente
           </h3>
           <p className="text-xs text-slate-500">
@@ -79,8 +79,8 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
 
         {/* Quick KPI badges */}
         <div className="flex items-center gap-3 text-xs">
-          <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-center">
-            <span className="text-[10px] uppercase font-bold text-sky-700 block">Média Geral</span>
+          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-center">
+            <span className="text-[10px] uppercase font-bold text-teal-700 block">Média Geral</span>
             <span className="text-lg font-bold tabular-nums">{avgScore} / 5.0</span>
           </div>
 
@@ -106,8 +106,8 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
         >
           <defs>
             <linearGradient id="gradientArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#0f766e" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#0f766e" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -147,7 +147,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
             <path
               d={linePath}
               fill="none"
-              stroke="#0284c7"
+              stroke="#0f766e"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -162,7 +162,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
               pt.session.evolutionScore >= 4
                 ? '#10b981' // green
                 : pt.session.evolutionScore === 3
-                ? '#0284c7' // blue
+                ? '#0f766e' // blue
                 : '#f43f5e'; // rose
 
             return (
@@ -213,10 +213,10 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
 
       {/* Selected Session Inspector Banner */}
       {hoveredSession ? (
-        <div className="p-4 rounded-xl bg-sky-50/80 border border-sky-200 text-xs space-y-2 animate-in fade-in duration-150">
+        <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200 text-xs space-y-2 animate-in fade-in duration-150">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sky-950 text-sm">
+              <span className="font-bold text-teal-950 text-sm">
                 Sessão nº {hoveredSession.sessionNumber}
               </span>
               <span className="text-slate-400">·</span>
@@ -233,7 +233,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({ sessions }) => {
                   hoveredSession.evolutionScore >= 4
                     ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                     : hoveredSession.evolutionScore === 3
-                    ? 'bg-sky-100 text-sky-800 border-sky-300'
+                    ? 'bg-teal-100 text-teal-800 border-teal-300'
                     : 'bg-rose-100 text-rose-800 border-rose-300'
                 }`}
               >

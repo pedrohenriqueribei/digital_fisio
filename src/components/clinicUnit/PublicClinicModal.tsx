@@ -79,12 +79,12 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
         {/* Header */}
         <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300">
                   RECEPÇÃO DIGITAL
                 </span>
                 {unit.cnesNumber && (
@@ -117,7 +117,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
               }}
               className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 mode === 'checkin'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -129,7 +129,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
               onClick={() => setMode('profile')}
               className={`flex-1 py-1.5 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 mode === 'profile'
-                  ? 'bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -167,7 +167,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                       placeholder="Ex: Beatriz Lima Ramos"
                       value={patientName}
                       onChange={e => setPatientName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-sky-600"
+                      className="w-full px-3.5 py-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-teal-600"
                     />
                   </div>
 
@@ -211,7 +211,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                 <button
                   type="submit"
                   disabled={!patientName.trim() || isSubmittingCheckin}
-                  className="w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
+                  className="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{isSubmittingCheckin ? 'Registrando chegada...' : 'Confirmar Chegada na Recepção'}</span>
@@ -239,7 +239,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-2">
                   <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-                      <Wifi className="w-3.5 h-3.5 text-sky-600" />
+                      <Wifi className="w-3.5 h-3.5 text-teal-600" />
                       <span>Wi-Fi dos Pacientes</span>
                     </div>
                     {unit.guestWifiName && (
@@ -274,7 +274,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-sky-700 hover:bg-sky-800 text-white"
+                    className="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-teal-700 hover:bg-teal-800 text-white"
                   >
                     Concluir
                   </button>
@@ -303,7 +303,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                         </span>
                       )}
                       {unit.photos[activePhotoIdx]?.highlightTag && (
-                        <span className="px-2 py-0.5 rounded-full bg-sky-600/90 text-[10px] font-medium text-white backdrop-blur-xs">
+                        <span className="px-2 py-0.5 rounded-full bg-teal-600/90 text-[10px] font-medium text-white backdrop-blur-xs">
                           {unit.photos[activePhotoIdx]?.highlightTag}
                         </span>
                       )}
@@ -349,7 +349,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                           onClick={() => setActivePhotoIdx(pIdx)}
                           className={`relative w-12 h-9 rounded-lg overflow-hidden shrink-0 border transition-all ${
                             activePhotoIdx === pIdx
-                              ? 'border-sky-500 ring-1 ring-sky-500 scale-105'
+                              ? 'border-teal-500 ring-1 ring-teal-500 scale-105'
                               : 'border-transparent opacity-60 hover:opacity-100'
                           }`}
                         >
@@ -364,7 +364,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
               {/* Legal & Technical Lead */}
               <div className="p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
-                  <ShieldCheck className="w-4 h-4 text-sky-600" />
+                  <ShieldCheck className="w-4 h-4 text-teal-600" />
                   <span>Dados Regulatórios & RT</span>
                 </div>
                 <p className="text-slate-600 dark:text-slate-400">
@@ -396,7 +396,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
                 )}
                 {unit.landlinePhone && (
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-medium flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-sky-600" />
+                    <Phone className="w-4 h-4 text-teal-600" />
                     <span>Fixo: {maskPhone(unit.landlinePhone)}</span>
                   </div>
                 )}
@@ -411,7 +411,7 @@ export const PublicClinicModal: React.FC<PublicClinicModalProps> = ({
               <button
                 type="button"
                 onClick={() => setMode('checkin')}
-                className="w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Fazer Check-in nesta Unidade</span>

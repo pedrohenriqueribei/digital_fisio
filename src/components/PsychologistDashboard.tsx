@@ -546,7 +546,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
   const getBadgeIcon = () =>
     resolveCareCategory(pType) === 'rehabilitation' ? (
-      <Activity className="w-3.5 h-3.5 text-sky-700" />
+      <Activity className="w-3.5 h-3.5 text-teal-700" />
     ) : (
       <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
     );
@@ -587,7 +587,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-bold flex items-center justify-center text-xl shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-bold flex items-center justify-center text-xl shrink-0">
               {user?.name.charAt(0)}
             </div>
           )}
@@ -596,7 +596,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                 {user?.name}
               </h1>
-              <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0">
+              <span className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0">
                 {getBadgeIcon()}
                 <span>{currentProfConfig.label}</span>
               </span>
@@ -693,9 +693,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 onClick={() => setIsPreviewModalOpen(true)}
                 data-testid="preview-profile-button"
                 title="Visualizar Perfil como aparece para pacientes na busca"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-sky-50 dark:bg-slate-800/90 dark:hover:bg-sky-950/60 text-slate-700 hover:text-sky-900 dark:text-slate-200 dark:hover:text-sky-200 hover:border-sky-200 dark:hover:border-sky-800 text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-teal-50 dark:bg-slate-800/90 dark:hover:bg-teal-950/60 text-slate-700 hover:text-teal-900 dark:text-slate-200 dark:hover:text-teal-200 hover:border-teal-200 dark:hover:border-teal-800 text-xs font-bold shadow-2xs transition-all cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+                <Eye className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                 <span>Visualizar Card</span>
               </button>
 
@@ -704,9 +704,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   type="button"
                   onClick={onViewPublicProfile}
                   title="Abrir sua página pública compartilhável (/profissional/:id)"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 text-sky-900 dark:text-sky-200 text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 text-teal-900 dark:text-teal-200 text-xs font-bold shadow-2xs transition-all cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+                  <ExternalLink className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                   <span>Página Pública</span>
                 </button>
               )}
@@ -745,7 +745,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Opções Rápidas
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
             </div>
 
             {/* Mobile layout switcher: Grade (grid) vs Barra (swipe) */}
@@ -755,7 +755,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 onClick={() => setMobileNavLayout('grid')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 ${
                   mobileNavLayout === 'grid'
-                    ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -767,7 +767,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 onClick={() => setMobileNavLayout('pills')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
                   mobileNavLayout === 'pills'
-                    ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -784,7 +784,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   id: 'agenda' as const,
                   label: 'Agenda',
                   badge: todayApts.length > 0 ? `${todayApts.length} hoje` : undefined,
-                  badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+                  badgeColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border-teal-200 dark:border-teal-800',
                   icon: Calendar,
                   desc: todayApts.length > 0 ? `${todayApts.length} marcada(s) hoje` : 'Nenhuma consulta hoje',
                 },
@@ -846,7 +846,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     onClick={() => handleQuickNavSelect(item.id)}
                     className={`p-3 rounded-2xl border text-left transition-all active:scale-95 flex flex-col justify-between min-h-[82px] cursor-pointer ${
                       isSelected
-                        ? 'bg-sky-700 text-white border-sky-800 shadow-md ring-2 ring-sky-500/40'
+                        ? 'bg-teal-700 text-white border-teal-800 shadow-md ring-2 ring-teal-500/40'
                         : 'bg-white dark:bg-slate-800/90 hover:bg-slate-50 dark:hover:bg-slate-700/80 border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200'
                     }`}
                   >
@@ -855,7 +855,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         className={`w-7 h-7 rounded-xl flex items-center justify-center ${
                           isSelected
                             ? 'bg-white/20 text-white'
-                            : 'bg-sky-50 dark:bg-slate-700 text-sky-700 dark:text-sky-400'
+                            : 'bg-teal-50 dark:bg-slate-700 text-teal-700 dark:text-teal-400'
                         }`}
                       >
                         <IconComp className="w-3.5 h-3.5" />
@@ -864,7 +864,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         <span
                           className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${
                             isSelected
-                              ? 'bg-white text-sky-900 border-white/50'
+                              ? 'bg-white text-teal-900 border-white/50'
                               : `${item.badgeColor}`
                           }`}
                         >
@@ -877,7 +877,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     </span>
                     <span
                       className={`text-[10px] block truncate w-full mt-0.5 ${
-                        isSelected ? 'text-sky-100' : 'text-slate-400 dark:text-slate-500'
+                        isSelected ? 'text-teal-100' : 'text-slate-400 dark:text-slate-500'
                       }`}
                     >
                       {item.desc}
@@ -906,7 +906,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 id: 'matching' as const,
                 label: 'Pacientes Sugeridos',
                 badge: highMatchCount > 0 ? `${highMatchCount}` : undefined,
-                badgeColor: 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+                badgeColor: 'bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800',
                 icon: Sparkles,
               },
               {
@@ -955,11 +955,11 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   onClick={() => handleQuickNavSelect(tab.id)}
                   className={`snap-start px-3.5 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 min-h-[42px] sm:min-h-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-sky-700 dark:bg-sky-600 text-white shadow-xs font-bold'
+                      ? 'bg-teal-700 dark:bg-teal-600 text-white shadow-xs font-bold'
                       : 'bg-white/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-700 border border-slate-200/50 dark:border-slate-600/50'
                   }`}
                 >
-                  <IconComp className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-sky-700 dark:text-sky-400'}`} />
+                  <IconComp className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-teal-700 dark:text-teal-400'}`} />
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
@@ -985,7 +985,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-medium">Sessões Hoje</span>
-            <Calendar className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+            <Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{todayApts.length}</span>
           <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">
@@ -996,7 +996,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-medium">Pessoas Atendidas</span>
-            <Users className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+            <Users className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{uniquePatients}</span>
           <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">Pacientes / assessorados cadastrados</span>
@@ -1005,7 +1005,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-medium">Horários na Grade</span>
-            <Clock className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+            <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{activeSlots}</span>
           <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">
@@ -1022,7 +1022,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-medium">Honorário / Sessão</span>
-            <DollarSign className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+            <DollarSign className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
             R$ {user?.hourlyRate || currentProfConfig.defaultRate}
@@ -1098,7 +1098,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     key={apt.id}
                     className={`p-5 rounded-xl border transition-all ${
                       isToday && apt.status === 'scheduled'
-                        ? 'bg-sky-50/40 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800 shadow-xs'
+                        ? 'bg-teal-50/40 dark:bg-teal-950/40 border-teal-300 dark:border-teal-800 shadow-xs'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                     }`}
                   >
@@ -1120,7 +1120,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                           <span
                             className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
                               apt.status === 'scheduled'
-                                ? 'bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300'
+                                ? 'bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300'
                                 : apt.status === 'completed'
                                 ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1140,15 +1140,15 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
                         <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                           <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                            <Calendar className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                            <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                             {formatDateBR(apt.date)}
                           </span>
                           <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                            <Clock className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                            <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                             {apt.time} às {apt.endTime}
                           </span>
                           {isToday && (
-                            <span className="text-[11px] font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider">
+                            <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider">
                               (Hoje)
                             </span>
                           )}
@@ -1166,7 +1166,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         {apt.status === 'scheduled' && (
                           <button
                             onClick={() => onJoinRoom(apt)}
-                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs transition-colors"
+                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs transition-colors"
                           >
                             <Video className="w-3.5 h-3.5" />
                             Entrar na Sala Virtual
@@ -1190,10 +1190,10 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                             setSelectedProntuarioPatientId(apt.patientId);
                             setCurrentTab('records');
                           }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-50 border border-sky-200 rounded-lg hover:bg-sky-100 transition-colors"
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
                           title="Abrir Prontuário Eletrônico Completo do Paciente"
                         >
-                          <FileText className="w-3.5 h-3.5 text-sky-700" />
+                          <FileText className="w-3.5 h-3.5 text-teal-700" />
                           <span>Prontuário (PEP)</span>
                         </button>
 
@@ -1214,10 +1214,10 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                             setSelectedProntuarioPatientId(apt.patientId);
                             setCurrentTab('forms');
                           }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-800 hover:text-indigo-950 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
+                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
                           title="Enviar ou ver formulários e pesquisas clínicas deste paciente"
                         >
-                          <FileText className="w-3.5 h-3.5 text-indigo-700" />
+                          <FileText className="w-3.5 h-3.5 text-teal-700" />
                           <span>Formulários</span>
                         </button>
 
@@ -1260,7 +1260,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               </p>
               <button
                 onClick={() => setCurrentTab('records')}
-                className="px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl transition-colors shadow-xs"
+                className="px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl transition-colors shadow-xs"
               >
                 Ir para Prontuários (PEP)
               </button>
@@ -1315,13 +1315,13 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 shadow-xs transition-colors duration-200">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 via-teal-900 to-teal-800 text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                     <span>Pacientes Recomendados por Compatibilidade</span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                       Score Ponderado (100%)
                     </span>
                   </h2>
@@ -1334,7 +1334,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setCurrentTab('profile')}
-                className="px-4 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900/60 rounded-xl transition-colors whitespace-nowrap self-start md:self-auto flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-xl transition-colors whitespace-nowrap self-start md:self-auto flex items-center gap-1.5"
               >
                 <Tag className="w-3.5 h-3.5" />
                 <span>Configurar Minhas Tags ({selectedAffinityTags.length})</span>
@@ -1414,7 +1414,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     onClick={() => setMinScoreFilter('80')}
                     className={`px-3 py-1 rounded-md transition-colors ${
                       minScoreFilter === '80'
-                        ? 'bg-white dark:bg-slate-700 text-sky-900 dark:text-sky-300 font-bold shadow-2xs'
+                        ? 'bg-white dark:bg-slate-700 text-teal-900 dark:text-teal-300 font-bold shadow-2xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -1437,7 +1437,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 <select
                   value={ageGroupFilter}
                   onChange={e => setAgeGroupFilter(e.target.value)}
-                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="all">Todas as faixas etárias</option>
                   <option value="18-25">18 a 25 anos (Jovens)</option>
@@ -1449,7 +1449,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 <select
                   value={reasonFilter}
                   onChange={e => setReasonFilter(e.target.value)}
-                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-sky-600 max-w-xs truncate"
+                  className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-600 max-w-xs truncate"
                 >
                   <option value="all">Todas as queixas de busca</option>
                   {REASONS_FOR_CARE_LIST.map(r => (
@@ -1478,7 +1478,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   setAgeGroupFilter('all');
                   setReasonFilter('all');
                 }}
-                className="px-4 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors"
               >
                 Limpar Filtros
               </button>
@@ -1494,7 +1494,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   <div
                     key={patient.id}
                     className={`bg-white dark:bg-slate-900 rounded-2xl border transition-all p-6 shadow-xs hover:shadow-md ${
-                      isHighMatch ? 'border-sky-300 dark:border-sky-700 ring-1 ring-sky-200/60 dark:ring-sky-800/40' : 'border-slate-200 dark:border-slate-800'
+                      isHighMatch ? 'border-teal-300 dark:border-teal-700 ring-1 ring-teal-200/60 dark:ring-teal-800/40' : 'border-slate-200 dark:border-slate-800'
                     }`}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
@@ -1515,14 +1515,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                     match.score >= 90
                                       ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
                                       : match.score >= 80
-                                      ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-800'
+                                      ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-300 dark:border-teal-800'
                                       : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                                   }`}
                                 >
                                   {match.score >= 90 ? (
                                     <Flame className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                   ) : (
-                                    <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                                    <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                                   )}
                                   {match.score}% Compatibilidade
                                 </span>
@@ -1536,7 +1536,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                 {profile?.hasChildren && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="text-sky-800 dark:text-sky-400 font-medium">
+                                    <span className="text-teal-800 dark:text-teal-400 font-medium">
                                       {profile.childrenDetails || 'Tem filhos'}
                                     </span>
                                   </>
@@ -1550,7 +1550,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 space-y-3">
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 flex items-center justify-center font-bold text-xs border border-sky-200 dark:border-sky-800">
+                              <div className="w-7 h-7 rounded-lg bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 flex items-center justify-center font-bold text-xs border border-teal-200 dark:border-teal-800">
                                 <Target className="w-4 h-4" />
                               </div>
                               <div>
@@ -1567,7 +1567,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                 {match.scoreBreakdown?.totalScore ?? match.score}
                                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400"> / 100 pts</span>
                               </span>
-                              <span className="block text-[10px] font-bold text-sky-700 dark:text-sky-400">
+                              <span className="block text-[10px] font-bold text-teal-700 dark:text-teal-400">
                                 {match.score}% Compatível
                               </span>
                             </div>
@@ -1577,12 +1577,12 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                           <div className="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden flex shadow-inner">
                             <div
                               style={{ width: `${((match.scoreBreakdown?.ageGroupScore ?? 0) / 100) * 100}%` }}
-                              className="bg-indigo-500 h-full transition-all"
+                              className="bg-teal-500 h-full transition-all"
                               title={`Faixa Etária: ${match.scoreBreakdown?.ageGroupScore ?? 0}/30 pts`}
                             />
                             <div
                               style={{ width: `${((match.scoreBreakdown?.reasonsScore ?? 0) / 100) * 100}%` }}
-                              className="bg-sky-500 h-full transition-all"
+                              className="bg-teal-500 h-full transition-all"
                               title={`Motivos do Atendimento: ${match.scoreBreakdown?.reasonsScore ?? 0}/30 pts`}
                             />
                             <div
@@ -1601,7 +1601,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
                               <div className="flex items-center gap-1.5 mb-1">
-                                <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                                <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
                                 <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-tight">Faixa Etária</span>
                               </div>
                               <div className="flex items-baseline justify-between">
@@ -1609,13 +1609,13 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                   {match.scoreBreakdown?.ageGroupScore ?? 0}
                                   <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">/30</span>
                                 </span>
-                                <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded">30%</span>
+                                <span className="text-[10px] font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 rounded">30%</span>
                               </div>
                             </div>
 
                             <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
                               <div className="flex items-center gap-1.5 mb-1">
-                                <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
+                                <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
                                 <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-tight">Motivos</span>
                               </div>
                               <div className="flex items-baseline justify-between">
@@ -1623,7 +1623,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                   {match.scoreBreakdown?.reasonsScore ?? 0}
                                   <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">/30</span>
                                 </span>
-                                <span className="text-[10px] font-bold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 rounded">30%</span>
+                                <span className="text-[10px] font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 rounded">30%</span>
                               </div>
                             </div>
 
@@ -1658,14 +1658,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         </div>
 
                         {/* Match Highlights Badge Area */}
-                        <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 space-y-2">
-                          <span className="text-[11px] font-bold text-sky-950 uppercase tracking-wider block">
+                        <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100 space-y-2">
+                          <span className="text-[11px] font-bold text-teal-950 uppercase tracking-wider block">
                             Por que este perfil combina com você:
                           </span>
-                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-sky-900">
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-teal-900">
                             {match.matchHighlights.map((hl, i) => (
                               <li key={i} className="flex items-center gap-1.5">
-                                <Check className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                                <Check className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                                 <span>{hl}</span>
                               </li>
                             ))}
@@ -1673,7 +1673,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
                           {/* Especializações Clínicas que deram match */}
                           {match.matchedSpecializations && match.matchedSpecializations.length > 0 && (
-                            <div className="pt-2 border-t border-sky-200/60 flex items-center gap-1.5 flex-wrap">
+                            <div className="pt-2 border-t border-teal-200/60 flex items-center gap-1.5 flex-wrap">
                               <span className="text-[11px] font-bold text-emerald-950 flex items-center gap-1">
                                 <Award className="w-3.5 h-3.5 text-emerald-600" />
                                 Especializações Afins:
@@ -1691,15 +1691,15 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
                           {/* Formações Acadêmicas que qualificam para a demanda */}
                           {match.matchedFormations && match.matchedFormations.length > 0 && (
-                            <div className="pt-1.5 border-t border-sky-200/60 flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[11px] font-bold text-indigo-950 flex items-center gap-1">
-                                <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
+                            <div className="pt-1.5 border-t border-teal-200/60 flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[11px] font-bold text-teal-950 flex items-center gap-1">
+                                <GraduationCap className="w-3.5 h-3.5 text-teal-600" />
                                 Formações Acadêmicas Qualificadas:
                               </span>
                               {match.matchedFormations.map(form => (
                                 <span
                                   key={form}
-                                  className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-950 border border-indigo-300 shadow-2xs"
+                                  className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs"
                                 >
                                   {form}
                                 </span>
@@ -1709,15 +1709,15 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
                           {/* Tags de Experiência Clínica que deram match */}
                           {match.matchedClinicalTags && match.matchedClinicalTags.length > 0 && (
-                            <div className="pt-1.5 border-t border-sky-200/60 flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[11px] font-bold text-sky-950 flex items-center gap-1">
-                                <Sparkles className="w-3 h-3 text-sky-600" />
+                            <div className="pt-1.5 border-t border-teal-200/60 flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[11px] font-bold text-teal-950 flex items-center gap-1">
+                                <Sparkles className="w-3 h-3 text-teal-600" />
                                 Foco Clínico Sintonizado:
                               </span>
                               {match.matchedClinicalTags.map(ct => (
                                 <span
                                   key={ct}
-                                  className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs"
+                                  className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs"
                                 >
                                   {ct}
                                 </span>
@@ -1752,7 +1752,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                                     key={reason}
                                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                                       isShared
-                                        ? 'bg-sky-100 text-sky-900 font-semibold border border-sky-200'
+                                        ? 'bg-teal-100 text-teal-900 font-semibold border border-teal-200'
                                         : 'bg-slate-100 text-slate-700 border border-slate-200'
                                     }`}
                                   >
@@ -1791,7 +1791,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setSelectedInviteMatch(match)}
-                          className="w-full py-2.5 px-4 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                          className="w-full py-2.5 px-4 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                         >
                           <MessageSquare className="w-4 h-4" />
                           <span>Acolher & Convidar</span>
@@ -1821,9 +1821,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
             <button
               type="button"
               onClick={() => setIsPreviewModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/80 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 text-sky-900 dark:text-sky-200 text-xs font-bold transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/80 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 text-teal-900 dark:text-teal-200 text-xs font-bold transition-colors shrink-0 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              <Eye className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
               <span>Visualizar Perfil</span>
             </button>
           </div>
@@ -1837,13 +1837,13 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 
           <form onSubmit={handleSaveProfile} className="space-y-6">
             {/* Seção Nova de Matching: Vivência Pessoal e Tags */}
-            <div className="p-5 rounded-2xl bg-sky-50/60 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-800 space-y-4">
-              <div className="border-b border-sky-200/60 dark:border-sky-800/80 pb-2">
-                <h3 className="text-sm font-bold text-sky-950 dark:text-sky-200 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+            <div className="p-5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-800 space-y-4">
+              <div className="border-b border-teal-200/60 dark:border-teal-800/80 pb-2">
+                <h3 className="text-sm font-bold text-teal-950 dark:text-teal-200 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                   Critérios de Afinidade & Vivência Pessoal (Motor de Matching)
                 </h3>
-                <p className="text-xs text-sky-800/80 dark:text-sky-300/80 mt-0.5">
+                <p className="text-xs text-teal-800/80 dark:text-teal-300/80 mt-0.5">
                   Estes dados permitem conectar você a pacientes com objetivos físicos, clínicos e rotinas compatíveis.
                 </p>
               </div>
@@ -1856,7 +1856,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   <select
                     value={profAgeGroup}
                     onChange={e => setProfAgeGroup(e.target.value as AgeGroup)}
-                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                   >
                     {(Object.keys(AGE_GROUP_LABELS) as AgeGroup[]).map(ag => (
                       <option key={ag} value={ag}>
@@ -1877,7 +1877,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     value={profApproximateAge}
                     onChange={e => setProfApproximateAge(e.target.value)}
                     placeholder="Ex: 44"
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
 
@@ -1888,7 +1888,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   <select
                     value={profMaritalStatus}
                     onChange={e => setProfMaritalStatus(e.target.value as MaritalStatus)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                   >
                     {(Object.keys(MARITAL_STATUS_LABELS) as MaritalStatus[]).map(ms => (
                       <option key={ms} value={ms}>
@@ -1908,7 +1908,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       onClick={() => setProfHasChildren(true)}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
                         profHasChildren
-                          ? 'bg-sky-700 text-white border-sky-700'
+                          ? 'bg-teal-700 text-white border-teal-700'
                           : 'bg-white text-slate-700 border-slate-200'
                       }`}
                     >
@@ -1919,7 +1919,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       onClick={() => setProfHasChildren(false)}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
                         !profHasChildren
-                          ? 'bg-sky-700 text-white border-sky-700'
+                          ? 'bg-teal-700 text-white border-teal-700'
                           : 'bg-white text-slate-700 border-slate-200'
                       }`}
                     >
@@ -1930,15 +1930,15 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               </div>
 
               {/* Multi-seleção de Tags de Experiência Clínica */}
-              <div className="p-4 bg-white rounded-xl border border-sky-200/80 space-y-2.5">
+              <div className="p-4 bg-white rounded-xl border border-teal-200/80 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-sky-700" />
+                    <Sparkles className="w-4 h-4 text-teal-700" />
                     <label className="text-xs font-bold text-slate-900">
                       Experiência Clínica Principal (ex: Dor Lombar, Ortopedia, Esportiva, Nutrição)
                     </label>
                   </div>
-                  <span className="text-[11px] font-semibold text-sky-800 bg-sky-100/70 border border-sky-200 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-teal-800 bg-teal-100/70 border border-teal-200 px-2 py-0.5 rounded-full">
                     {profClinicalTags.length} selecionada(s)
                   </span>
                 </div>
@@ -1956,12 +1956,12 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         onClick={() => toggleClinicalTag(tag)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
                           isSelected
-                            ? 'bg-sky-700 text-white border-sky-700 shadow-2xs font-semibold'
+                            ? 'bg-teal-700 text-white border-teal-700 shadow-2xs font-semibold'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                         }`}
                       >
                         <span>{tag}</span>
-                        {isSelected && <Check className="w-3 h-3 text-sky-200 shrink-0" />}
+                        {isSelected && <Check className="w-3 h-3 text-teal-200 shrink-0" />}
                       </button>
                     );
                   })}
@@ -1979,7 +1979,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       }
                     }}
                     placeholder="Adicionar outra tag clínica personalizada..."
-                    className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600 focus:bg-white"
+                    className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white"
                   />
                   <button
                     type="button"
@@ -2006,12 +2006,12 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         onClick={() => toggleAffinityTag(tag)}
                         className={`text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between border ${
                           isSelected
-                            ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
+                            ? 'bg-teal-700 text-white border-teal-700 font-semibold shadow-xs'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                         }`}
                       >
                         <span className="truncate">{tag}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-sky-200 shrink-0 ml-1" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-teal-200 shrink-0 ml-1" />}
                       </button>
                     );
                   })}
@@ -2027,7 +2027,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   value={welcomeIntro}
                   onChange={e => setWelcomeIntro(e.target.value)}
                   placeholder="Ex: Especialista em reabilitação ortopédica e retorno seguro ao esporte para corredores e praticantes de atividade física."
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -2049,7 +2049,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
                           ? meta.category === 'rehabilitation'
-                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600'
+                            ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600'
                             : 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-600'
                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
@@ -2076,7 +2076,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   value={registrationNumber}
                   onChange={e => setRegistrationNumber(e.target.value)}
                   placeholder={PROFESSIONAL_TYPES_CONFIG[selectedType].credentialPlaceholder}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                   {PROFESSIONAL_TYPES_CONFIG[selectedType].requiresCredential
@@ -2094,7 +2094,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   value={ministryOrChurch}
                   onChange={e => setMinistryOrChurch(e.target.value)}
                   placeholder="Ex: Studio Movimento & Fisio / Clínica Ortopédica"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -2109,7 +2109,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   onChange={e => setPhone(maskPhone(e.target.value))}
                   placeholder="(11) 98765-4321"
                   maxLength={15}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -2123,7 +2123,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                   max={1000}
                   value={hourlyRate}
                   onChange={e => setHourlyRate(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -2137,7 +2137,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 value={approachesText}
                 onChange={e => setApproachesText(e.target.value)}
                 placeholder="Ex: Fisioterapia Ortopédica, Pilates Clínico, Liberação Miofascial, Prescrição de Treino"
-                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
@@ -2145,12 +2145,12 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-indigo-700" />
+                  <GraduationCap className="w-4 h-4 text-teal-700" />
                   <label className="text-xs font-bold text-slate-800">
                     Formações Acadêmicas & Cursos Formativos (+ de 1)
                   </label>
                 </div>
-                <span className="text-[11px] font-semibold text-indigo-800 bg-indigo-100/80 border border-indigo-200 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold text-teal-800 bg-teal-100/80 border border-teal-200 px-2 py-0.5 rounded-full">
                   {profFormations.length} cadastrada(s)
                 </span>
               </div>
@@ -2163,14 +2163,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 {profFormations.map(f => (
                   <span
                     key={f}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-lg"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-teal-50 text-teal-900 border border-teal-200 rounded-lg"
                   >
-                    <GraduationCap className="w-3 h-3 text-indigo-600 shrink-0" />
+                    <GraduationCap className="w-3 h-3 text-teal-600 shrink-0" />
                     <span>{f}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveFormation(f)}
-                      className="text-indigo-400 hover:text-indigo-700 hover:bg-indigo-100 rounded p-0.5 transition-colors"
+                      className="text-teal-400 hover:text-teal-700 hover:bg-teal-100 rounded p-0.5 transition-colors"
                       title="Remover formação"
                     >
                       <X className="w-3 h-3" />
@@ -2194,13 +2194,13 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                         onClick={() => toggleFormation(f)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
                           isSelected
-                            ? 'bg-indigo-700 text-white border-indigo-700 shadow-2xs font-semibold'
+                            ? 'bg-teal-700 text-white border-teal-700 shadow-2xs font-semibold'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-100/80'
                         }`}
                       >
                         <span>{f}</span>
                         {isSelected ? (
-                          <Check className="w-3 h-3 text-indigo-200 shrink-0" />
+                          <Check className="w-3 h-3 text-teal-200 shrink-0" />
                         ) : (
                           <Plus className="w-3 h-3 text-slate-400 shrink-0" />
                         )}
@@ -2223,7 +2223,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                     }
                   }}
                   placeholder="Adicionar outra formação (ex: Pós-Graduação em Fisioterapia Esportiva)..."
-                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-600"
+                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600"
                 />
                 <button
                   type="button"
@@ -2340,7 +2340,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
                 value={bio}
                 onChange={e => setBio(e.target.value)}
                 placeholder="Escreva sobre sua formação acadêmica, experiência clínica ou esportiva e metodologia de atendimento..."
-                className="w-full p-3 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-600 leading-relaxed font-sans"
+                className="w-full p-3 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-teal-600 leading-relaxed font-sans"
               />
             </div>
 
@@ -2348,14 +2348,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsPreviewModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-teal-800 dark:text-teal-200 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 rounded-lg transition-colors cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                <Eye className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                 <span>Visualizar Perfil</span>
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs transition-colors"
+                className="px-5 py-2.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs transition-colors"
               >
                 Salvar Alterações e Tags do Perfil
               </button>

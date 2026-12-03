@@ -130,7 +130,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
         date: formattedDate,
         mood: e.mood,
         label: MOOD_LEVELS_CONFIG[e.mood]?.label || '',
-        color: MOOD_LEVELS_CONFIG[e.mood]?.color || '#0284c7',
+        color: MOOD_LEVELS_CONFIG[e.mood]?.color || '#0f766e',
         feelings: e.feelings || [],
         factors: e.factors || [],
         note: e.note || '',
@@ -186,7 +186,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                 {data.feelings.map((f: string, i: number) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 text-[10px] font-medium"
+                    className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 text-[10px] font-medium"
                   >
                     {f}
                   </span>
@@ -239,7 +239,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Bem-Estar Médio
             </span>
-            <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -287,7 +287,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Sensação Top
             </span>
-            <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
@@ -311,7 +311,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                   ? 'Evolução do Bem-Estar & Recuperação'
                   : 'Distribuição dos Níveis de Bem-Estar'}
               </h3>
-              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300">
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300">
                 recharts
               </span>
             </div>
@@ -328,7 +328,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                 onClick={() => setChartView('trend')}
                 className={`px-3 py-1 rounded-lg transition-colors flex items-center gap-1.5 ${
                   chartView === 'trend'
-                    ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -340,7 +340,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                 onClick={() => setChartView('distribution')}
                 className={`px-3 py-1 rounded-lg transition-colors flex items-center gap-1.5 ${
                   chartView === 'distribution'
-                    ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-xs'
+                    ? 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -403,8 +403,8 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
               >
                 <defs>
                   <linearGradient id="moodGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#0f766e" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#0d9488" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -439,7 +439,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                 <Area
                   type="monotone"
                   dataKey="mood"
-                  stroke="#0284c7"
+                  stroke="#0f766e"
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#moodGradient)"
@@ -452,7 +452,7 @@ export const MoodTrendsChart: React.FC<MoodTrendsChartProps> = ({
                         cx={cx}
                         cy={cy}
                         r={5}
-                        fill={config?.color || '#0284c7'}
+                        fill={config?.color || '#0f766e'}
                         stroke="#ffffff"
                         strokeWidth={2}
                         className="cursor-pointer hover:r-7 transition-all"

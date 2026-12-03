@@ -37,7 +37,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         {isDark ? (
           <Sun className="w-4 h-4 text-amber-400 animate-in fade-in zoom-in-75 duration-200" />
         ) : (
-          <Moon className="w-4 h-4 text-indigo-600 animate-in fade-in zoom-in-75 duration-200" />
+          <Moon className="w-4 h-4 text-teal-600 animate-in fade-in zoom-in-75 duration-200" />
         )}
       </div>
 

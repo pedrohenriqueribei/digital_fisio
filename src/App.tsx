@@ -805,7 +805,7 @@ const MainApp: React.FC = () => {
               <li>
                 <button
                   onClick={() => handleNavigateTab('contact')}
-                  className="hover:text-sky-700 dark:hover:text-sky-400 font-semibold text-slate-700 dark:text-slate-300 transition-colors text-left"
+                  className="hover:text-teal-700 dark:hover:text-teal-400 font-semibold text-slate-700 dark:text-slate-300 transition-colors text-left"
                 >
                   Fale Conosco (Suporte & Contato)
                 </button>
@@ -835,7 +835,7 @@ const MainApp: React.FC = () => {
           <div className="flex items-center gap-4 text-slate-400 dark:text-slate-500">
             <button
               onClick={() => handleNavigateTab('contact')}
-              className="hover:text-sky-700 dark:hover:text-sky-400 text-slate-600 dark:text-slate-300 transition-colors"
+              className="hover:text-teal-700 dark:hover:text-teal-400 text-slate-600 dark:text-slate-300 transition-colors"
             >
               Fale Conosco
             </button>

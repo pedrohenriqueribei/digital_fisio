@@ -170,7 +170,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const getBadgeIcon = () => {
     return careCategory === 'wellness' ? (
-      <Dumbbell className="w-3.5 h-3.5 text-sky-700" />
+      <Dumbbell className="w-3.5 h-3.5 text-teal-700" />
     ) : (
       <Activity className="w-3.5 h-3.5 text-teal-700" />
     );
@@ -190,7 +190,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 className="w-14 h-16 rounded-xl object-cover object-top border border-slate-200 dark:border-slate-700 shadow-2xs shrink-0"
               />
             ) : (
-              <div className="w-14 h-16 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-['Lora',Georgia,serif] font-bold flex items-center justify-center text-lg shrink-0">
+              <div className="w-14 h-16 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-['Outfit',sans-serif] font-bold flex items-center justify-center text-lg shrink-0">
                 {psychologist.name.charAt(0)}
               </div>
             )}
@@ -217,8 +217,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>{psychologist.city || 'Atendimento Online'}</span>
               </div>
               {psychologist.ministryOrChurch && (
-                <div className="text-[11px] text-sky-800 dark:text-sky-300 flex items-center gap-1 mt-0.5">
-                  <Building2 className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                <div className="text-[11px] text-teal-800 dark:text-teal-300 flex items-center gap-1 mt-0.5">
+                  <Building2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                   <span>{psychologist.ministryOrChurch}</span>
                 </div>
               )}

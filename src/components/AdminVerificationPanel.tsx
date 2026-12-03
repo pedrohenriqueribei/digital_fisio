@@ -124,7 +124,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
           )}
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-sky-700 dark:text-sky-400" />
+              <ShieldCheck className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               <h1 className="text-xl font-bold text-slate-900 dark:text-white">
                 Verificação & Homologação Profissional
               </h1>
@@ -204,7 +204,7 @@ export const AdminVerificationPanel: React.FC<AdminVerificationPanelProps> = ({ 
                     <div className="flex flex-wrap items-center gap-3 text-xs pt-1 text-slate-700 dark:text-slate-300">
                       {(item.crp || item.registrationNumber) && (
                         <span className="inline-flex items-center gap-1 font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
-                          <FileCheck className="w-3.5 h-3.5 text-sky-600" />
+                          <FileCheck className="w-3.5 h-3.5 text-teal-600" />
                           {item.crp || item.registrationNumber}
                         </span>
                       )}

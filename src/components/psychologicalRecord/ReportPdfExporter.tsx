@@ -107,13 +107,13 @@ ${record.professional.registration}
         {/* Controls Header (Hidden during print) */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-4 bg-slate-900 text-white print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-400/30">
+            <div className="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center border border-teal-400/30">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base font-bold flex items-center gap-2">
                 Exportar Relatório / Laudo em PDF
-                <span className="text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 px-2 py-0.5 rounded-full">
                   COFFITO / Conselhos de Saúde
                 </span>
               </h3>
@@ -134,7 +134,7 @@ ${record.professional.registration}
             </button>
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir / Gerar PDF</span>
@@ -157,7 +157,7 @@ ${record.professional.registration}
             <select
               value={reportType}
               onChange={e => setReportType(e.target.value as any)}
-              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
             >
               <option value="relatorio_acompanhamento">Relatório Clínico e Funcional de Acompanhamento</option>
               <option value="laudo_psicologico">Laudo Funcional / Fisioterapêutico Completo</option>
@@ -173,7 +173,7 @@ ${record.professional.registration}
               type="text"
               value={destinationPurpose}
               onChange={e => setDestinationPurpose(e.target.value)}
-              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-sky-600"
+              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-teal-600"
               placeholder="Ex: Para fins de perícia, encaminhamento médico, etc."
             />
           </div>
@@ -216,14 +216,14 @@ ${record.professional.registration}
                 <strong>Profissão:</strong> {record.identification.profession || 'Não declarada'}
               </div>
               {record.isMinor && record.legalGuardian && (
-                <div className="md:col-span-2 text-sky-950 bg-sky-50 p-2 rounded border border-sky-200">
+                <div className="md:col-span-2 text-teal-950 bg-teal-50 p-2 rounded border border-teal-200">
                   <strong>Responsável Legal (Menor de 18 anos):</strong> {record.legalGuardian.name} (
                   {record.legalGuardian.relationship}) · CPF: {record.legalGuardian.cpf}
                 </div>
               )}
               <div className="md:col-span-2">
                 <strong>Autor(a) / Profissional Responsável:</strong> {record.professional.name} ·{' '}
-                <span className="font-semibold text-sky-900">{record.professional.registration}</span>
+                <span className="font-semibold text-teal-900">{record.professional.registration}</span>
               </div>
               <div className="md:col-span-2">
                 <strong>Finalidade do Documento:</strong> {destinationPurpose}
@@ -324,7 +324,7 @@ ${record.professional.registration}
             </button>
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-xs transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-xs transition-colors"
             >
               <Printer className="w-4 h-4" />
               Imprimir / Salvar PDF

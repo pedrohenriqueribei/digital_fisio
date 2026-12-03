@@ -136,8 +136,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <>
                 <button
                   onClick={() => setActiveTab('agenda')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'agenda' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'agenda' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <Calendar className="w-4 h-4 shrink-0" />
@@ -145,17 +145,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('matching')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'matching' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'matching' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
-                  <Sparkles className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                  <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                   <span>Pacientes Sugeridos</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('availability')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'availability' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'availability' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <Clock className="w-4 h-4 shrink-0" />
@@ -163,8 +163,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('records')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'records' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'records' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <FileText className="w-4 h-4 shrink-0" />
@@ -172,11 +172,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('forms')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'forms' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'forms' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
-                  <FileText className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                  <FileText className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                   <span>Formulários</span>
                   {unreadFormsCount > 0 && (
                     <span className="px-1.5 py-0.2 bg-amber-400 text-slate-900 rounded-full text-[10px] font-black shrink-0">
@@ -186,8 +186,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('profile')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'profile' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'profile' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <UserIcon className="w-4 h-4 shrink-0" />
@@ -198,8 +198,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <>
                 <button
                   onClick={() => setActiveTab('catalog')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'catalog' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'catalog' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <Search className="w-4 h-4 shrink-0" />
@@ -207,8 +207,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('appointments')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'appointments' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'appointments' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <Calendar className="w-4 h-4 shrink-0" />
@@ -216,8 +216,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('patient_forms')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'patient_forms' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'patient_forms' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <FileText className="w-4 h-4 shrink-0" />
@@ -225,8 +225,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('patient_records')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'patient_records' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'patient_records' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <Shield className="w-4 h-4 shrink-0" />
@@ -234,17 +234,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('mood_tracker')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'mood_tracker' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'mood_tracker' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
-                  <Smile className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                  <Smile className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                   <span>Diário de Recuperação</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('profile')}
-                  className={`flex items-center gap-1.5 hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    activeTab === 'profile' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'profile' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                   }`}
                 >
                   <UserIcon className="w-4 h-4 shrink-0" />
@@ -257,32 +257,32 @@ export const Navbar: React.FC<NavbarProps> = ({
             <>
               <button
                 onClick={() => setActiveTab('home')}
-                className={`hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                  activeTab === 'home' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                className={`hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                  activeTab === 'home' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                 }`}
               >
                 Início
               </button>
               <button
                 onClick={() => setActiveTab('catalog')}
-                className={`hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                  activeTab === 'catalog' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                className={`hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                  activeTab === 'catalog' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                 }`}
               >
                 Especialistas Disponíveis
               </button>
               <button
                 onClick={() => setActiveTab('ethics')}
-                className={`hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                  activeTab === 'ethics' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                className={`hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                  activeTab === 'ethics' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                 }`}
               >
                 Ética & Princípios
               </button>
               <button
                 onClick={() => setActiveTab('contact')}
-                className={`hover:text-sky-700 dark:hover:text-sky-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                  activeTab === 'contact' ? 'border-sky-700 dark:border-sky-400 text-sky-800 dark:text-sky-300 font-semibold' : 'border-transparent'
+                className={`hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                  activeTab === 'contact' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
                 }`}
               >
                 Fale Conosco
@@ -335,7 +335,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-semibold flex items-center justify-center text-xs">
+                  <div className="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-semibold flex items-center justify-center text-xs">
                     {user.name.charAt(0)}
                   </div>
                 )}
@@ -356,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{user.name}</p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-sky-800 dark:text-sky-400">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-teal-800 dark:text-teal-400">
                         {isProf ? getProfessionalDisplayRole() : 'Paciente'}
                       </span>
                       {firebaseUser && (
@@ -376,27 +376,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-all ${
                         activeTab === 'profile'
-                          ? 'bg-sky-700 text-white shadow-xs'
-                          : 'text-slate-800 dark:text-slate-100 bg-sky-50/80 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 border border-sky-200/80 dark:border-sky-800/80'
+                          ? 'bg-teal-700 text-white shadow-xs'
+                          : 'text-slate-800 dark:text-slate-100 bg-teal-50/80 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 border border-teal-200/80 dark:border-teal-800/80'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                          activeTab === 'profile' ? 'bg-white/20 text-white' : 'bg-sky-600 text-white shadow-2xs'
+                          activeTab === 'profile' ? 'bg-white/20 text-white' : 'bg-teal-600 text-white shadow-2xs'
                         }`}>
                           <UserIcon className="w-4 h-4" />
                         </div>
                         <div className="text-left">
                           <span className="block leading-tight">Meu Perfil</span>
                           <span className={`text-[10px] font-normal block ${
-                            activeTab === 'profile' ? 'text-sky-100' : 'text-slate-500 dark:text-slate-400'
+                            activeTab === 'profile' ? 'text-teal-100' : 'text-slate-500 dark:text-slate-400'
                           }`}>
                             Ver e editar dados
                           </span>
                         </div>
                       </div>
                       <span className={`text-[11px] font-semibold ${
-                        activeTab === 'profile' ? 'text-white' : 'text-sky-700 dark:text-sky-400'
+                        activeTab === 'profile' ? 'text-white' : 'text-teal-700 dark:text-teal-400'
                       }`}>
                         Acessar →
                       </span>
@@ -430,20 +430,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-xl transition-all mt-1 ${
                           activeTab === 'clinic-unit'
-                            ? 'bg-sky-700 text-white shadow-xs'
+                            ? 'bg-teal-700 text-white shadow-xs'
                             : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                            activeTab === 'clinic-unit' ? 'bg-white/20 text-white' : 'bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300'
+                            activeTab === 'clinic-unit' ? 'bg-white/20 text-white' : 'bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300'
                           }`}>
                             <Building2 className="w-3.5 h-3.5" />
                           </div>
                           <span>Unidade Clínica</span>
                         </div>
                         {user.clinicUnitId && (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" title="Unidade vinculada" />
+                          <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            Vinculada
+                          </span>
                         )}
                       </button>
                     )}
@@ -456,13 +458,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-xl transition-all mt-1 ${
                           activeTab === 'admin'
-                            ? 'bg-amber-600 text-white shadow-xs'
-                            : 'text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50'
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'text-slate-800 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800/70 hover:bg-teal-50 dark:hover:bg-teal-950/50'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                            activeTab === 'admin' ? 'bg-white/20 text-white' : 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300'
+                            activeTab === 'admin' ? 'bg-white/20 text-white' : 'bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300'
                           }`}>
                             <Shield className="w-3.5 h-3.5" />
                           </div>
@@ -494,7 +496,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xs transition-colors whitespace-nowrap"
                 title="Acessar com sua conta existente"
               >
-                <LogIn className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+                <LogIn className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                 <span>Fazer Login</span>
               </button>
 
@@ -502,7 +504,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="relative" ref={registerDropdownRef}>
                 <button
                   onClick={() => setRegisterMenuOpen(!registerMenuOpen)}
-                  className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 rounded-xl shadow-xs transition-colors whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors whitespace-nowrap"
                   aria-expanded={registerMenuOpen}
                   aria-haspopup="true"
                 >
@@ -524,17 +526,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setRegisterMenuOpen(false);
                         onOpenRegister('patient');
                       }}
-                      className="w-full text-left px-4 py-3 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors flex items-start gap-3 group"
+                      className="w-full text-left px-4 py-3 hover:bg-teal-50 dark:hover:bg-slate-800 transition-colors flex items-start gap-3 group"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-sky-700 group-hover:text-white transition-colors">
+                      <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-teal-700 group-hover:text-white transition-colors">
                         <Heart className="w-4 h-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-800 dark:group-hover:text-sky-400">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-teal-800 dark:group-hover:text-teal-400">
                             Como Paciente
                           </span>
-                          <span className="text-[9px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 px-1.5 py-0.2 rounded-full">
+                          <span className="text-[9px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-1.5 py-0.2 rounded-full">
                             Acolhimento
                           </span>
                         </div>
@@ -625,9 +627,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   setMobileSearchNonce(n => n + 1);
                 }}
-                className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left text-xs font-medium text-slate-500 dark:text-slate-400 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left text-xs font-medium text-slate-500 dark:text-slate-400 hover:border-teal-400 dark:hover:border-teal-500 transition-colors cursor-pointer"
               >
-                <Search className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                <Search className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
                 <span className="truncate">Buscar profissionais, artigos ou painel...</span>
               </button>
 
@@ -642,14 +644,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 font-bold flex items-center justify-center text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 font-bold flex items-center justify-center text-sm shrink-0">
                       {user.name.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{user.name}</p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
-                    <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                    <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                       {isProf ? getProfessionalDisplayRole() : 'Paciente'}
                     </span>
                   </div>
@@ -670,7 +672,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'agenda' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'agenda' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Minha Agenda
@@ -681,7 +683,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'matching' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'matching' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Pacientes Sugeridos
@@ -692,7 +694,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'availability' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'availability' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Disponibilidade
@@ -703,7 +705,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'records' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'records' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Prontuários & Registros
@@ -714,7 +716,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center justify-between ${
-                      activeTab === 'forms' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'forms' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span>Formulários Clínicos</span>
@@ -730,10 +732,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
-                      activeTab === 'profile' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'profile' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <UserIcon className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <UserIcon className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span>Meu Perfil</span>
                   </button>
                   {onViewPublicProfile && (
@@ -754,10 +756,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
-                      activeTab === 'clinic-unit' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'clinic-unit' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <Building2 className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <Building2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span>Unidade Clínica</span>
                   </button>
                 </>
@@ -769,7 +771,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'catalog' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'catalog' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Encontrar Especialistas
@@ -780,7 +782,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'appointments' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'appointments' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Minhas Consultas
@@ -791,10 +793,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
-                      activeTab === 'mood_tracker' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'mood_tracker' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <Smile className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <Smile className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Diário de Recuperação</span>
                   </button>
                   <button
@@ -803,7 +805,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'patient_forms' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'patient_forms' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Meus Questionários
@@ -814,7 +816,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                      activeTab === 'patient_records' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'patient_records' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     Orientações de Cuidado
@@ -825,10 +827,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
-                      activeTab === 'profile' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      activeTab === 'profile' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <UserIcon className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                    <UserIcon className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                     <span>Meu Perfil</span>
                   </button>
                 </>
@@ -841,7 +843,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                    activeTab === 'home' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    activeTab === 'home' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   Início
@@ -852,7 +854,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                    activeTab === 'catalog' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    activeTab === 'catalog' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   Especialistas Disponíveis
@@ -863,7 +865,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                    activeTab === 'ethics' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    activeTab === 'ethics' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   Ética, Sigilo & Princípios
@@ -874,7 +876,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
-                    activeTab === 'contact' ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    activeTab === 'contact' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   Fale Conosco
@@ -919,7 +921,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors"
               >
-                <LogIn className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+                <LogIn className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <span>Entrar / Fazer Login</span>
               </button>
               <button
@@ -927,7 +929,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenRegister('patient');
                 }}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors shadow-xs"
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors shadow-xs"
               >
                 <Heart className="w-4 h-4" />
                 <span>Cadastrar como Paciente</span>

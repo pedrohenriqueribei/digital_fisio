@@ -46,9 +46,9 @@ const MILESTONE_CATEGORIES: Record<
 > = {
   alliance: {
     label: 'Vínculo & TCLE',
-    color: 'text-indigo-700',
-    bg: 'bg-indigo-50',
-    border: 'border-indigo-200',
+    color: 'text-teal-700',
+    bg: 'bg-teal-50',
+    border: 'border-teal-200',
     icon: '🤝',
   },
   symptom_reduction: {
@@ -60,9 +60,9 @@ const MILESTONE_CATEGORIES: Record<
   },
   insight: {
     label: 'Educação em Dor & Movimento',
-    color: 'text-sky-700',
-    bg: 'bg-sky-50',
-    border: 'border-sky-200',
+    color: 'text-teal-700',
+    bg: 'bg-teal-50',
+    border: 'border-teal-200',
     icon: '💡',
   },
   behavioral: {
@@ -74,9 +74,9 @@ const MILESTONE_CATEGORIES: Record<
   },
   autonomy: {
     label: 'Autonomia & Resiliência',
-    color: 'text-purple-700',
-    bg: 'bg-purple-50',
-    border: 'border-purple-200',
+    color: 'text-emerald-700',
+    bg: 'bg-emerald-50',
+    border: 'border-emerald-200',
     icon: '🧭',
   },
   discharge: {
@@ -239,7 +239,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
       .attr('x2', '100%')
       .attr('y2', '0%');
 
-    lineGradient.append('stop').attr('offset', '0%').attr('stop-color', '#0284c7');
+    lineGradient.append('stop').attr('offset', '0%').attr('stop-color', '#0f766e');
     lineGradient.append('stop').attr('offset', '50%').attr('stop-color', '#0d9488');
     lineGradient.append('stop').attr('offset', '100%').attr('stop-color', '#10b981');
 
@@ -281,7 +281,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
       .attr('y', yScale(3.5))
       .attr('width', innerWidth)
       .attr('height', yScale(2.5) - yScale(3.5))
-      .attr('fill', '#f0f9ff')
+      .attr('fill', '#f0fdfa')
       .attr('opacity', 0.5);
 
     // Zone 3: Atenção / Vulnerabilidade (Scores 1 to 2.5)
@@ -384,7 +384,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
       .attr('class', 'crosshair')
       .attr('y1', 0)
       .attr('y2', innerHeight)
-      .attr('stroke', '#0284c7')
+      .attr('stroke', '#0f766e')
       .attr('stroke-width', 1.5)
       .attr('stroke-dasharray', '3,3')
       .style('opacity', 0)
@@ -483,7 +483,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
       const mainCircle = nodeGroup
         .append('circle')
         .attr('r', isMilestone ? 6.5 : 5)
-        .attr('fill', isMilestone ? '#059669' : session.evolutionScore >= 4 ? '#0284c7' : '#475569')
+        .attr('fill', isMilestone ? '#059669' : session.evolutionScore >= 4 ? '#0f766e' : '#475569')
         .attr('stroke', '#ffffff')
         .attr('stroke-width', 2.5)
         .attr('filter', 'url(#journey-shadow)');
@@ -596,7 +596,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
       <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-700 text-white flex items-center justify-center font-bold text-2xl shadow-sm shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-teal-700 text-white flex items-center justify-center font-bold text-2xl shadow-sm shrink-0">
               <Compass className="w-7 h-7" />
             </div>
 
@@ -674,10 +674,10 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50/80 to-indigo-50/40 border border-sky-200/80">
-            <div className="flex items-center justify-between text-sky-800 text-xs font-semibold mb-1">
+          <div className="p-4 rounded-xl bg-gradient-to-br from-teal-50/80 to-teal-50/40 border border-teal-200/80">
+            <div className="flex items-center justify-between text-teal-800 text-xs font-semibold mb-1">
               <span>Progressão Longitudinal</span>
-              <TrendingUp className="w-4 h-4 text-sky-600" />
+              <TrendingUp className="w-4 h-4 text-teal-600" />
             </div>
             <div className="flex items-baseline gap-2">
               <span
@@ -691,7 +691,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
                 de {initialScore} p/ {latestScore}
               </span>
             </div>
-            <span className="text-[11px] text-sky-800/80 block mt-1">
+            <span className="text-[11px] text-teal-800/80 block mt-1">
               {deltaScore > 0
                 ? 'Curva ascendente favorável'
                 : deltaScore === 0
@@ -718,18 +718,18 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-gradient-to-br from-purple-50/80 to-pink-50/40 border border-purple-200/80">
-            <div className="flex items-center justify-between text-purple-800 text-xs font-semibold mb-1">
+          <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50/80 to-pink-50/40 border border-emerald-200/80">
+            <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold mb-1">
               <span>Sessões & Adesão</span>
-              <Calendar className="w-4 h-4 text-purple-600" />
+              <Calendar className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-purple-950 tabular-nums">
+              <span className="text-2xl font-bold text-emerald-950 tabular-nums">
                 {totalSessions}
               </span>
               <span className="text-xs font-medium text-slate-500">sessões registradas</span>
             </div>
-            <span className="text-[11px] text-purple-800/80 block mt-1">
+            <span className="text-[11px] text-emerald-800/80 block mt-1">
               Frequência {record.therapeuticPlan?.sessionFrequency || 'semanal'}
             </span>
           </div>
@@ -780,7 +780,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
                 onClick={() => setFilterMode('recent_5')}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
                   filterMode === 'recent_5'
-                    ? 'bg-white text-sky-900 shadow-2xs font-bold'
+                    ? 'bg-white text-teal-900 shadow-2xs font-bold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -821,7 +821,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
             <strong className="text-slate-800">Score 4-5:</strong> Melhora / Autonomia
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-sky-500 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-teal-500 inline-block" />
             <strong className="text-slate-800">Score 3:</strong> Estabilidade Clínica
           </span>
           <span className="flex items-center gap-1.5">
@@ -862,7 +862,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
               }}
             >
               <div className="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
-                <span className="font-bold text-sky-400 text-sm">
+                <span className="font-bold text-teal-400 text-sm">
                   Sessão #{hoveredPoint.session.sessionNumber}
                 </span>
                 <span className="text-[11px] text-slate-300 tabular-nums">
@@ -925,10 +925,10 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
 
       {/* Selected Session Inspector Card (if a node is clicked) */}
       {selectedSession && (
-        <div className="bg-gradient-to-r from-sky-50/70 via-white to-emerald-50/70 rounded-2xl border border-sky-200 p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+        <div className="bg-gradient-to-r from-teal-50/70 via-white to-emerald-50/70 rounded-2xl border border-teal-200 p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-teal-100 pb-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-700 text-white flex items-center justify-center font-bold text-base shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-base shadow-xs">
                 #{selectedSession.sessionNumber}
               </div>
               <div>
@@ -971,7 +971,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
                 {selectedSession.interventions || 'Condutas clínicas de avaliação e acompanhamento funcional.'}
               </p>
               {selectedSession.nextSessionTasks && (
-                <div className="pt-1.5 border-t border-slate-100 text-[11px] text-sky-800">
+                <div className="pt-1.5 border-t border-slate-100 text-[11px] text-teal-800">
                   <strong>Tarefa / Prescrição:</strong> {selectedSession.nextSessionTasks}
                 </div>
               )}
@@ -1085,7 +1085,7 @@ export const PatientJourneyD3Chart: React.FC<PatientJourneyD3ChartProps> = ({
         {record.therapeuticPlan?.goals && record.therapeuticPlan.goals.length > 0 && (
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Target className="w-4 h-4 text-sky-700" />
+              <Target className="w-4 h-4 text-teal-700" />
               Alinhamento com Objetivos do Plano Terapêutico
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">

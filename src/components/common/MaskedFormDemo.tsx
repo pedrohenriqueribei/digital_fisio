@@ -113,7 +113,7 @@ export const MaskedFormDemo: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Formatação Automática em Tempo Real (UX/UI)</span>
           </div>
@@ -140,7 +140,7 @@ export const MaskedFormDemo: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-sky-600" />
+              <Phone className="w-4 h-4 text-teal-600" />
               <span>1. Telefone (Fixo 8 dígitos ou Celular 9 dígitos)</span>
             </label>
             {phoneClean.length > 0 && (
@@ -148,7 +148,7 @@ export const MaskedFormDemo: React.FC = () => {
                 isPhoneComplete
                   ? isPhoneCell
                     ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
-                    : 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300'
+                    : 'bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300'
                   : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
               }`}>
                 {phoneClean.length === 11
@@ -172,7 +172,7 @@ export const MaskedFormDemo: React.FC = () => {
               className={`w-full px-4 py-3 text-sm font-mono bg-slate-50 dark:bg-slate-800/60 border rounded-2xl focus:outline-none focus:ring-2 transition-all ${
                 isPhoneComplete
                   ? 'border-emerald-500 focus:ring-emerald-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                  : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
               }`}
             />
             {isPhoneComplete && (
@@ -188,7 +188,7 @@ export const MaskedFormDemo: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <CreditCard className="w-4 h-4 text-indigo-600" />
+              <CreditCard className="w-4 h-4 text-teal-600" />
               <span>2. CPF (Cadastro de Pessoas Físicas)</span>
             </label>
             {isCpfLengthValid && (
@@ -215,7 +215,7 @@ export const MaskedFormDemo: React.FC = () => {
                   ? isCpfValid
                     ? 'border-emerald-500 focus:ring-emerald-400'
                     : 'border-red-500 focus:ring-red-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                  : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
               }`}
             />
             {isCpfLengthValid && isCpfValid && (
@@ -261,7 +261,7 @@ export const MaskedFormDemo: React.FC = () => {
                   ? isCnpjValid
                     ? 'border-emerald-500 focus:ring-emerald-400'
                     : 'border-red-500 focus:ring-red-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                  : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
               }`}
             />
             {isCnpjLengthValid && isCnpjValid && (
@@ -302,7 +302,7 @@ export const MaskedFormDemo: React.FC = () => {
               className={`w-full px-4 py-3 text-sm font-mono bg-slate-50 dark:bg-slate-800/60 border rounded-2xl focus:outline-none focus:ring-2 transition-all ${
                 isCepComplete
                   ? 'border-emerald-500 focus:ring-emerald-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-sky-600'
+                  : 'border-slate-200 dark:border-slate-700 focus:ring-teal-600'
               }`}
             />
             {isCepComplete && (
@@ -310,7 +310,7 @@ export const MaskedFormDemo: React.FC = () => {
             )}
           </div>
           {cepLoading && (
-            <p className="text-[11px] text-sky-600 animate-pulse">Buscando endereço via ViaCEP...</p>
+            <p className="text-[11px] text-teal-600 animate-pulse">Buscando endereço via ViaCEP...</p>
           )}
           {cepAddress && !cepLoading && (
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
@@ -327,7 +327,7 @@ export const MaskedFormDemo: React.FC = () => {
       <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
         <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
           <span className="flex items-center gap-1.5">
-            <Info className="w-4 h-4 text-sky-600" />
+            <Info className="w-4 h-4 text-teal-600" />
             Inspetor de Estado (Valores Formatados vs. Valores Limpos para API/Banco)
           </span>
         </div>
