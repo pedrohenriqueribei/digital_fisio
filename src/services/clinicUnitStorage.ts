@@ -1,4 +1,5 @@
 import { ClinicUnit, ClinicUnitPhoto } from '../types/clinicUnit';
+import { apiRequest } from './apiClient';
 import {
   db,
   isFirebaseConfigured,
@@ -15,8 +16,6 @@ import {
   deleteDoc,
 } from 'firebase/firestore';
 
-const STORAGE_KEY = 'digitalfisio_clinic_units_v1';
-const LEGACY_STORAGE_KEY = 'psiconnect_clinic_units_v1';
 const FIRESTORE_COLLECTION = 'clinicUnits';
 
 export const SAMPLE_CLINIC_PHOTOS: ClinicUnitPhoto[] = [
@@ -93,60 +92,44 @@ const REMOVED_SEED_UNIT_IDS = new Set([
 ]);
 
 class ClinicUnitStorageService {
-  private inMemoryCache: ClinicUnit[] | null = null;
+  private inMemoryCache: ClinicUnit[] = [];
 
   constructor() {
-    try {
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // ignore
+    if (!isFirebaseConfigured) {
+      this.fetchClinicUnitsFromFirestore().catch(() => {});
     }
   }
 
   public getClinicUnits(): ClinicUnit[] {
-    if (this.inMemoryCache) {
-      return this.inMemoryCache;
-    }
-
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((u: ClinicUnit) => !REMOVED_SEED_UNIT_IDS.has(u.id));
-          if (cleaned.length !== parsed.length) {
-            this.persistLocally(cleaned);
-          }
-          this.inMemoryCache = cleaned;
-          return cleaned;
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-
-    this.inMemoryCache = [];
     return this.inMemoryCache;
   }
 
   public getClinicUnitById(id: string): ClinicUnit | undefined {
-    const list = this.getClinicUnits();
-    return list.find(u => u.id === id);
+    return this.inMemoryCache.find(u => u.id === id);
   }
 
   public async fetchClinicUnitByIdFromFirestore(id: string): Promise<ClinicUnit | undefined> {
     const cached = this.getClinicUnitById(id);
     if (cached) return cached;
-    if (!isFirebaseConfigured || !db) return undefined;
+    if (!isFirebaseConfigured || !db) {
+      try {
+        const res = await apiRequest<{ unit: ClinicUnit }>(`/api/clinic-units/${encodeURIComponent(id)}`);
+        if (res?.unit) {
+          this.inMemoryCache = [res.unit, ...this.inMemoryCache.filter(u => u.id !== res.unit.id)];
+          return res.unit;
+        }
+      } catch {
+        return undefined;
+      }
+      return undefined;
+    }
+
     try {
       const snap = await getDoc(doc(db, FIRESTORE_COLLECTION, id));
       if (snap.exists()) {
         const unit = snap.data() as ClinicUnit;
         if (!REMOVED_SEED_UNIT_IDS.has(unit.id)) {
-          const current = this.getClinicUnits();
-          const updated = [unit, ...current.filter(u => u.id !== unit.id)];
-          this.inMemoryCache = updated;
-          this.persistLocally(updated);
+          this.inMemoryCache = [unit, ...this.inMemoryCache.filter(u => u.id !== unit.id)];
           return unit;
         }
       }
@@ -158,7 +141,15 @@ class ClinicUnitStorageService {
 
   public async fetchClinicUnitsFromFirestore(): Promise<ClinicUnit[]> {
     if (!isFirebaseConfigured || !db) {
-      return this.getClinicUnits();
+      try {
+        const res = await apiRequest<{ units: ClinicUnit[] }>('/api/clinic-units');
+        const list = Array.isArray(res?.units) ? res.units : [];
+        this.inMemoryCache = list;
+        return list;
+      } catch (err) {
+        console.error('Erro ao carregar unidades de clínica do MySQL:', err);
+        return this.inMemoryCache;
+      }
     }
     try {
       const colRef = collection(db, FIRESTORE_COLLECTION);
@@ -167,33 +158,18 @@ class ClinicUnitStorageService {
         .map(d => d.data() as ClinicUnit)
         .filter(u => !REMOVED_SEED_UNIT_IDS.has(u.id));
       this.inMemoryCache = remoteUnits;
-      this.persistLocally(remoteUnits);
       return remoteUnits;
     } catch {
-      return this.getClinicUnits();
+      return this.inMemoryCache;
     }
   }
 
   public async saveClinicUnit(unit: ClinicUnit): Promise<ClinicUnit> {
-    const list = this.getClinicUnits();
-    const existingIndex = list.findIndex(u => u.id === unit.id);
-    let updatedList: ClinicUnit[];
-
     const unitToSave: ClinicUnit = stripUndefinedDeep({
       ...unit,
       updatedAt: new Date().toISOString(),
       createdAt: unit.createdAt || new Date().toISOString(),
     });
-
-    if (existingIndex >= 0) {
-      updatedList = [...list];
-      updatedList[existingIndex] = unitToSave;
-    } else {
-      updatedList = [unitToSave, ...list];
-    }
-
-    this.inMemoryCache = updatedList;
-    this.persistLocally(updatedList);
 
     if (isFirebaseConfigured && db) {
       try {
@@ -202,17 +178,20 @@ class ClinicUnitStorageService {
       } catch (err) {
         handleFirestoreError(err, OperationType.WRITE, `${FIRESTORE_COLLECTION}/${unitToSave.id}`);
       }
+      this.inMemoryCache = [unitToSave, ...this.inMemoryCache.filter(u => u.id !== unitToSave.id)];
+      return unitToSave;
     }
 
-    return unitToSave;
+    const res = await apiRequest<{ unit: ClinicUnit }>('/api/clinic-units', {
+      method: 'POST',
+      body: JSON.stringify(unitToSave),
+    });
+    const persisted = res.unit || unitToSave;
+    this.inMemoryCache = [persisted, ...this.inMemoryCache.filter(u => u.id !== persisted.id)];
+    return persisted;
   }
 
   public async deleteClinicUnit(unitId: string): Promise<void> {
-    const list = this.getClinicUnits();
-    const updated = list.filter(u => u.id !== unitId);
-    this.inMemoryCache = updated;
-    this.persistLocally(updated);
-
     if (isFirebaseConfigured && db) {
       try {
         const docRef = doc(db, FIRESTORE_COLLECTION, unitId);
@@ -220,15 +199,14 @@ class ClinicUnitStorageService {
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `${FIRESTORE_COLLECTION}/${unitId}`);
       }
+      this.inMemoryCache = this.inMemoryCache.filter(u => u.id !== unitId);
+      return;
     }
-  }
 
-  private persistLocally(units: ClinicUnit[]) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
-    } catch {
-      // ignore quota errors
-    }
+    await apiRequest<{ deleted: boolean }>(`/api/clinic-units/${encodeURIComponent(unitId)}`, {
+      method: 'DELETE',
+    });
+    this.inMemoryCache = this.inMemoryCache.filter(u => u.id !== unitId);
   }
 }
 

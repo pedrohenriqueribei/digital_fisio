@@ -10,6 +10,7 @@ import {
 import { UserRole, isProfessionalRole } from '../types';
 import { recordSecurity } from './recordSecurity';
 import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
+import { apiRequest } from './apiClient';
 import {
   db,
   isFirebaseConfigured,
@@ -19,50 +20,28 @@ import {
 } from './firebase';
 import { doc, setDoc, collection, onSnapshot, query, where, Unsubscribe } from 'firebase/firestore';
 
-const STORAGE_KEY = 'digitalfisio_clinical_records_v1';
-const LEGACY_STORAGE_KEY = 'psiconnect_psychological_records_v1';
-
 class PsychologicalRecordStorageService {
   private recordsCache: PsychologicalRecord[] = [];
   private listeners: Set<(records: PsychologicalRecord[]) => void> = new Set();
   private unsub: Unsubscribe | null = null;
   private activeUid: string | null = null;
 
-  constructor() {
-    try {
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-      if (!isFirebaseConfigured) {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            this.recordsCache = parsed;
-          }
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  private persistLocally(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.recordsCache));
-    } catch {
-      // ignore
-    }
-  }
-
   public startAuthSync(uid: string, role: UserRole, isAdmin = false): void {
     if (!isFirebaseConfigured || !db) {
       this.activeUid = uid;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        this.recordsCache = raw ? (JSON.parse(raw) as PsychologicalRecord[]) : [];
-      } catch {
+      if (!isProfessionalRole(role) && !isAdmin) {
         this.recordsCache = [];
+        this.notifyListeners();
+        return;
       }
-      this.notifyListeners();
+      apiRequest<{ records: PsychologicalRecord[] }>('/api/psychological-records')
+        .then(res => {
+          this.recordsCache = Array.isArray(res.records) ? res.records : [];
+          this.notifyListeners();
+        })
+        .catch(err => {
+          console.error('Erro ao carregar prontuários clínicos do MySQL:', err);
+        });
       return;
     }
 
@@ -102,9 +81,7 @@ class PsychologicalRecordStorageService {
       this.unsub = null;
     }
     this.activeUid = null;
-    if (isFirebaseConfigured) {
-      this.recordsCache = [];
-    }
+    this.recordsCache = [];
     this.notifyListeners();
   }
 
@@ -134,7 +111,10 @@ class PsychologicalRecordStorageService {
 
   async syncRecordToFirestore(record: PsychologicalRecord): Promise<void> {
     if (!isFirebaseConfigured || !db) {
-      this.persistLocally();
+      await apiRequest<{ record: PsychologicalRecord }>('/api/psychological-records', {
+        method: 'POST',
+        body: JSON.stringify(stripUndefinedDeep(record)),
+      });
       return;
     }
     const path = `psychologicalRecords/${record.id}`;
@@ -143,6 +123,12 @@ class PsychologicalRecordStorageService {
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path);
     }
+  }
+
+  private persistRecordWithErrorLog(record: PsychologicalRecord): void {
+    this.syncRecordToFirestore(record).catch(err => {
+      console.error('Falha ao persistir prontuário clínico no MySQL:', err);
+    });
   }
 
   getAllRecords(): PsychologicalRecord[] {
@@ -203,8 +189,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = [newRecord, ...this.recordsCache.filter(r => r.id !== newRecord.id)];
     this.notifyListeners();
-
-    this.syncRecordToFirestore(newRecord).catch(() => {});
+    this.persistRecordWithErrorLog(newRecord);
 
     return { success: true, record: newRecord };
   }
@@ -236,8 +221,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updated.id ? updated : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updated).catch(() => {});
+    this.persistRecordWithErrorLog(updated);
 
     return updated;
   }
@@ -281,8 +265,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updatedRecord.id ? updatedRecord : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updatedRecord).catch(() => {});
+    this.persistRecordWithErrorLog(updatedRecord);
 
     return { success: true, session: newSession, record: updatedRecord };
   }
@@ -347,8 +330,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updatedRecord.id ? updatedRecord : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updatedRecord).catch(() => {});
+    this.persistRecordWithErrorLog(updatedRecord);
 
     return { success: true, session: newSession, record: updatedRecord };
   }
@@ -387,8 +369,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updated.id ? updated : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updated).catch(() => {});
+    this.persistRecordWithErrorLog(updated);
 
     return updated;
   }
@@ -426,8 +407,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updated.id ? updated : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updated).catch(() => {});
+    this.persistRecordWithErrorLog(updated);
 
     return updated;
   }
@@ -461,8 +441,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updated.id ? updated : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updated).catch(() => {});
+    this.persistRecordWithErrorLog(updated);
 
     return updated;
   }
@@ -487,8 +466,7 @@ class PsychologicalRecordStorageService {
 
     this.recordsCache = this.recordsCache.map(r => (r.id === updated.id ? updated : r));
     this.notifyListeners();
-
-    this.syncRecordToFirestore(updated).catch(() => {});
+    this.persistRecordWithErrorLog(updated);
   }
 }
 

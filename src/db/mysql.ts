@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
-import type { Pool, PoolOptions, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { Connection, Pool, PoolConnection, PoolOptions, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 export interface MysqlConnectionConfigSummary {
   host: string;
@@ -119,6 +119,31 @@ export async function executeMysql(
 }
 
 /**
+ * Runs multiple MySQL operations inside an atomic transaction with automatic rollback on failure.
+ */
+export async function withMysqlTransaction<T>(
+  fn: (conn: PoolConnection) => Promise<T>
+): Promise<T> {
+  const pool = getMysqlPool();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await fn(conn);
+    await conn.commit();
+    return result;
+  } catch (error) {
+    try {
+      await conn.rollback();
+    } catch (rollbackErr) {
+      console.error('MySQL rollback failed:', rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr));
+    }
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
+/**
  * On-demand MySQL connectivity probe (never returns secrets or raw stack traces).
  */
 export async function checkMysqlHealth(): Promise<MysqlHealthResult> {
@@ -155,8 +180,206 @@ export interface MysqlSchemaInitResult {
   tablesCount: number;
 }
 
+async function columnExists(connection: Connection, database: string, table: string, column: string): Promise<boolean> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1`,
+    [database, table, column]
+  );
+  return rows.length > 0;
+}
+
+async function indexExists(connection: Connection, database: string, table: string, indexName: string): Promise<boolean> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT 1 FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ? LIMIT 1`,
+    [database, table, indexName]
+  );
+  return rows.length > 0;
+}
+
+async function ensureColumn(
+  connection: Connection,
+  database: string,
+  table: string,
+  column: string,
+  alterSql: string
+): Promise<void> {
+  try {
+    const exists = await columnExists(connection, database, table, column);
+    if (!exists) {
+      await connection.query(alterSql);
+    }
+  } catch (err) {
+    console.warn(`Migration warning (${table}.${column}):`, err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function safeAlterQuery(connection: Connection, label: string, sql: string): Promise<void> {
+  try {
+    await connection.query(sql);
+  } catch (err) {
+    console.warn(`Migration query warning (${label}):`, err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function applyIncrementalMysqlMigrations(connection: Connection, database: string): Promise<void> {
+  // users
+  await ensureColumn(connection, database, 'users', 'password_hash', 'ALTER TABLE users ADD COLUMN password_hash VARCHAR(255) NULL');
+  await ensureColumn(connection, database, 'users', 'requested_role', 'ALTER TABLE users ADD COLUMN requested_role VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'users', 'is_admin', 'ALTER TABLE users ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'users', 'email_verified', 'ALTER TABLE users ADD COLUMN email_verified TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'users', 'crp', 'ALTER TABLE users ADD COLUMN crp VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'users', 'ministry_or_church', 'ALTER TABLE users ADD COLUMN ministry_or_church VARCHAR(120) NULL');
+  await ensureColumn(connection, database, 'users', 'approaches_json', 'ALTER TABLE users ADD COLUMN approaches_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'formations_json', 'ALTER TABLE users ADD COLUMN formations_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'specializations_json', 'ALTER TABLE users ADD COLUMN specializations_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'clinical_tags_json', 'ALTER TABLE users ADD COLUMN clinical_tags_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'default_meeting_type', "ALTER TABLE users ADD COLUMN default_meeting_type ENUM('native', 'external') NULL");
+  await ensureColumn(connection, database, 'users', 'external_meeting_url', 'ALTER TABLE users ADD COLUMN external_meeting_url VARCHAR(500) NULL');
+  await ensureColumn(connection, database, 'users', 'patient_profile_json', 'ALTER TABLE users ADD COLUMN patient_profile_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'professional_profile_json', 'ALTER TABLE users ADD COLUMN professional_profile_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'gallery_photos_json', 'ALTER TABLE users ADD COLUMN gallery_photos_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'professional_references_json', 'ALTER TABLE users ADD COLUMN professional_references_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'online_tools_json', 'ALTER TABLE users ADD COLUMN online_tools_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'custom_online_tools_json', 'ALTER TABLE users ADD COLUMN custom_online_tools_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'in_person_location_json', 'ALTER TABLE users ADD COLUMN in_person_location_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'verified_at', 'ALTER TABLE users ADD COLUMN verified_at VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'users', 'verified_by', 'ALTER TABLE users ADD COLUMN verified_by VARCHAR(128) NULL');
+  await ensureColumn(connection, database, 'users', 'verification_rejection_reason', 'ALTER TABLE users ADD COLUMN verification_rejection_reason VARCHAR(500) NULL');
+  await ensureColumn(connection, database, 'users', 'avatar', 'ALTER TABLE users ADD COLUMN avatar LONGTEXT NULL');
+  await safeAlterQuery(connection, 'users.avatar', 'ALTER TABLE users MODIFY COLUMN avatar LONGTEXT NULL');
+
+  // public_professionals
+  await ensureColumn(connection, database, 'public_professionals', 'crp', 'ALTER TABLE public_professionals ADD COLUMN crp VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'ministry_or_church', 'ALTER TABLE public_professionals ADD COLUMN ministry_or_church VARCHAR(120) NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'avatar', 'ALTER TABLE public_professionals ADD COLUMN avatar LONGTEXT NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'default_meeting_type', "ALTER TABLE public_professionals ADD COLUMN default_meeting_type ENUM('native', 'external') NULL");
+  await ensureColumn(connection, database, 'public_professionals', 'external_meeting_url', 'ALTER TABLE public_professionals ADD COLUMN external_meeting_url VARCHAR(500) NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'professional_profile_json', 'ALTER TABLE public_professionals ADD COLUMN professional_profile_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'gallery_photos_json', 'ALTER TABLE public_professionals ADD COLUMN gallery_photos_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'professional_references_json', 'ALTER TABLE public_professionals ADD COLUMN professional_references_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'online_tools_json', 'ALTER TABLE public_professionals ADD COLUMN online_tools_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'custom_online_tools_json', 'ALTER TABLE public_professionals ADD COLUMN custom_online_tools_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'in_person_location_json', 'ALTER TABLE public_professionals ADD COLUMN in_person_location_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'verified_at', 'ALTER TABLE public_professionals ADD COLUMN verified_at VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'joined_at', 'ALTER TABLE public_professionals ADD COLUMN joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP');
+  await safeAlterQuery(connection, 'public_professionals.avatar', 'ALTER TABLE public_professionals MODIFY COLUMN avatar LONGTEXT NULL');
+  await safeAlterQuery(connection, 'public_professionals.default_meeting_type', "ALTER TABLE public_professionals MODIFY COLUMN default_meeting_type ENUM('native', 'external') NULL");
+
+  // clinic_units
+  await ensureColumn(connection, database, 'clinic_units', 'legal_name', 'ALTER TABLE clinic_units ADD COLUMN legal_name VARCHAR(200) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'cnes_number', 'ALTER TABLE clinic_units ADD COLUMN cnes_number VARCHAR(32) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'technical_lead_name', 'ALTER TABLE clinic_units ADD COLUMN technical_lead_name VARCHAR(160) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'technical_lead_crp', 'ALTER TABLE clinic_units ADD COLUMN technical_lead_crp VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'landline_phone', 'ALTER TABLE clinic_units ADD COLUMN landline_phone VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'reception_whatsapp', 'ALTER TABLE clinic_units ADD COLUMN reception_whatsapp VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'institutional_email', 'ALTER TABLE clinic_units ADD COLUMN institutional_email VARCHAR(255) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'photos_json', 'ALTER TABLE clinic_units ADD COLUMN photos_json JSON NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'street', 'ALTER TABLE clinic_units ADD COLUMN street VARCHAR(160) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'number', 'ALTER TABLE clinic_units ADD COLUMN number VARCHAR(32) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'complement', 'ALTER TABLE clinic_units ADD COLUMN complement VARCHAR(120) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'neighborhood', 'ALTER TABLE clinic_units ADD COLUMN neighborhood VARCHAR(120) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'operating_hours', 'ALTER TABLE clinic_units ADD COLUMN operating_hours VARCHAR(200) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'accessibility_items_json', 'ALTER TABLE clinic_units ADD COLUMN accessibility_items_json JSON NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'service_types_json', 'ALTER TABLE clinic_units ADD COLUMN service_types_json JSON NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'guest_wifi_name', 'ALTER TABLE clinic_units ADD COLUMN guest_wifi_name VARCHAR(80) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'guest_wifi_note', 'ALTER TABLE clinic_units ADD COLUMN guest_wifi_note VARCHAR(300) NULL');
+  await ensureColumn(connection, database, 'clinic_units', 'updated_at', 'ALTER TABLE clinic_units ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+
+  // availability_slots
+  await ensureColumn(connection, database, 'availability_slots', 'start_date', 'ALTER TABLE availability_slots ADD COLUMN start_date VARCHAR(10) NULL');
+  await ensureColumn(connection, database, 'availability_slots', 'end_date', 'ALTER TABLE availability_slots ADD COLUMN end_date VARCHAR(10) NULL');
+  await ensureColumn(connection, database, 'availability_slots', 'is_social', 'ALTER TABLE availability_slots ADD COLUMN is_social TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'availability_slots', 'social_rate', 'ALTER TABLE availability_slots ADD COLUMN social_rate DECIMAL(10, 2) NULL');
+
+  // appointments
+  await ensureColumn(connection, database, 'appointments', 'patient_email', "ALTER TABLE appointments ADD COLUMN patient_email VARCHAR(255) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'appointments', 'patient_phone', 'ALTER TABLE appointments ADD COLUMN patient_phone VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'appointments', 'psychologist_avatar', 'ALTER TABLE appointments ADD COLUMN psychologist_avatar LONGTEXT NULL');
+  await ensureColumn(connection, database, 'appointments', 'psychologist_crp', 'ALTER TABLE appointments ADD COLUMN psychologist_crp VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'appointments', 'professional_type', 'ALTER TABLE appointments ADD COLUMN professional_type VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'appointments', 'care_category', "ALTER TABLE appointments ADD COLUMN care_category ENUM('rehabilitation', 'wellness') NULL");
+  await ensureColumn(connection, database, 'appointments', 'status', "ALTER TABLE appointments ADD COLUMN status ENUM('scheduled', 'in_progress', 'completed', 'cancelled', 'no_show') NOT NULL DEFAULT 'scheduled'");
+  await ensureColumn(connection, database, 'appointments', 'meeting_type', "ALTER TABLE appointments ADD COLUMN meeting_type ENUM('native', 'external') NOT NULL DEFAULT 'native'");
+  await ensureColumn(connection, database, 'appointments', 'meeting_url', 'ALTER TABLE appointments ADD COLUMN meeting_url VARCHAR(500) NULL');
+  await ensureColumn(connection, database, 'appointments', 'is_social', 'ALTER TABLE appointments ADD COLUMN is_social TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'appointments', 'social_rate', 'ALTER TABLE appointments ADD COLUMN social_rate DECIMAL(10, 2) NULL');
+  await safeAlterQuery(connection, 'appointments.status', "ALTER TABLE appointments MODIFY COLUMN status ENUM('scheduled', 'in_progress', 'completed', 'cancelled', 'no_show') NOT NULL DEFAULT 'scheduled'");
+  await safeAlterQuery(connection, 'appointments.meeting_type', "ALTER TABLE appointments MODIFY COLUMN meeting_type ENUM('native', 'external') NOT NULL DEFAULT 'native'");
+  if (!(await indexExists(connection, database, 'appointments', 'idx_apt_prof'))) {
+    await safeAlterQuery(connection, 'appointments.idx_apt_prof', 'ALTER TABLE appointments ADD INDEX idx_apt_prof (professional_id)');
+  }
+  if (await indexExists(connection, database, 'appointments', 'uq_prof_date_time')) {
+    await safeAlterQuery(connection, 'appointments.drop_uq_prof_date_time', 'ALTER TABLE appointments DROP INDEX uq_prof_date_time');
+  }
+  await ensureColumn(
+    connection,
+    database,
+    'appointments',
+    'active_slot_key',
+    "ALTER TABLE appointments ADD COLUMN active_slot_key VARCHAR(200) GENERATED ALWAYS AS (CASE WHEN status <> 'cancelled' THEN CONCAT(professional_id, '_', date_str, '_', start_time) ELSE NULL END) STORED"
+  );
+  if (!(await indexExists(connection, database, 'appointments', 'uq_active_slot_key'))) {
+    await safeAlterQuery(connection, 'appointments.uq_active_slot_key', 'ALTER TABLE appointments ADD UNIQUE KEY uq_active_slot_key (active_slot_key)');
+  }
+
+  // medical_records
+  await ensureColumn(connection, database, 'medical_records', 'patient_name', "ALTER TABLE medical_records ADD COLUMN patient_name VARCHAR(160) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'medical_records', 'professional_type', 'ALTER TABLE medical_records ADD COLUMN professional_type VARCHAR(64) NULL');
+  await ensureColumn(connection, database, 'medical_records', 'care_category', "ALTER TABLE medical_records ADD COLUMN care_category ENUM('rehabilitation', 'wellness') NULL");
+  await ensureColumn(connection, database, 'medical_records', 'session_date', "ALTER TABLE medical_records ADD COLUMN session_date VARCHAR(20) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'medical_records', 'chief_complaint', 'ALTER TABLE medical_records ADD COLUMN chief_complaint TEXT NULL');
+  await ensureColumn(connection, database, 'medical_records', 'clinical_evolution', 'ALTER TABLE medical_records ADD COLUMN clinical_evolution LONGTEXT NULL');
+  await ensureColumn(connection, database, 'medical_records', 'private_notes', 'ALTER TABLE medical_records ADD COLUMN private_notes LONGTEXT NULL');
+  await ensureColumn(connection, database, 'medical_records', 'recommendations', 'ALTER TABLE medical_records ADD COLUMN recommendations TEXT NULL');
+  await ensureColumn(connection, database, 'medical_records', 'encrypted_payload', 'ALTER TABLE medical_records ADD COLUMN encrypted_payload LONGTEXT NULL');
+  await safeAlterQuery(connection, 'medical_records.encrypted_payload', 'ALTER TABLE medical_records MODIFY COLUMN encrypted_payload LONGTEXT NULL');
+
+  // clinical_forms
+  await ensureColumn(connection, database, 'clinical_forms', 'professional_name', "ALTER TABLE clinical_forms ADD COLUMN professional_name VARCHAR(160) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'clinical_forms', 'status', "ALTER TABLE clinical_forms ADD COLUMN status ENUM('draft', 'published') NOT NULL DEFAULT 'draft'");
+  await ensureColumn(connection, database, 'clinical_forms', 'is_anonymous', 'ALTER TABLE clinical_forms ADD COLUMN is_anonymous TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'clinical_forms', 'allow_multiple_submissions', 'ALTER TABLE clinical_forms ADD COLUMN allow_multiple_submissions TINYINT(1) NOT NULL DEFAULT 1');
+  await ensureColumn(connection, database, 'clinical_forms', 'periodicity', "ALTER TABLE clinical_forms ADD COLUMN periodicity ENUM('weekly', 'biweekly', 'monthly', 'on_demand') NOT NULL DEFAULT 'on_demand'");
+  await ensureColumn(connection, database, 'clinical_forms', 'updated_at', 'ALTER TABLE clinical_forms ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+
+  // form_submissions
+  await ensureColumn(connection, database, 'form_submissions', 'form_title', "ALTER TABLE form_submissions ADD COLUMN form_title VARCHAR(200) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'form_submissions', 'dispatch_id', 'ALTER TABLE form_submissions ADD COLUMN dispatch_id VARCHAR(128) NULL');
+  await ensureColumn(connection, database, 'form_submissions', 'professional_id', "ALTER TABLE form_submissions ADD COLUMN professional_id VARCHAR(128) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'form_submissions', 'patient_id', "ALTER TABLE form_submissions ADD COLUMN patient_id VARCHAR(128) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'form_submissions', 'submitted_by_uid', "ALTER TABLE form_submissions ADD COLUMN submitted_by_uid VARCHAR(128) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'form_submissions', 'patient_name', "ALTER TABLE form_submissions ADD COLUMN patient_name VARCHAR(160) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'form_submissions', 'patient_email', 'ALTER TABLE form_submissions ADD COLUMN patient_email VARCHAR(255) NULL');
+  await ensureColumn(connection, database, 'form_submissions', 'read_at', 'ALTER TABLE form_submissions ADD COLUMN read_at DATETIME NULL');
+  await ensureColumn(connection, database, 'form_submissions', 'notes_from_professional', 'ALTER TABLE form_submissions ADD COLUMN notes_from_professional VARCHAR(1000) NULL');
+
+  // mood_entries
+  await ensureColumn(connection, database, 'mood_entries', 'entry_timestamp', "ALTER TABLE mood_entries ADD COLUMN entry_timestamp VARCHAR(40) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'mood_entries', 'energy_level_text', "ALTER TABLE mood_entries ADD COLUMN energy_level_text ENUM('low', 'moderate', 'high') NULL");
+  await ensureColumn(connection, database, 'mood_entries', 'feelings_json', 'ALTER TABLE mood_entries ADD COLUMN feelings_json JSON NULL');
+  await ensureColumn(connection, database, 'mood_entries', 'factors_json', 'ALTER TABLE mood_entries ADD COLUMN factors_json JSON NULL');
+  await ensureColumn(connection, database, 'mood_entries', 'updated_at', 'ALTER TABLE mood_entries ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+  if (!(await indexExists(connection, database, 'mood_entries', 'uq_mood_patient_date'))) {
+    await safeAlterQuery(connection, 'mood_entries.uq_mood_patient_date', 'ALTER TABLE mood_entries ADD UNIQUE KEY uq_mood_patient_date (patient_id, entry_date)');
+  }
+
+  // chat_messages
+  await ensureColumn(connection, database, 'chat_messages', 'sender_role', "ALTER TABLE chat_messages ADD COLUMN sender_role VARCHAR(64) NOT NULL DEFAULT 'patient'");
+
+  // testimonials
+  await ensureColumn(connection, database, 'testimonials', 'is_anonymous_initials', 'ALTER TABLE testimonials ADD COLUMN is_anonymous_initials TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'testimonials', 'care_type', 'ALTER TABLE testimonials ADD COLUMN care_type VARCHAR(100) NULL');
+
+  // contact_inquiries
+  await ensureColumn(connection, database, 'contact_inquiries', 'phone', 'ALTER TABLE contact_inquiries ADD COLUMN phone VARCHAR(40) NULL');
+  await ensureColumn(connection, database, 'contact_inquiries', 'protocol', "ALTER TABLE contact_inquiries ADD COLUMN protocol VARCHAR(40) NOT NULL DEFAULT ''");
+  await ensureColumn(connection, database, 'contact_inquiries', 'status', "ALTER TABLE contact_inquiries ADD COLUMN status ENUM('pending', 'in_progress', 'resolved') NOT NULL DEFAULT 'pending'");
+}
+
 /**
- * Applies src/db/schema.sql idempotently (CREATE TABLE IF NOT EXISTS).
+ * Applies src/db/schema.sql idempotently and migrates legacy columns/indexes.
  */
 export async function initializeMysqlSchema(): Promise<MysqlSchemaInitResult> {
   const options = resolveMysqlOptions();
@@ -179,6 +402,7 @@ export async function initializeMysqlSchema(): Promise<MysqlSchemaInitResult> {
 
   try {
     await connection.query(schemaSql);
+    await applyIncrementalMysqlMigrations(connection, database);
     const [tableRows] = await connection.query<RowDataPacket[]>('SHOW TABLES');
     return {
       database,

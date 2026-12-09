@@ -6,6 +6,7 @@ import {
 } from '../types/clinicalForm';
 import { UserRole, isProfessionalRole } from '../types';
 import { recordSecurity } from './recordSecurity';
+import { apiRequest } from './apiClient';
 import {
   db,
   auth,
@@ -26,29 +27,6 @@ import {
   where,
   Unsubscribe,
 } from 'firebase/firestore';
-
-const STORAGE_KEYS = {
-  FORMS: 'digitalfisio_clinical_forms_v1',
-  DISPATCHES: 'digitalfisio_form_dispatches_v1',
-  SUBMISSIONS: 'digitalfisio_form_submissions_v1',
-};
-
-function readLocal<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeLocal<T>(key: string, data: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {
-    // ignore quota errors
-  }
-}
 
 class ClinicalFormStorageService {
   private formsCache: ClinicalForm[] = [];
@@ -75,14 +53,21 @@ class ClinicalFormStorageService {
   public startAuthSync(uid: string, role: UserRole, isAdmin = false): void {
     if (!isFirebaseConfigured || !db) {
       this.activeUid = uid;
-      this.formsCache = readLocal<ClinicalForm[]>(STORAGE_KEYS.FORMS, []);
-      this.dispatchesCache = readLocal<FormDispatch[]>(STORAGE_KEYS.DISPATCHES, []);
-      const rawSubs = readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []);
-      Promise.all(rawSubs.map(s => this.hydrateSubmissionAnswers(s))).then(hydrated => {
-        this.submissionsCache = hydrated;
-        this.notify();
-      });
-      this.notify();
+      Promise.all([
+        apiRequest<{ forms: ClinicalForm[] }>('/api/clinical-forms'),
+        apiRequest<{ dispatches: FormDispatch[] }>('/api/form-dispatches'),
+        apiRequest<{ submissions: FormSubmission[] }>('/api/form-submissions'),
+      ])
+        .then(async ([formsRes, dispRes, subsRes]) => {
+          this.formsCache = Array.isArray(formsRes.forms) ? formsRes.forms : [];
+          this.dispatchesCache = Array.isArray(dispRes.dispatches) ? dispRes.dispatches : [];
+          const rawSubs = Array.isArray(subsRes.submissions) ? subsRes.submissions : [];
+          this.submissionsCache = await Promise.all(rawSubs.map(s => this.hydrateSubmissionAnswers(s)));
+          this.notify();
+        })
+        .catch(err => {
+          console.error('Erro ao carregar formulários clínicos do MySQL:', err);
+        });
       return;
     }
 
@@ -183,11 +168,9 @@ class ClinicalFormStorageService {
     });
     this.unsubs = [];
     this.activeUid = null;
-    if (isFirebaseConfigured) {
-      this.formsCache = [];
-      this.dispatchesCache = [];
-      this.submissionsCache = [];
-    }
+    this.formsCache = [];
+    this.dispatchesCache = [];
+    this.submissionsCache = [];
     this.notify();
   }
 
@@ -231,13 +214,19 @@ class ClinicalFormStorageService {
     const cached = this.getPublishedFormForPatient(formId);
     if (cached) return cached;
     if (!isFirebaseConfigured || !db) {
-      const localForms = readLocal<ClinicalForm[]>(STORAGE_KEYS.FORMS, []);
-      const found = localForms.find(f => f.id === formId && f.status === 'published');
-      if (found) {
-        this.formsCache = [found, ...this.formsCache.filter(f => f.id !== found.id)];
-        this.notify();
+      try {
+        const res = await apiRequest<{ form: ClinicalForm }>(
+          `/api/clinical-forms/public/${encodeURIComponent(formId)}`
+        );
+        if (res?.form && res.form.status === 'published') {
+          this.formsCache = [res.form, ...this.formsCache.filter(f => f.id !== res.form.id)];
+          this.notify();
+          return res.form;
+        }
+      } catch {
+        return undefined;
       }
-      return found;
+      return undefined;
     }
     try {
       const snap = await getDoc(doc(db, 'clinicalForms', formId));
@@ -262,12 +251,20 @@ class ClinicalFormStorageService {
       return form ? { form, dispatch: cachedDisp } : null;
     }
     if (!isFirebaseConfigured || !db) {
-      const localDisp = readLocal<FormDispatch[]>(STORAGE_KEYS.DISPATCHES, []).find(
-        d => d.shareToken === shareToken
-      );
-      if (!localDisp) return null;
-      const form = await this.fetchPublishedFormById(localDisp.formId);
-      return form ? { form, dispatch: localDisp } : null;
+      try {
+        const res = await apiRequest<{ dispatch: FormDispatch; form: ClinicalForm }>(
+          `/api/form-dispatches/token/${encodeURIComponent(shareToken)}`
+        );
+        if (res?.dispatch && res?.form) {
+          this.dispatchesCache = [res.dispatch, ...this.dispatchesCache.filter(d => d.id !== res.dispatch.id)];
+          this.formsCache = [res.form, ...this.formsCache.filter(f => f.id !== res.form.id)];
+          this.notify();
+          return { form: res.form, dispatch: res.dispatch };
+        }
+      } catch {
+        return null;
+      }
+      return null;
     }
     const uid = auth?.currentUser?.uid;
     if (!uid) return null;
@@ -294,25 +291,35 @@ class ClinicalFormStorageService {
       createdAt: form.createdAt || now,
     });
 
-    const index = this.formsCache.findIndex(f => f.id === updatedForm.id);
-    if (index >= 0) {
-      this.formsCache[index] = updatedForm;
-    } else {
-      this.formsCache.unshift(updatedForm);
-    }
-    this.notify();
-
     if (isFirebaseConfigured && db) {
+      const index = this.formsCache.findIndex(f => f.id === updatedForm.id);
+      if (index >= 0) {
+        this.formsCache[index] = updatedForm;
+      } else {
+        this.formsCache.unshift(updatedForm);
+      }
+      this.notify();
       try {
         await setDoc(doc(db, 'clinicalForms', updatedForm.id), updatedForm);
       } catch (err) {
         handleFirestoreError(err, OperationType.WRITE, `clinicalForms/${updatedForm.id}`);
       }
-    } else {
-      writeLocal(STORAGE_KEYS.FORMS, this.formsCache);
+      return updatedForm;
     }
 
-    return updatedForm;
+    const res = await apiRequest<{ form: ClinicalForm }>('/api/clinical-forms', {
+      method: 'POST',
+      body: JSON.stringify(updatedForm),
+    });
+    const persisted = res.form || updatedForm;
+    const index = this.formsCache.findIndex(f => f.id === persisted.id);
+    if (index >= 0) {
+      this.formsCache[index] = persisted;
+    } else {
+      this.formsCache.unshift(persisted);
+    }
+    this.notify();
+    return persisted;
   }
 
   async duplicateForm(formId: string, professionalId: string, professionalName: string): Promise<ClinicalForm> {
@@ -346,18 +353,22 @@ class ClinicalFormStorageService {
       throw new Error('Acesso negado: você só pode excluir formulários de sua autoria.');
     }
 
-    this.formsCache = this.formsCache.filter(f => f.id !== formId);
-    this.notify();
-
     if (isFirebaseConfigured && db) {
+      this.formsCache = this.formsCache.filter(f => f.id !== formId);
+      this.notify();
       try {
         await deleteDoc(doc(db, 'clinicalForms', formId));
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `clinicalForms/${formId}`);
       }
-    } else {
-      writeLocal(STORAGE_KEYS.FORMS, this.formsCache);
+      return;
     }
+
+    await apiRequest<{ deleted: boolean }>(`/api/clinical-forms/${encodeURIComponent(formId)}`, {
+      method: 'DELETE',
+    });
+    this.formsCache = this.formsCache.filter(f => f.id !== formId);
+    this.notify();
   }
 
   async dispatchForm(params: {
@@ -394,20 +405,25 @@ class ClinicalFormStorageService {
       shareToken,
     });
 
-    this.dispatchesCache.unshift(dispatch);
-    this.notify();
-
     if (isFirebaseConfigured && db) {
+      this.dispatchesCache.unshift(dispatch);
+      this.notify();
       try {
         await setDoc(doc(db, 'formDispatches', dispatch.id), dispatch);
       } catch (err) {
         handleFirestoreError(err, OperationType.WRITE, `formDispatches/${dispatch.id}`);
       }
-    } else {
-      writeLocal(STORAGE_KEYS.DISPATCHES, this.dispatchesCache);
+      return dispatch;
     }
 
-    return dispatch;
+    const res = await apiRequest<{ dispatch: FormDispatch }>('/api/form-dispatches', {
+      method: 'POST',
+      body: JSON.stringify(dispatch),
+    });
+    const persisted = res.dispatch || dispatch;
+    this.dispatchesCache.unshift(persisted);
+    this.notify();
+    return persisted;
   }
 
   getDispatchesByProfessional(professionalId: string): FormDispatch[] {
@@ -439,7 +455,7 @@ class ClinicalFormStorageService {
       throw new Error('Formulário não encontrado ou não está disponível para preenchimento.');
     }
 
-    const submitterUid = auth?.currentUser?.uid || params.patientId;
+    const submitterUid = auth?.currentUser?.uid || this.activeUid || params.patientId;
     const submittedAt = new Date().toISOString();
 
     const plainJson = JSON.stringify(params.answers);
@@ -450,7 +466,7 @@ class ClinicalFormStorageService {
     const isAnon = Boolean(form.isAnonymous);
     const submissionId = 'sub_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
 
-    const firestoreDoc: FormSubmission = stripUndefinedDeep({
+    const docPayload: FormSubmission = stripUndefinedDeep({
       id: submissionId,
       formId: form.id,
       formTitle: form.title,
@@ -466,50 +482,64 @@ class ClinicalFormStorageService {
     });
 
     const hydratedSubmission: FormSubmission = {
-      ...firestoreDoc,
+      ...docPayload,
       answers: params.answers,
     };
 
-    if (params.dispatchId) {
-      const dispatch = this.dispatchesCache.find(d => d.id === params.dispatchId);
-      if (dispatch) {
-        const updatedDispatch: FormDispatch = {
-          ...dispatch,
-          status: 'completed',
-          submissionCount: (dispatch.submissionCount || 0) + 1,
-          lastSubmittedAt: submittedAt,
-        };
-        this.dispatchesCache = this.dispatchesCache.map(d => (d.id === dispatch.id ? updatedDispatch : d));
-        if (isFirebaseConfigured && db) {
+    if (isFirebaseConfigured && db) {
+      if (params.dispatchId) {
+        const dispatch = this.dispatchesCache.find(d => d.id === params.dispatchId);
+        if (dispatch) {
+          const updatedDispatch: FormDispatch = {
+            ...dispatch,
+            status: 'completed',
+            submissionCount: (dispatch.submissionCount || 0) + 1,
+            lastSubmittedAt: submittedAt,
+          };
+          this.dispatchesCache = this.dispatchesCache.map(d => (d.id === dispatch.id ? updatedDispatch : d));
           try {
             await setDoc(doc(db, 'formDispatches', dispatch.id), stripUndefinedDeep(updatedDispatch), { merge: true });
           } catch (err) {
             handleFirestoreError(err, OperationType.UPDATE, `formDispatches/${dispatch.id}`);
           }
-        } else {
-          writeLocal(STORAGE_KEYS.DISPATCHES, this.dispatchesCache);
         }
       }
-    }
 
-    this.submissionsCache.unshift(hydratedSubmission);
-    this.notify();
-
-    if (isFirebaseConfigured && db) {
+      this.submissionsCache.unshift(hydratedSubmission);
+      this.notify();
       try {
-        await setDoc(doc(db, 'formSubmissions', firestoreDoc.id), firestoreDoc);
+        await setDoc(doc(db, 'formSubmissions', docPayload.id), docPayload);
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `formSubmissions/${firestoreDoc.id}`);
+        handleFirestoreError(err, OperationType.WRITE, `formSubmissions/${docPayload.id}`);
       }
-    } else {
-      const storedList = [
-        firestoreDoc,
-        ...readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []).filter(s => s.id !== firestoreDoc.id),
-      ];
-      writeLocal(STORAGE_KEYS.SUBMISSIONS, storedList);
+      return hydratedSubmission;
     }
 
-    return hydratedSubmission;
+    const res = await apiRequest<{ submission: FormSubmission }>('/api/form-submissions', {
+      method: 'POST',
+      body: JSON.stringify(docPayload),
+    });
+
+    if (params.dispatchId) {
+      this.dispatchesCache = this.dispatchesCache.map(d =>
+        d.id === params.dispatchId
+          ? {
+              ...d,
+              status: 'completed',
+              submissionCount: (d.submissionCount || 0) + 1,
+              lastSubmittedAt: submittedAt,
+            }
+          : d
+      );
+    }
+
+    const finalSub: FormSubmission = {
+      ...(res.submission || docPayload),
+      answers: params.answers,
+    };
+    this.submissionsCache.unshift(finalSub);
+    this.notify();
+    return finalSub;
   }
 
   getSubmissionsByProfessional(professionalId: string): FormSubmission[] {
@@ -557,10 +587,10 @@ class ClinicalFormStorageService {
           handleFirestoreError(err, OperationType.UPDATE, `formSubmissions/${sub.id}`);
         }
       } else {
-        const storedList = readLocal<FormSubmission[]>(STORAGE_KEYS.SUBMISSIONS, []).map(item =>
-          item.id === sub.id ? { ...item, isReadByProfessional: true, readAt } : item
+        await apiRequest<{ updated: boolean }>(
+          `/api/form-submissions/${encodeURIComponent(sub.id)}/read`,
+          { method: 'PATCH' }
         );
-        writeLocal(STORAGE_KEYS.SUBMISSIONS, storedList);
       }
     }
   }

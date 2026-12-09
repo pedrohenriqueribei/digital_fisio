@@ -4,6 +4,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkMysqlHealth, closeMysqlPool, initializeMysqlSchema } from './src/db/mysql.ts';
+import { registerApiRoutes } from './server/routes/api.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,7 +30,7 @@ async function startServer() {
   const app = express();
   const httpServer = createServer(app);
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -44,6 +45,8 @@ async function startServer() {
       if (!health.connected) {
         return res.status(503).json({
           connected: false,
+          host: health.host,
+          port: health.port,
           database: health.database,
           sslEnabled: health.sslEnabled,
           errorCode: health.errorCode || 'UNAVAILABLE',
@@ -51,6 +54,8 @@ async function startServer() {
       }
       return res.json({
         connected: true,
+        host: health.host,
+        port: health.port,
         database: health.database,
         version: health.version,
         tablesCount: health.tablesCount,
@@ -63,6 +68,8 @@ async function startServer() {
       });
     }
   });
+
+  registerApiRoutes(app);
 
   if (!isProd) {
     if (process.env.K_SERVICE && process.env.DISABLE_HMR === undefined) {
@@ -83,7 +90,7 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
-    app.get('/{*splat}', (_req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

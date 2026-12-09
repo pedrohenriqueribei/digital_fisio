@@ -1,5 +1,6 @@
 import { MoodEntry, MoodLevel, MoodConfig } from '../types/mood';
 import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
+import { apiRequest } from './apiClient';
 import {
   db,
   isFirebaseConfigured,
@@ -17,9 +18,6 @@ import {
   where,
   Unsubscribe,
 } from 'firebase/firestore';
-
-const STORAGE_KEY = 'digitalfisio_recovery_diary_v1';
-const LEGACY_STORAGE_KEY = 'psiconnect_mood_entries_v1';
 
 export const MOOD_LEVELS_CONFIG: Record<MoodLevel, MoodConfig> = {
   5: {
@@ -122,41 +120,17 @@ class MoodTrackerStorage {
   private unsub: Unsubscribe | null = null;
   private activeUid: string | null = null;
 
-  constructor() {
-    try {
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-      if (!isFirebaseConfigured) {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            this.entriesCache = parsed;
-          }
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  private persistLocally(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.entriesCache));
-    } catch {
-      // ignore
-    }
-  }
-
   public startAuthSync(uid: string): void {
     if (!isFirebaseConfigured || !db) {
       this.activeUid = uid;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        this.entriesCache = raw ? (JSON.parse(raw) as MoodEntry[]) : [];
-      } catch {
-        this.entriesCache = [];
-      }
-      this.notify();
+      apiRequest<{ entries: MoodEntry[] }>('/api/mood-entries')
+        .then(res => {
+          this.entriesCache = Array.isArray(res.entries) ? res.entries : [];
+          this.notify();
+        })
+        .catch(err => {
+          console.error('Erro ao carregar diário do MySQL:', err);
+        });
       return;
     }
 
@@ -187,9 +161,7 @@ class MoodTrackerStorage {
       this.unsub = null;
     }
     this.activeUid = null;
-    if (isFirebaseConfigured) {
-      this.entriesCache = [];
-    }
+    this.entriesCache = [];
     this.notify();
   }
 
@@ -257,13 +229,26 @@ class MoodTrackerStorage {
         handleFirestoreError(err, OperationType.WRITE, `moodEntries/${saved.id}`);
       });
     } else {
-      this.persistLocally();
+      apiRequest<{ entry: MoodEntry }>('/api/mood-entries', {
+        method: 'POST',
+        body: JSON.stringify(saved),
+      })
+        .then(res => {
+          if (res?.entry) {
+            this.entriesCache = this.entriesCache.map(e => (e.id === res.entry.id ? res.entry : e));
+            this.notify();
+          }
+        })
+        .catch(err => {
+          console.error('Erro ao salvar registro de bem-estar no MySQL:', err);
+        });
     }
 
     return saved;
   }
 
   public deleteEntry(id: string): void {
+    const previous = this.entriesCache;
     this.entriesCache = this.entriesCache.filter(e => e.id !== id);
     this.notify();
 
@@ -272,7 +257,13 @@ class MoodTrackerStorage {
         handleFirestoreError(err, OperationType.DELETE, `moodEntries/${id}`);
       });
     } else {
-      this.persistLocally();
+      apiRequest<{ deleted: boolean }>(`/api/mood-entries/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }).catch(err => {
+        console.error('Erro ao excluir registro do diário no MySQL:', err);
+        this.entriesCache = previous;
+        this.notify();
+      });
     }
   }
 

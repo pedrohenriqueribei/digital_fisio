@@ -12,6 +12,7 @@ import { storage } from '../services/storage';
 import { clinicalFormStorage } from '../services/clinicalFormStorage';
 import { psychologicalRecordStorage } from '../services/psychologicalRecordStorage';
 import { moodTrackerStorage } from '../services/moodTrackerStorage';
+import { apiRequest, setApiAuthToken } from '../services/apiClient';
 import {
   auth,
   db,
@@ -51,40 +52,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-const LOCAL_AUTH_STORAGE_KEY = 'digitalfisio_local_auth_v1';
-
-interface LocalCredentialEntry {
-  uid: string;
-  digest: string;
-}
-
-async function computeCredentialDigest(email: string, password: string): Promise<string> {
-  const normalized = `${email.trim().toLowerCase()}::${password}`;
-  if (typeof globalThis.crypto?.subtle !== 'undefined') {
-    const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
-    return Array.from(new Uint8Array(buf))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  return btoa(unescape(encodeURIComponent(normalized)));
-}
-
-function readLocalCredentials(): Record<string, LocalCredentialEntry> {
-  try {
-    const raw = localStorage.getItem(LOCAL_AUTH_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, LocalCredentialEntry>) : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveLocalCredentials(map: Record<string, LocalCredentialEntry>): void {
-  try {
-    localStorage.setItem(LOCAL_AUTH_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // ignore storage errors
-  }
-}
 
 function translateFirebaseAuthError(error: unknown): string {
   const code = (error as { code?: string })?.code || '';
@@ -155,16 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
-      const restored = storage.getCurrentUser();
-      if (restored) {
-        const adminFlag =
-          Boolean(restored.isAdmin) ||
-          restored.email?.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
-        setIsAdmin(adminFlag);
-        syncAllServicesForUser(restored, adminFlag);
-      }
-
-      const unsubscribeLocalStorage = storage.subscribe(() => {
+      const unsubscribeMysqlStorage = storage.subscribe(() => {
         const active = storage.getCurrentUser();
         if (!active) return;
         const latest = storage.getUsers().find(u => u.id === active.id);
@@ -178,7 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       return () => {
-        unsubscribeLocalStorage();
+        unsubscribeMysqlStorage();
       };
     }
 
@@ -261,7 +219,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         success: false,
         error:
-          'O login com Google exige a conexão com um projeto Firebase próprio do Digital Fisio. Utilize e-mail e senha no modo local.',
+          'O login com Google exige configuração OAuth Firebase. Utilize e-mail e senha conectados ao banco MySQL.',
       };
     }
     pendingGoogleRoleRef.current = preferredRole;
@@ -319,32 +277,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
     if (!isFirebaseConfigured || !auth) {
-      const normalizedEmail = email.trim().toLowerCase();
-      const creds = readLocalCredentials();
-      const entry = creds[normalizedEmail];
-      const digest = await computeCredentialDigest(normalizedEmail, password);
-      if (!entry || entry.digest !== digest) {
+      try {
+        const res = await apiRequest<{ user: User; token: string }>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        });
+        setApiAuthToken(res.token);
+        const adminFlag = Boolean(res.user.isAdmin);
+        setIsAdmin(adminFlag);
+        storage.setCurrentUser(res.user);
+        setUser(res.user);
+        syncAllServicesForUser(res.user, adminFlag);
+        return { success: true, user: res.user };
+      } catch (err) {
         return {
           success: false,
-          error: 'E-mail ou senha incorretos no ambiente local. Caso ainda não tenha conta, crie seu cadastro.',
+          error: err instanceof Error ? err.message : 'E-mail ou senha incorretos.',
         };
       }
-      const existing =
-        storage.getUserById(entry.uid) || storage.getLocalUserByEmail(normalizedEmail);
-      if (!existing) {
-        return {
-          success: false,
-          error: 'Conta não encontrada no armazenamento local.',
-        };
-      }
-      const adminFlag =
-        Boolean(existing.isAdmin) || normalizedEmail === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
-      const resolvedUser: User = { ...existing, isAdmin: adminFlag, emailVerified: true };
-      setIsAdmin(adminFlag);
-      storage.setCurrentUser(resolvedUser);
-      setUser(resolvedUser);
-      syncAllServicesForUser(resolvedUser, adminFlag);
-      return { success: true, user: resolvedUser };
     }
 
     try {
@@ -394,45 +344,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       : undefined;
 
     if (!isFirebaseConfigured || !auth) {
-      const creds = readLocalCredentials();
-      if (creds[normalizedEmail]) {
+      try {
+        const res = await apiRequest<{ user: User; token: string }>('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            ...rest,
+            email: normalizedEmail,
+            password,
+            role: desiredRole,
+            professionalType: mappedProfType,
+          }),
+        });
+        setApiAuthToken(res.token);
+        const adminFlag = Boolean(res.user.isAdmin);
+        setIsAdmin(adminFlag);
+        storage.setCurrentUser(res.user);
+        setUser(res.user);
+        syncAllServicesForUser(res.user, adminFlag);
+        return { success: true, user: res.user };
+      } catch (err) {
         return {
           success: false,
-          error: 'Este e-mail já está cadastrado neste navegador. Faça login para continuar.',
+          error: err instanceof Error ? err.message : 'Erro ao realizar cadastro no MySQL.',
         };
       }
-
-      const localUid = 'df_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
-      const adminFlag = normalizedEmail === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
-      const digest = await computeCredentialDigest(normalizedEmail, password);
-      creds[normalizedEmail] = { uid: localUid, digest };
-      saveLocalCredentials(creds);
-
-      const createdUser: User = {
-        ...rest,
-        id: localUid,
-        email: normalizedEmail,
-        role: requestedProf && mappedProfType ? mappedProfType : 'patient',
-        isAdmin: adminFlag,
-        emailVerified: true,
-        verificationStatus: requestedProf ? 'approved' : 'none',
-        ...(requestedProf && mappedProfType
-          ? {
-              requestedRole: mappedProfType,
-              professionalType: mappedProfType,
-              careCategory: resolveCareCategory(mappedProfType),
-              verifiedAt: new Date().toISOString(),
-            }
-          : {}),
-        joinedAt: new Date().toISOString(),
-      };
-
-      await storage.saveUserToFirestore(createdUser);
-      storage.setCurrentUser(createdUser);
-      setIsAdmin(adminFlag);
-      setUser(createdUser);
-      syncAllServicesForUser(createdUser, adminFlag);
-      return { success: true, user: createdUser };
     }
 
     try {
@@ -479,7 +414,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isFirebaseConfigured || !auth) {
       return {
         success: false,
-        error: 'Recuperação por e-mail requer conexão ativa com um servidor de autenticação.',
+        error: 'Recuperação por e-mail requer serviço SMTP configurado.',
       };
     }
     try {
@@ -531,6 +466,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // ignore
       }
     }
+    setApiAuthToken(null);
     stopAllServices();
     storage.setCurrentUser(null);
     setUser(null);

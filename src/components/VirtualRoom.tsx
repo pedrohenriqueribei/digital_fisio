@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { storage } from '../services/storage';
-import { db } from '../services/firebase';
+import { db, isFirebaseConfigured } from '../services/firebase';
+import { apiRequest } from '../services/apiClient';
 import { Appointment, ChatMessage, isProfessionalRole } from '../types';
 import defaultStudioAvatar from '../assets/images/clinic_telehealth_studio_1795294982620.jpg';
 import {
@@ -162,6 +163,103 @@ export const VirtualRoom: React.FC<VirtualRoomProps> = ({ appointment, onLeave }
             setRtcStatus('failed');
           }
         };
+
+        if (!isFirebaseConfigured || !db) {
+          let appliedCandidates = 0;
+          const pollSignal = async () => {
+            if (!active) return;
+            try {
+              const res = await apiRequest<{
+                session: {
+                  offer?: RTCSessionDescriptionInit;
+                  answer?: RTCSessionDescriptionInit;
+                  offerCandidates?: RTCIceCandidateInit[];
+                  answerCandidates?: RTCIceCandidateInit[];
+                } | null;
+              }>(`/api/call-sessions/${encodeURIComponent(appointment.id)}`);
+              const session = res.session;
+              if (!session) return;
+
+              if (isProfessional) {
+                if (!pc.currentRemoteDescription && session.answer) {
+                  setRtcStatus('connecting');
+                  await pc.setRemoteDescription(new RTCSessionDescription(session.answer));
+                }
+                const list = session.answerCandidates || [];
+                while (appliedCandidates < list.length) {
+                  const cand = list[appliedCandidates++];
+                  await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                }
+              } else {
+                if (!pc.currentRemoteDescription && session.offer) {
+                  setRtcStatus('connecting');
+                  await pc.setRemoteDescription(new RTCSessionDescription(session.offer));
+                  const answerDescription = await pc.createAnswer();
+                  await pc.setLocalDescription(answerDescription);
+                  await apiRequest(`/api/call-sessions/${encodeURIComponent(appointment.id)}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                      answer: {
+                        type: answerDescription.type,
+                        sdp: answerDescription.sdp,
+                      },
+                    }),
+                  });
+                }
+                const list = session.offerCandidates || [];
+                while (appliedCandidates < list.length) {
+                  const cand = list[appliedCandidates++];
+                  await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                }
+              }
+            } catch {
+              // ignore transient polling error
+            }
+          };
+
+          if (isProfessional) {
+            setRtcStatus('waiting');
+            pc.onicecandidate = event => {
+              if (event.candidate) {
+                apiRequest(`/api/call-sessions/${encodeURIComponent(appointment.id)}`, {
+                  method: 'PUT',
+                  body: JSON.stringify({ offerCandidate: event.candidate.toJSON() }),
+                }).catch(() => {});
+              }
+            };
+            const offerDescription = await pc.createOffer({
+              offerToReceiveAudio: true,
+              offerToReceiveVideo: true,
+            });
+            await pc.setLocalDescription(offerDescription);
+            await apiRequest(`/api/call-sessions/${encodeURIComponent(appointment.id)}`, {
+              method: 'PUT',
+              body: JSON.stringify({
+                offer: {
+                  type: offerDescription.type,
+                  sdp: offerDescription.sdp,
+                },
+              }),
+            });
+          } else {
+            setRtcStatus('waiting');
+            pc.onicecandidate = event => {
+              if (event.candidate) {
+                apiRequest(`/api/call-sessions/${encodeURIComponent(appointment.id)}`, {
+                  method: 'PUT',
+                  body: JSON.stringify({ answerCandidate: event.candidate.toJSON() }),
+                }).catch(() => {});
+              }
+            };
+          }
+
+          await pollSignal();
+          const pollTimer = setInterval(() => {
+            pollSignal();
+          }, 2000);
+          unsubs.push(() => clearInterval(pollTimer));
+          return;
+        }
 
         const callDocRef = doc(db, 'callSessions', appointment.id);
         const offerCandidatesCol = collection(callDocRef, 'offerCandidates');
