@@ -99,3 +99,83 @@ export function addLocalDaysYYYYMMDD(days: number, from: Date = new Date()): str
   return getLocalDateYYYYMMDD(copy);
 }
 
+/**
+ * Faz o parse de uma string 'YYYY-MM-DD' para Date local ao meio-dia (12:00),
+ * evitando desvios de fuso horário ou horário de verão (DST).
+ */
+export function parseLocalYYYYMMDD(dateStr?: string | null): Date | null {
+  if (!dateStr) return null;
+  const match = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const dt = new Date(year, month - 1, day, 12, 0, 0);
+  if (
+    isNaN(dt.getTime()) ||
+    dt.getFullYear() !== year ||
+    dt.getMonth() !== month - 1 ||
+    dt.getDate() !== day
+  ) {
+    return null;
+  }
+  return dt;
+}
+
+/**
+ * Calcula quantos dias reais do calendário dentro do intervalo [startDateStr, endDateStr]
+ * correspondem aos dias da semana selecionados (0 = Domingo .. 6 = Sábado).
+ */
+export function getPeriodDayStats(
+  startDateStr: string,
+  endDateStr: string,
+  selectedDays: number[]
+): {
+  totalMatchingDays: number;
+  occurrencesByDay: Record<number, number>;
+  activeWeekdaysInPeriod: number[];
+} {
+  const occurrencesByDay: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const start = parseLocalYYYYMMDD(startDateStr);
+  const end = parseLocalYYYYMMDD(endDateStr);
+  if (!start || !end || start > end || selectedDays.length === 0) {
+    return { totalMatchingDays: 0, occurrencesByDay, activeWeekdaysInPeriod: [] };
+  }
+
+  const selectedSet = new Set(selectedDays);
+  let totalMatchingDays = 0;
+
+  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 12, 0, 0);
+  while (cursor <= end) {
+    const dow = cursor.getDay();
+    if (selectedSet.has(dow)) {
+      occurrencesByDay[dow] = (occurrencesByDay[dow] || 0) + 1;
+      totalMatchingDays++;
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  const activeWeekdaysInPeriod = selectedDays.filter(d => (occurrencesByDay[d] || 0) > 0);
+  return { totalMatchingDays, occurrencesByDay, activeWeekdaysInPeriod };
+}
+
+/**
+ * Retorna o total de vagas reais (datas disponíveis) representadas por um registro de disponibilidade.
+ * Slots por período contam todas as ocorrências do dia da semana entre startDate e endDate;
+ * slots semanais contínuos representam 1 horário recorrente.
+ */
+export function countSlotVagas(slot: {
+  dayOfWeek: number;
+  startDate?: string;
+  endDate?: string;
+}): number {
+  if (slot.startDate && slot.endDate) {
+    const { totalMatchingDays } = getPeriodDayStats(
+      slot.startDate,
+      slot.endDate,
+      [slot.dayOfWeek]
+    );
+    return totalMatchingDays;
+  }
+  return 1;
+}

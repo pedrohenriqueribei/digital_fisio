@@ -30,7 +30,7 @@ import { PsychologicalRecord } from '../types/psychologicalRecord';
 import { psychologicalRecordStorage } from '../services/psychologicalRecordStorage';
 import { clinicalFormStorage } from '../services/clinicalFormStorage';
 import { maskPhone, formatDateBR } from '../utils/maskUtils';
-import { getLocalDateYYYYMMDD } from '../utils/dateUtils';
+import { getLocalDateYYYYMMDD, countSlotVagas } from '../utils/dateUtils';
 import {
   getRecommendedPatientsForProfessional,
   PROFESSIONAL_AFFINITY_TAGS,
@@ -510,8 +510,12 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   const todayApts = appointments.filter(a => a.date === todayStr && a.status === 'scheduled');
   const uniquePatients = new Set(appointments.map(a => a.patientId)).size;
   const userSlots = user ? storage.getAvailabilitySlots(user.id) : [];
-  const activeSlots = userSlots.filter(s => s.isActive).length;
-  const activeSocialSlots = userSlots.filter(s => s.isActive && s.isSocial).length;
+  const activeSlots = userSlots
+    .filter(s => s.isActive)
+    .reduce((sum, s) => sum + countSlotVagas(s), 0);
+  const activeSocialSlots = userSlots
+    .filter(s => s.isActive && s.isSocial)
+    .reduce((sum, s) => sum + countSlotVagas(s), 0);
 
   // Filtered appointments
   const filteredAppointments = appointments.filter(a => {

@@ -18,7 +18,13 @@ import {
   AlertCircle,
   Timer
 } from 'lucide-react';
-import { formatDateBR, getLocalDateYYYYMMDD, addLocalDaysYYYYMMDD } from '../utils/dateUtils';
+import {
+  formatDateBR,
+  getLocalDateYYYYMMDD,
+  addLocalDaysYYYYMMDD,
+  getPeriodDayStats,
+  countSlotVagas,
+} from '../utils/dateUtils';
 
 interface DurationShortcut {
   label: string;
@@ -210,6 +216,12 @@ export const AvailabilityManager: React.FC = () => {
   });
 
   const allBatchSessions = [...primaryBatchSessions, ...additionalBatchSessions];
+  const activeBatchSessions = allBatchSessions.filter(
+    s => !deselectedSessionIds.includes(s.id)
+  );
+  const periodDayStats = getPeriodDayStats(periodStartDate, periodEndDate, selectedDays);
+  const totalPeriodDays = periodDayStats.totalMatchingDays;
+  const totalPeriodVagas = totalPeriodDays * activeBatchSessions.length;
 
   // Feedback states
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -242,6 +254,7 @@ export const AvailabilityManager: React.FC = () => {
 
   // Preset day selections
   const handleSelectWeekdays = () => setSelectedDays([1, 2, 3, 4, 5]);
+  const handleSelectMonToSat = () => setSelectedDays([1, 2, 3, 4, 5, 6]);
   const handleSelectAllDays = () => setSelectedDays([0, 1, 2, 3, 4, 5, 6]);
   const handleSelectWeekend = () => setSelectedDays([0, 6]);
   const handleClearDays = () => setSelectedDays([]);
@@ -325,9 +338,15 @@ export const AvailabilityManager: React.FC = () => {
       return;
     }
 
-    const activeSessions = allBatchSessions.filter(
-      s => !deselectedSessionIds.includes(s.id)
-    );
+    if (periodDayStats.totalMatchingDays === 0) {
+      showFeedback(
+        'error',
+        'Nenhuma data dentro do período selecionado corresponde aos dias da semana marcados.'
+      );
+      return;
+    }
+
+    const activeSessions = activeBatchSessions;
 
     if (activeSessions.length === 0) {
       showFeedback(
@@ -337,11 +356,11 @@ export const AvailabilityManager: React.FC = () => {
       return;
     }
 
-    // Construct slot payloads for each day and each batch session
+    // Construct slot payloads for each active weekday in the period and each batch session
     const newSlotsToCreate: Omit<AvailabilitySlot, 'id'>[] = [];
-    let duplicateCount = 0;
+    let duplicateVagasCount = 0;
 
-    for (const day of selectedDays) {
+    for (const day of periodDayStats.activeWeekdaysInPeriod) {
       for (const session of activeSessions) {
         // Check if an identical slot already exists
         const exists = slots.some(
@@ -353,7 +372,7 @@ export const AvailabilityManager: React.FC = () => {
         );
 
         if (exists) {
-          duplicateCount++;
+          duplicateVagasCount += periodDayStats.occurrencesByDay[day] || 1;
           continue;
         }
 
@@ -379,11 +398,15 @@ export const AvailabilityManager: React.FC = () => {
     storage.addAvailabilitySlotsBatch(newSlotsToCreate);
     refreshSlots();
 
+    const launchedVagasCount = newSlotsToCreate.reduce(
+      (sum, s) => sum + countSlotVagas(s),
+      0
+    );
     const socialNote = periodIsSocial ? ' com atendimento social ativado' : '';
     showFeedback(
       'success',
-      `Sucesso! ${newSlotsToCreate.length} vaga(s) lançada(s) em lote (${activeSessions.length} sessões/dia) para o período de ${formatDateBR(periodStartDate)} até ${formatDateBR(periodEndDate)}${socialNote}.${
-        duplicateCount > 0 ? ` (${duplicateCount} já existentes foram ignoradas)` : ''
+      `Sucesso! ${launchedVagasCount} vaga(s) lançada(s) em lote (${totalPeriodDays} dias × ${activeSessions.length} sessões/dia) para o período de ${formatDateBR(periodStartDate)} até ${formatDateBR(periodEndDate)}${socialNote}.${
+        duplicateVagasCount > 0 ? ` (${duplicateVagasCount} vaga(s) já existentes foram ignoradas)` : ''
       }`
     );
   };
@@ -454,9 +477,12 @@ export const AvailabilityManager: React.FC = () => {
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }
 
-  // Count social slots
-  const socialSlotsCount = slots.filter(s => s.isSocial).length;
-  const periodSlotsCount = slots.filter(s => s.startDate && s.endDate).length;
+  // Count total vagas (accounting for all matching dates inside period slots)
+  const totalVagasCount = slots.reduce((sum, s) => sum + countSlotVagas(s), 0);
+  const socialSlotsCount = slots
+    .filter(s => s.isSocial)
+    .reduce((sum, s) => sum + countSlotVagas(s), 0);
+  const filteredVagasCount = filteredSlots.reduce((sum, s) => sum + countSlotVagas(s), 0);
 
   return (
     <div className="space-y-8">
@@ -475,7 +501,7 @@ export const AvailabilityManager: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
             <Calendar className="w-3.5 h-3.5" />
-            <span>{slots.length} vagas totais</span>
+            <span>{totalVagasCount} vagas totais</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
             <HeartHandshake className="w-3.5 h-3.5 text-emerald-600" />
@@ -679,6 +705,13 @@ export const AvailabilityManager: React.FC = () => {
                       className="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
                     >
                       Dias Úteis (Seg a Sex)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSelectMonToSat}
+                      className="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                    >
+                      Seg a Sáb
                     </button>
                     <button
                       type="button"
@@ -1205,33 +1238,25 @@ export const AvailabilityManager: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Info className="w-4 h-4 text-teal-700 shrink-0" />
                     <span>
-                      Total no lote: <strong>{selectedDays.length} dia(s)</strong> ×{' '}
-                      <strong>
-                        {allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length} sessão(ões)
-                      </strong>{' '}
-                      ={' '}
-                      <strong>
-                        {selectedDays.length *
-                          allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length}{' '}
-                        vagas
-                      </strong>{' '}
-                      por semana no período selecionado.
+                      Total no lote: <strong>{totalPeriodDays} dia(s)</strong> ×{' '}
+                      <strong>{activeBatchSessions.length} sessão(ões) por dia</strong> ={' '}
+                      <strong>{totalPeriodVagas} vagas</strong> no período selecionado
+                      {totalPeriodDays > 0 && (
+                        <span className="text-slate-500">
+                          {' '}({periodDayStats.activeWeekdaysInPeriod.length} dia(s) da semana)
+                        </span>
+                      )}
+                      .
                     </span>
                   </div>
 
                   <button
                     type="submit"
-                    disabled={
-                      selectedDays.length === 0 ||
-                      allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length === 0
-                    }
+                    disabled={totalPeriodDays === 0 || activeBatchSessions.length === 0}
                     className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-xl shadow-xs transition-colors"
                   >
                     <Plus className="w-4 h-4" />
-                    Lançar{' '}
-                    {selectedDays.length *
-                      allBatchSessions.filter(s => !deselectedSessionIds.includes(s.id)).length}{' '}
-                    Vagas do Período
+                    Lançar {totalPeriodVagas} Vagas do Período
                   </button>
                 </div>
               </form>
@@ -1466,7 +1491,7 @@ export const AvailabilityManager: React.FC = () => {
             <Calendar className="w-5 h-5 text-teal-700 dark:text-teal-400" />
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Grade de Disponibilidade ({filteredSlots.length} vagas ativas)
+                Grade de Disponibilidade ({filteredVagasCount} vagas ativas)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Horários sincronizados em tempo real para os pacientes agendarem.
@@ -1484,7 +1509,7 @@ export const AvailabilityManager: React.FC = () => {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Todos ({slots.length})
+              Todos ({totalVagasCount})
             </button>
             <button
               onClick={() => setSlotTypeFilter('social')}
@@ -1505,7 +1530,7 @@ export const AvailabilityManager: React.FC = () => {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Regulares ({slots.length - socialSlotsCount})
+              Regulares ({totalVagasCount - socialSlotsCount})
             </button>
           </div>
         </div>
@@ -1523,6 +1548,7 @@ export const AvailabilityManager: React.FC = () => {
             {DAYS_OF_WEEK.map(dayObj => {
               const daySlots = slotsByDay[dayObj.index];
               if (!daySlots || daySlots.length === 0) return null;
+              const dayVagasCount = daySlots.reduce((sum, s) => sum + countSlotVagas(s), 0);
 
               return (
                 <div
@@ -1532,12 +1558,14 @@ export const AvailabilityManager: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{dayObj.name}</span>
                     <span className="text-[11px] font-semibold text-teal-800 dark:text-teal-400">
-                      {daySlots.length} {daySlots.length === 1 ? 'vaga' : 'vagas'}
+                      {dayVagasCount} {dayVagasCount === 1 ? 'vaga' : 'vagas'}
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    {daySlots.map(slot => (
+                    {daySlots.map(slot => {
+                      const slotVagas = countSlotVagas(slot);
+                      return (
                       <div
                         key={slot.id}
                         className={`p-2.5 rounded-lg border text-xs transition-colors space-y-1.5 ${
@@ -1588,6 +1616,7 @@ export const AvailabilityManager: React.FC = () => {
                               <span>
                                 {formatDateBR(slot.startDate)} até{' '}
                                 {formatDateBR(slot.endDate)}
+                                {slotVagas > 1 ? ` · ${slotVagas} datas` : ''}
                               </span>
                             </span>
                           ) : (
@@ -1606,7 +1635,8 @@ export const AvailabilityManager: React.FC = () => {
                           )}
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               );
