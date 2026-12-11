@@ -27,18 +27,61 @@ declare global {
   var __digitalFisioMysqlPool: Pool | undefined;
 }
 
+function parseDatabaseUrl(rawUrl?: string): {
+  host?: string;
+  port?: number;
+  user?: string;
+  password?: string;
+  database?: string;
+  sslParam?: string;
+} {
+  if (!rawUrl || !rawUrl.trim()) return {};
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'mysql:' && parsed.protocol !== 'mysql2:') return {};
+    const dbName = parsed.pathname.replace(/^\/+/, '');
+    return {
+      host: parsed.hostname || undefined,
+      port: parsed.port ? Number.parseInt(parsed.port, 10) : undefined,
+      user: parsed.username ? decodeURIComponent(parsed.username) : undefined,
+      password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
+      database: dbName ? decodeURIComponent(dbName) : undefined,
+      sslParam: parsed.searchParams.get('ssl-mode') || parsed.searchParams.get('ssl') || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 function resolveMysqlOptions(): PoolOptions {
-  const parsedPort = Number.parseInt(process.env.MYSQL_PORT || '3306', 10);
-  const port = Number.isFinite(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 3306;
-  const sslMode = (process.env.MYSQL_SSL || '').trim().toLowerCase();
-  const useSsl = sslMode !== 'false' && sslMode !== '0' && sslMode !== 'disable';
+  const fromUrl = parseDatabaseUrl(process.env.DATABASE_URL);
+  const host = process.env.MYSQL_HOST || fromUrl.host || '127.0.0.1';
+  const parsedPort = Number.parseInt(process.env.MYSQL_PORT || '', 10);
+  const port =
+    Number.isFinite(parsedPort) && parsedPort > 0 && parsedPort <= 65535
+      ? parsedPort
+      : fromUrl.port && Number.isFinite(fromUrl.port) && fromUrl.port > 0 && fromUrl.port <= 65535
+      ? fromUrl.port
+      : 3306;
+  const user = process.env.MYSQL_USER || fromUrl.user || 'root';
+  const password =
+    process.env.MYSQL_PASSWORD !== undefined
+      ? process.env.MYSQL_PASSWORD
+      : (fromUrl.password ?? '');
+  const database = process.env.MYSQL_DATABASE || fromUrl.database || 'digital_fisio';
+
+  const sslMode = (process.env.MYSQL_SSL || fromUrl.sslParam || '').trim().toLowerCase();
+  const isLocalHost = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  const useSsl = sslMode
+    ? sslMode !== 'false' && sslMode !== '0' && sslMode !== 'disable' && sslMode !== 'disabled'
+    : !isLocalHost;
 
   return {
-    host: process.env.MYSQL_HOST || '127.0.0.1',
+    host,
     port,
-    user: process.env.MYSQL_USER || 'root',
-    password: process.env.MYSQL_PASSWORD ?? '',
-    database: process.env.MYSQL_DATABASE || 'digital_fisio',
+    user,
+    password,
+    database,
     charset: 'utf8mb4',
     ...(useSsl
       ? {
@@ -78,7 +121,7 @@ export function getMysqlConfigSummary(): MysqlConnectionConfigSummary {
     port: Number(options.port || 3306),
     database: String(options.database || 'digital_fisio'),
     userConfigured: Boolean(options.user),
-    passwordConfigured: Boolean(process.env.MYSQL_PASSWORD),
+    passwordConfigured: Boolean(options.password),
   };
 }
 

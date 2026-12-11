@@ -13,7 +13,7 @@ const PORT = Number.parseInt(process.env.PORT || '3000', 10) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
 async function startServer() {
-  if (process.env.MYSQL_HOST) {
+  if (process.env.MYSQL_HOST || process.env.DATABASE_URL) {
     try {
       const schemaResult = await initializeMysqlSchema();
       console.log(
