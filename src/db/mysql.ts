@@ -291,6 +291,11 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'users', 'verified_by', 'ALTER TABLE users ADD COLUMN verified_by VARCHAR(128) NULL');
   await ensureColumn(connection, database, 'users', 'verification_rejection_reason', 'ALTER TABLE users ADD COLUMN verification_rejection_reason VARCHAR(500) NULL');
   await ensureColumn(connection, database, 'users', 'avatar', 'ALTER TABLE users ADD COLUMN avatar LONGTEXT NULL');
+  await ensureColumn(connection, database, 'users', 'account_status', "ALTER TABLE users ADD COLUMN account_status ENUM('active', 'suspended') NOT NULL DEFAULT 'active'");
+  await ensureColumn(connection, database, 'users', 'subscription_plan_id', 'ALTER TABLE users ADD COLUMN subscription_plan_id VARCHAR(128) NULL');
+  await ensureColumn(connection, database, 'users', 'subscription_status', "ALTER TABLE users ADD COLUMN subscription_status ENUM('trial', 'active', 'past_due', 'cancelled') NOT NULL DEFAULT 'active'");
+  await ensureColumn(connection, database, 'users', 'subscription_billing_cycle', "ALTER TABLE users ADD COLUMN subscription_billing_cycle ENUM('monthly', 'annual') NOT NULL DEFAULT 'monthly'");
+  await ensureColumn(connection, database, 'users', 'subscription_started_at', 'ALTER TABLE users ADD COLUMN subscription_started_at DATETIME NULL');
   await safeAlterQuery(connection, 'users.avatar', 'ALTER TABLE users MODIFY COLUMN avatar LONGTEXT NULL');
 
   // public_professionals
@@ -419,6 +424,125 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'contact_inquiries', 'phone', 'ALTER TABLE contact_inquiries ADD COLUMN phone VARCHAR(40) NULL');
   await ensureColumn(connection, database, 'contact_inquiries', 'protocol', "ALTER TABLE contact_inquiries ADD COLUMN protocol VARCHAR(40) NOT NULL DEFAULT ''");
   await ensureColumn(connection, database, 'contact_inquiries', 'status', "ALTER TABLE contact_inquiries ADD COLUMN status ENUM('pending', 'in_progress', 'resolved') NOT NULL DEFAULT 'pending'");
+  await ensureColumn(connection, database, 'contact_inquiries', 'admin_notes', 'ALTER TABLE contact_inquiries ADD COLUMN admin_notes TEXT NULL');
+  await ensureColumn(connection, database, 'contact_inquiries', 'updated_at', 'ALTER TABLE contact_inquiries ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+
+  // Seed default platform_settings row if missing
+  await connection.execute(
+    `INSERT IGNORE INTO platform_settings (
+      id, platform_name, platform_tagline, dpo_email, contact_email, contact_whatsapp,
+      contact_phone, support_hours_weekday, support_hours_saturday, headquarters_city,
+      response_sla_text, emergency_notice, allow_patient_registration, allow_professional_registration,
+      require_professional_approval, require_email_verification, maintenance_mode,
+      default_session_duration, platform_fee_percent, terms_version, privacy_version
+    ) VALUES (
+      'default',
+      'Digital Fisio',
+      'Fisioterapia, Reabilitação Física & Saúde Integrada',
+      'privacidade@digitalfisio.com.br',
+      'suporte@digitalfisio.com.br',
+      '(11) 98765-4321',
+      '(11) 4002-8922',
+      'Segunda a Sexta: 08h às 20h',
+      'Sábados: 08h às 14h',
+      'São Paulo - SP',
+      'Resposta média em até 24h úteis',
+      'Em caso de trauma grave, perda súbita de força ou emergência clínica, procure atendimento imediato (SAMU 192 / CVV 188).',
+      1, 1, 0, 0, 0, 50, 0.00, '2026.1', '2026.1'
+    )`
+  );
+
+  // Seed initial SaaS plans only if table is completely empty
+  const [planCountRows] = await connection.query<RowDataPacket[]>('SELECT COUNT(*) AS cnt FROM saas_plans');
+  if (Number(planCountRows?.[0]?.cnt || 0) === 0) {
+    const defaultPlans = [
+      {
+        id: 'plan_essencial',
+        slug: 'essencial-autonomo',
+        name: 'Essencial Autônomo',
+        tagline: 'Para profissionais independentes em início de operação digital',
+        targetAudience: 'Fisioterapeutas e especialistas individuais',
+        monthlyPrice: 89.9,
+        annualPrice: 899.0,
+        maxPatients: 40,
+        maxClinicUnits: 1,
+        maxForms: 10,
+        isFeatured: 0,
+        sortOrder: 1,
+        features: [
+          'Perfil público homologado no catálogo',
+          'Agenda semanal e bloqueios por período',
+          'Sala virtual WebRTC criptografada',
+          'Até 40 prontuários ativos com LGPD',
+        ],
+      },
+      {
+        id: 'plan_clinica',
+        slug: 'clinica-integrada',
+        name: 'Clínica Integrada',
+        tagline: 'Operação completa com formulários clínicos, matching e recepção QR',
+        targetAudience: 'Profissionais consolidados e consultórios',
+        monthlyPrice: 179.9,
+        annualPrice: 1790.0,
+        maxPatients: 250,
+        maxClinicUnits: 3,
+        maxForms: 50,
+        isFeatured: 1,
+        sortOrder: 2,
+        features: [
+          'Pacientes ilimitados no matching inteligente',
+          'Até 3 unidades clínicas com check-in via QR Code',
+          'Formulários clínicos e escalas de dor personalizadas',
+          'Prontuário eletrônico AES-256-GCM e auditoria COFFITO',
+        ],
+      },
+      {
+        id: 'plan_rede',
+        slug: 'rede-multidisciplinar',
+        name: 'Rede Multidisciplinar',
+        tagline: 'Infraestrutura corporativa para redes de reabilitação e estúdios',
+        targetAudience: 'Clínicas de grande porte e redes multiunidade',
+        monthlyPrice: 349.9,
+        annualPrice: 3490.0,
+        maxPatients: 2000,
+        maxClinicUnits: 20,
+        maxForms: 300,
+        isFeatured: 0,
+        sortOrder: 3,
+        features: [
+          'Até 20 unidades clínicas integradas',
+          'Repasse e gestão multidisciplinar centralizada',
+          'Prioridade máxima de suporte técnico e SLA dedicado',
+          'Relatórios operacionais e governança de equipe',
+        ],
+      },
+    ];
+
+    for (const p of defaultPlans) {
+      await connection.execute(
+        `INSERT IGNORE INTO saas_plans (
+          id, slug, name, tagline, target_audience, monthly_price, annual_price,
+          currency, billing_cycle_default, max_patients, max_clinic_units, max_forms,
+          features_json, is_featured, is_active, sort_order
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'BRL', 'monthly', ?, ?, ?, ?, ?, 1, ?)`,
+        [
+          p.id,
+          p.slug,
+          p.name,
+          p.tagline,
+          p.targetAudience,
+          p.monthlyPrice,
+          p.annualPrice,
+          p.maxPatients,
+          p.maxClinicUnits,
+          p.maxForms,
+          JSON.stringify(p.features),
+          p.isFeatured,
+          p.sortOrder,
+        ]
+      );
+    }
+  }
 }
 
 /**

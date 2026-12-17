@@ -94,6 +94,7 @@ export interface ClinicUnit {
   guestWifiName?: string; // Nome opcional da rede Wi-Fi para visitantes (sem senha fixa hardcoded)
   guestWifiNote?: string; // Orientação para obter acesso Wi-Fi na recepção
 
+  isActive?: boolean;
   createdByUserId?: string;
   createdAt: string;
   updatedAt: string;

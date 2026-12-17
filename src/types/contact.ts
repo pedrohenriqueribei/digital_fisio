@@ -40,7 +40,9 @@ export interface ContactInquiry extends ContactFormData {
   id: string;
   protocol: string;
   status: 'pending' | 'in_progress' | 'resolved';
+  adminNotes?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface ContactSubmissionResult {

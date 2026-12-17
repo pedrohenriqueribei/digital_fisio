@@ -5,8 +5,9 @@ import { Navbar } from './components/Navbar';
 import { AuthModal } from './components/AuthModal';
 import { LandingHero } from './components/LandingHero';
 import { PatientMatchingModal } from './components/PatientMatchingModal';
-import { Appointment, isProfessionalRole, UserRole, User } from './types';
-import { CheckCircle2, MailCheck, AlertCircle, RefreshCw } from 'lucide-react';
+import { Appointment, isProfessionalRole, UserRole, User, ADMIN_BOOTSTRAP_EMAIL } from './types';
+import { CheckCircle2, MailCheck, AlertCircle, RefreshCw, Wrench } from 'lucide-react';
+import { adminService } from './services/adminService';
 import { clinicalFormStorage } from './services/clinicalFormStorage';
 import { ClinicalForm, FormDispatch } from './types/clinicalForm';
 import { FormFillModal } from './components/clinicalForms/FormFillModal';
@@ -38,8 +39,8 @@ const PublicProfessionalProfile = lazy(() =>
 const LoginPage = lazy(() =>
   import('./components/LoginPage').then(m => ({ default: m.LoginPage }))
 );
-const AdminVerificationPanel = lazy(() =>
-  import('./components/AdminVerificationPanel').then(m => ({ default: m.AdminVerificationPanel }))
+const AdminConsole = lazy(() =>
+  import('./components/AdminConsole').then(m => ({ default: m.AdminConsole }))
 );
 
 const PENDING_REDIRECT_STORAGE_KEY = 'digitalfisio_pending_redirect';
@@ -68,7 +69,7 @@ const PATIENT_TABS = new Set([
   'contact',
 ]);
 
-const PUBLIC_TABS = new Set(['home', 'catalog', 'contact', 'public-profile', 'login']);
+const PUBLIC_TABS = new Set(['home', 'catalog', 'contact', 'public-profile', 'login', 'admin']);
 
 const extractProfessionalIdFromPath = (pathname: string): string | null => {
   const match = pathname.match(/^\/profissional\/([^/?#]+)/i);
@@ -121,14 +122,13 @@ const getDefaultDashboardTab = (isProf: boolean): string => (isProf ? 'agenda' :
 
 const resolveTabForAuthState = (
   tab: string,
-  currentUser: User | null,
-  adminFlag = false
+  currentUser: User | null
 ): string => {
+  if (tab === 'admin') {
+    return 'admin';
+  }
   if (currentUser) {
     const prof = isProfessionalRole(currentUser.role);
-    if (tab === 'admin') {
-      return adminFlag ? 'admin' : getDefaultDashboardTab(prof);
-    }
     if (tab === 'home' || tab === 'login') {
       return getDefaultDashboardTab(prof);
     }
@@ -146,11 +146,10 @@ const resolveTabForAuthState = (
 
 const resolveTabFromPathname = (
   pathname: string,
-  currentUser: User | null,
-  adminFlag = false
+  currentUser: User | null
 ): string => {
   if (extractProfessionalIdFromPath(pathname)) {
-    return resolveTabForAuthState('public-profile', currentUser, adminFlag);
+    return resolveTabForAuthState('public-profile', currentUser);
   }
 
   const clean = pathname.replace(/\/+$/, '').toLowerCase() || '/';
@@ -237,7 +236,7 @@ const resolveTabFromPathname = (
       break;
   }
 
-  return resolveTabForAuthState(mapped, currentUser, adminFlag);
+  return resolveTabForAuthState(mapped, currentUser);
 };
 
 const getPathForTab = (
@@ -254,7 +253,7 @@ const getPathForTab = (
     return '/login';
   }
   if (tab === 'admin') {
-    return '/admin-verificacao';
+    return '/admin';
   }
 
   if (currentUser) {
@@ -325,10 +324,17 @@ const MainApp: React.FC = () => {
   const [loginPageRole, setLoginPageRole] = useState<UserRole>('patient');
 
   const [activeTab, setActiveTab] = useState<string>(() =>
-    resolveTabFromPathname(window.location.pathname, user, isAdmin)
+    resolveTabFromPathname(window.location.pathname, user)
   );
   const [navNonce, setNavNonce] = useState<number>(0);
   const [selectedArticle, setSelectedArticle] = useState<KnowledgeArticle | null>(null);
+  const [publicConfig, setPublicConfig] = useState(() => adminService.getPublicConfigSnapshot());
+
+  React.useEffect(() => {
+    return adminService.subscribePublicConfig(() => {
+      setPublicConfig(adminService.getPublicConfigSnapshot());
+    });
+  }, []);
 
   // Direct share link form modal
   const [sharedFormToFill, setSharedFormToFill] = useState<{
@@ -456,8 +462,16 @@ const MainApp: React.FC = () => {
         return;
       }
 
-      const fallbackTab = resolveTabFromPathname(activeRedirect.returnTo, loggedUser, isAdmin);
+      const fallbackTab = resolveTabFromPathname(activeRedirect.returnTo, loggedUser);
       handleNavigateTab(fallbackTab, loggedUser);
+      return;
+    }
+
+    if (
+      loggedUser.isAdmin &&
+      loggedUser.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()
+    ) {
+      handleNavigateTab('admin', loggedUser);
       return;
     }
 
@@ -487,7 +501,7 @@ const MainApp: React.FC = () => {
       }
     }
 
-    const resolvedTab = resolveTabForAuthState(activeTab, user, isAdmin);
+    const resolvedTab = resolveTabForAuthState(activeTab, user);
     if (resolvedTab !== activeTab) {
       setActiveTab(resolvedTab);
     }
@@ -510,7 +524,7 @@ const MainApp: React.FC = () => {
       if (window.location.pathname.toLowerCase().startsWith('/login')) {
         setPendingAuthRedirect(readAuthRedirectFromLocationOrStorage());
       }
-      const nextTab = resolveTabFromPathname(window.location.pathname, user, isAdmin);
+      const nextTab = resolveTabFromPathname(window.location.pathname, user);
       setActiveTab(nextTab);
       setNavNonce(n => n + 1);
       const targetPath = getPathForTab(nextTab, user, nextProfId);
@@ -535,7 +549,7 @@ const MainApp: React.FC = () => {
       return;
     }
     const effectiveUser = overrideUser !== undefined ? overrideUser : user;
-    const resolvedTab = resolveTabForAuthState(tab, effectiveUser, isAdmin);
+    const resolvedTab = resolveTabForAuthState(tab, effectiveUser);
     const targetPath = getPathForTab(resolvedTab, effectiveUser, publicProfileId);
     if (window.location.pathname !== targetPath || window.location.search) {
       window.history.pushState(
@@ -592,6 +606,24 @@ const MainApp: React.FC = () => {
     );
   }
 
+  if (activeTab === 'admin') {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-xs text-slate-500">
+            Carregando console administrativa...
+          </div>
+        }
+      >
+        <AdminConsole
+          onBackToPlatform={() => handleNavigateTab(user ? getDefaultDashboardTab(isProf) : 'home')}
+        />
+      </Suspense>
+    );
+  }
+
+  const platformSettings = publicConfig.settings;
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-clip">
       {/* Top Navigation */}
@@ -609,6 +641,18 @@ const MainApp: React.FC = () => {
 
       {/* Main View Router */}
       <main className="flex-1">
+        {platformSettings.maintenanceMode && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <div className="max-w-7xl mx-auto flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>
+                <strong>Aviso de Manutenção:</strong>{' '}
+                {platformSettings.maintenanceMessage ||
+                  'Estamos realizando melhorias técnicas programadas na plataforma.'}
+              </span>
+            </div>
+          </div>
+        )}
         {user && !emailVerified && (
           <div className="bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -673,10 +717,6 @@ const MainApp: React.FC = () => {
                 }
                 handleNavigateTab('home');
               }}
-            />
-          ) : activeTab === 'admin' && user && isAdmin ? (
-            <AdminVerificationPanel
-              onBack={() => handleNavigateTab(getDefaultDashboardTab(isProf))}
             />
           ) : activeTab === 'public-profile' && publicProfileId ? (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12">
@@ -787,7 +827,11 @@ const MainApp: React.FC = () => {
       <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-16 py-10 text-xs text-slate-500 dark:text-slate-400 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3 md:col-span-2">
-            <BrandLogo size="md" subtitle="Fisioterapia, Reabilitação, Movimento & Nutrição" animated={true} />
+            <BrandLogo
+              size="md"
+              subtitle={platformSettings.platformTagline || 'Fisioterapia, Reabilitação, Movimento & Nutrição'}
+              animated={true}
+            />
             <p className="max-w-md text-slate-500 dark:text-slate-400 leading-relaxed">
               Plataforma integrada de reabilitação física, terapias manuais, treinamento, fisiologia e nutrição que conecta especialistas e pacientes com segurança técnica e conformidade com os conselhos profissionais e a LGPD.
             </p>
@@ -795,6 +839,13 @@ const MainApp: React.FC = () => {
               <CheckCircle2 className="w-4 h-4" />
               <span>Ambiente seguro com criptografia e prontuário sigiloso</span>
             </div>
+            {(platformSettings.institutionalCnpj || platformSettings.dpoEmail) && (
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                {platformSettings.institutionalCnpj ? `CNPJ ${platformSettings.institutionalCnpj}` : ''}
+                {platformSettings.institutionalCnpj && platformSettings.dpoEmail ? ' · ' : ''}
+                {platformSettings.dpoEmail ? `DPO: ${platformSettings.dpoEmail}` : ''}
+              </p>
+            )}
           </div>
 
           <div>
@@ -807,7 +858,7 @@ const MainApp: React.FC = () => {
                   onClick={() => handleNavigateTab('contact')}
                   className="hover:text-teal-700 dark:hover:text-teal-400 font-semibold text-slate-700 dark:text-slate-300 transition-colors text-left"
                 >
-                  Fale Conosco (Suporte & Contato)
+                  Fale Conosco ({platformSettings.contactEmail || 'Suporte & Contato'})
                 </button>
               </li>
               <li>Prontuário (Res. COFFITO nº 414/2012)</li>
@@ -820,8 +871,9 @@ const MainApp: React.FC = () => {
             <span className="font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider block mb-2">
               Urgência & Emergência
             </span>
-            <p className="text-slate-500 dark:text-slate-400 mb-2">
-              Em caso de trauma grave, perda súbita de força ou emergência clínica:
+            <p className="text-slate-500 dark:text-slate-400 mb-2 leading-relaxed">
+              {platformSettings.emergencyNotice ||
+                'Em caso de trauma grave, perda súbita de força ou emergência clínica:'}
             </p>
             <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-medium flex items-center justify-between">
               <span>SAMU / CVV</span>
@@ -831,7 +883,9 @@ const MainApp: React.FC = () => {
         </div>
 
         <div className="max-w-7xl mx-auto px-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Digital Fisio. Todos os direitos reservados.</p>
+          <p>
+            © {new Date().getFullYear()} {platformSettings.platformName || 'Digital Fisio'}. Todos os direitos reservados.
+          </p>
           <div className="flex items-center gap-4 text-slate-400 dark:text-slate-500">
             <button
               onClick={() => handleNavigateTab('contact')}
@@ -840,9 +894,9 @@ const MainApp: React.FC = () => {
               Fale Conosco
             </button>
             <span>·</span>
-            <span>Privacidade</span>
+            <span>Privacidade (v{platformSettings.privacyVersion || '2026.1'})</span>
             <span>·</span>
-            <span>Termos de Uso</span>
+            <span>Termos de Uso (v{platformSettings.termsVersion || '2026.1'})</span>
             <span>·</span>
             <span>Ética & LGPD</span>
           </div>
@@ -865,6 +919,14 @@ const MainApp: React.FC = () => {
             return;
           }
           if (activeTab === 'public-profile' && publicProfileId) {
+            return;
+          }
+          if (
+            effectiveUser &&
+            effectiveUser.isAdmin &&
+            effectiveUser.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()
+          ) {
+            handleNavigateTab('admin', effectiveUser);
             return;
           }
           const targetIsProf = effectiveUser

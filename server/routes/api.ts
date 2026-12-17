@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Express, NextFunction, Request, Response } from 'express';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
-import { executeMysql, queryMysql, withMysqlTransaction } from '../../src/db/mysql.ts';
+import { checkMysqlHealth, executeMysql, queryMysql, withMysqlTransaction } from '../../src/db/mysql.ts';
 
 const ADMIN_BOOTSTRAP_EMAIL = 'digitalfisio.plataforma@gmail.com';
 const PROFESSIONAL_TYPES = new Set([
@@ -226,7 +226,96 @@ function mapUserRow(row: RowDataPacket) {
     onlineTools: parseJsonCol(row.online_tools_json, undefined),
     customOnlineTools: parseJsonCol(row.custom_online_tools_json, undefined),
     inPersonLocation: parseJsonCol(row.in_person_location_json, undefined),
+    accountStatus: row.account_status === 'suspended' ? 'suspended' : 'active',
+    subscriptionPlanId: row.subscription_plan_id || undefined,
+    subscriptionStatus: row.subscription_status || 'active',
+    subscriptionBillingCycle: row.subscription_billing_cycle === 'annual' ? 'annual' : 'monthly',
+    subscriptionStartedAt: row.subscription_started_at ? toIsoString(row.subscription_started_at) : undefined,
     joinedAt: toIsoString(row.joined_at),
+  };
+}
+
+function mapSaasPlanRow(row: RowDataPacket) {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    name: String(row.name),
+    tagline: String(row.tagline || ''),
+    targetAudience: String(row.target_audience || ''),
+    monthlyPrice: Number(row.monthly_price || 0),
+    annualPrice: Number(row.annual_price || 0),
+    currency: String(row.currency || 'BRL'),
+    billingCycleDefault: row.billing_cycle_default === 'annual' ? 'annual' : 'monthly',
+    maxPatients: Number(row.max_patients || 0),
+    maxClinicUnits: Number(row.max_clinic_units || 0),
+    maxForms: Number(row.max_forms || 0),
+    features: parseJsonCol<string[]>(row.features_json, []),
+    isFeatured: Boolean(row.is_featured),
+    isActive: Boolean(row.is_active),
+    sortOrder: Number(row.sort_order || 0),
+    createdAt: toIsoString(row.created_at),
+    updatedAt: toIsoString(row.updated_at || row.created_at),
+  };
+}
+
+function mapPlatformSettingsRow(row?: RowDataPacket) {
+  if (!row) {
+    return {
+      id: 'default',
+      platformName: 'Digital Fisio',
+      platformTagline: 'Fisioterapia, Reabilitação Física & Saúde Integrada',
+      institutionalCnpj: '',
+      dpoEmail: 'privacidade@digitalfisio.com.br',
+      contactEmail: 'suporte@digitalfisio.com.br',
+      contactWhatsapp: '(11) 98765-4321',
+      contactPhone: '(11) 4002-8922',
+      supportHoursWeekday: 'Segunda a Sexta: 08h às 20h',
+      supportHoursSaturday: 'Sábados: 08h às 14h',
+      headquartersCity: 'São Paulo - SP',
+      headquartersAddress: '',
+      responseSlaText: 'Resposta média em até 24h úteis',
+      emergencyNotice:
+        'Em caso de trauma grave, perda súbita de força ou emergência clínica, procure atendimento imediato (SAMU 192 / CVV 188).',
+      allowPatientRegistration: true,
+      allowProfessionalRegistration: true,
+      requireProfessionalApproval: false,
+      requireEmailVerification: false,
+      maintenanceMode: false,
+      maintenanceMessage: '',
+      defaultSessionDuration: 50,
+      platformFeePercent: 0,
+      termsVersion: '2026.1',
+      privacyVersion: '2026.1',
+      updatedAt: new Date().toISOString(),
+    };
+  }
+  return {
+    id: String(row.id || 'default'),
+    platformName: String(row.platform_name || 'Digital Fisio'),
+    platformTagline: String(row.platform_tagline || ''),
+    institutionalCnpj: row.institutional_cnpj || '',
+    dpoEmail: row.dpo_email || '',
+    contactEmail: String(row.contact_email || 'suporte@digitalfisio.com.br'),
+    contactWhatsapp: String(row.contact_whatsapp || '(11) 98765-4321'),
+    contactPhone: String(row.contact_phone || '(11) 4002-8922'),
+    supportHoursWeekday: String(row.support_hours_weekday || 'Segunda a Sexta: 08h às 20h'),
+    supportHoursSaturday: String(row.support_hours_saturday || 'Sábados: 08h às 14h'),
+    headquartersCity: String(row.headquarters_city || 'São Paulo - SP'),
+    headquartersAddress: row.headquarters_address || '',
+    responseSlaText: String(row.response_sla_text || 'Resposta média em até 24h úteis'),
+    emergencyNotice: row.emergency_notice || '',
+    allowPatientRegistration: Boolean(row.allow_patient_registration),
+    allowProfessionalRegistration: Boolean(row.allow_professional_registration),
+    requireProfessionalApproval: Boolean(row.require_professional_approval),
+    requireEmailVerification: Boolean(row.require_email_verification),
+    maintenanceMode: Boolean(row.maintenance_mode),
+    maintenanceMessage: row.maintenance_message || '',
+    defaultSessionDuration: Number(row.default_session_duration || 50),
+    platformFeePercent: Number(row.platform_fee_percent || 0),
+    termsVersion: String(row.terms_version || '2026.1'),
+    privacyVersion: String(row.privacy_version || '2026.1'),
+    updatedBy: row.updated_by || undefined,
+    updatedAt: toIsoString(row.updated_at),
   };
 }
 
@@ -359,6 +448,7 @@ function mapClinicUnitRow(row: RowDataPacket) {
     serviceTypes: parseJsonCol(row.service_types_json, []),
     guestWifiName: row.guest_wifi_name || undefined,
     guestWifiNote: row.guest_wifi_note || undefined,
+    isActive: row.is_active !== undefined ? Boolean(row.is_active) : true,
     createdByUserId: String(row.owner_id),
     createdAt: toIsoString(row.created_at),
     updatedAt: toIsoString(row.updated_at || row.created_at),
@@ -446,7 +536,11 @@ async function syncPublicProfessionalAndMatchingTx(
   conn: PoolConnection,
   user: ReturnType<typeof mapUserRow>
 ): Promise<void> {
-  if (isProfessionalRole(user.role) && user.verificationStatus === 'approved') {
+  if (
+    isProfessionalRole(user.role) &&
+    user.verificationStatus === 'approved' &&
+    user.accountStatus !== 'suspended'
+  ) {
     const profType = resolveProfessionalType(user.professionalType || user.role);
     const careCat = user.careCategory || resolveCareCategory(profType);
     const publicRole = user.role === 'patient' ? profType : user.role;
@@ -525,6 +619,8 @@ async function syncPublicProfessionalAndMatchingTx(
         toMysqlDateTime(user.joinedAt),
       ]
     );
+  } else {
+    await conn.execute('DELETE FROM public_professionals WHERE id = ?', [user.id]);
   }
 
   if (user.role === 'patient' && user.patientProfile) {
@@ -537,6 +633,17 @@ async function syncPublicProfessionalAndMatchingTx(
       [user.id, user.id, getInitialsLabel(user.name), JSON.stringify(user.patientProfile)]
     );
   }
+}
+
+function isStrictAdminIdentity(email?: string | null, isAdminFlag?: boolean | number | null): boolean {
+  return Boolean(isAdminFlag) && String(email || '').trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+}
+
+function timingSafePasswordEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
@@ -552,18 +659,27 @@ async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextF
   }
   try {
     const rows = await queryMysql<RowDataPacket[]>(
-      'SELECT id, email, role, is_admin FROM users WHERE id = ? LIMIT 1',
+      'SELECT id, email, role, is_admin, account_status FROM users WHERE id = ? LIMIT 1',
       [payload.uid]
     );
     if (rows.length === 0) {
       res.status(401).json({ error: 'USER_NOT_FOUND', message: 'Usuário não encontrado.' });
       return;
     }
+    const email = String(rows[0].email);
+    const strictAdmin = isStrictAdminIdentity(email, rows[0].is_admin);
+    if (rows[0].account_status === 'suspended' && !strictAdmin) {
+      res.status(403).json({
+        error: 'ACCOUNT_SUSPENDED',
+        message: 'Esta conta foi suspensa pela administração da plataforma.',
+      });
+      return;
+    }
     req.authUser = {
       uid: String(rows[0].id),
-      email: String(rows[0].email),
+      email,
       role: String(rows[0].role),
-      isAdmin: Boolean(rows[0].is_admin),
+      isAdmin: strictAdmin,
       exp: payload.exp,
     };
     next();
@@ -571,6 +687,17 @@ async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextF
     console.error('Auth verification DB error:', err);
     res.status(500).json({ error: 'AUTH_DB_ERROR', message: 'Erro ao validar sessão.' });
   }
+}
+
+function requireStrictAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+  if (!req.authUser || !isStrictAdminIdentity(req.authUser.email, req.authUser.isAdmin)) {
+    res.status(403).json({
+      error: 'FORBIDDEN',
+      message: 'Acesso administrativo exclusivo para a conta oficial autorizada.',
+    });
+    return;
+  }
+  next();
 }
 
 export function registerApiRoutes(app: Express): void {
@@ -608,6 +735,24 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
+  // --- Public Platform Config (Settings + Active SaaS Plans, PII-free) ---
+  app.get('/api/platform/public-config', async (_req: Request, res: Response) => {
+    try {
+      const [settingsRows, planRows] = await Promise.all([
+        queryMysql<RowDataPacket[]>("SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1"),
+        queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans WHERE is_active = 1 ORDER BY sort_order ASC, monthly_price ASC'),
+      ]);
+      const settings = mapPlatformSettingsRow(settingsRows[0]);
+      return res.json({
+        settings,
+        plans: planRows.map(mapSaasPlanRow),
+      });
+    } catch (error) {
+      console.error('GET /api/platform/public-config error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
   // --- Auth ---
   app.post('/api/auth/register', async (req: Request, res: Response) => {
     try {
@@ -624,7 +769,25 @@ export function registerApiRoutes(app: Express): void {
         });
       }
 
+      const settingsRows = await queryMysql<RowDataPacket[]>(
+        "SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1"
+      );
+      const platformSettings = mapPlatformSettingsRow(settingsRows[0]);
       const requestedProf = isProfessionalRole(desiredRole);
+
+      if (!requestedProf && !platformSettings.allowPatientRegistration) {
+        return res.status(403).json({
+          error: 'REGISTRATION_DISABLED',
+          message: 'O cadastro de novos pacientes está temporariamente desabilitado pela administração.',
+        });
+      }
+      if (requestedProf && !platformSettings.allowProfessionalRegistration) {
+        return res.status(403).json({
+          error: 'REGISTRATION_DISABLED',
+          message: 'O cadastro de novos profissionais está temporariamente desabilitado pela administração.',
+        });
+      }
+
       const mappedProfType = requestedProf
         ? resolveProfessionalType(b.professionalType || desiredRole)
         : null;
@@ -643,15 +806,16 @@ export function registerApiRoutes(app: Express): void {
         }
 
         let isAdmin = false;
-        if (email === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()) {
+        if (email === ADMIN_BOOTSTRAP_EMAIL.toLowerCase() && !process.env.ADMIN_BOOTSTRAP_PASSWORD) {
           const [admins] = await conn.execute<RowDataPacket[]>(
             'SELECT id FROM users WHERE is_admin = 1 LIMIT 1 FOR UPDATE'
           );
           isAdmin = admins.length === 0;
         }
 
-        const finalRole = requestedProf && mappedProfType ? mappedProfType : 'patient';
-        const verificationStatus = requestedProf ? 'approved' : 'none';
+        const requireApproval = requestedProf && platformSettings.requireProfessionalApproval;
+        const finalRole = requestedProf && mappedProfType && !requireApproval ? mappedProfType : 'patient';
+        const verificationStatus = requestedProf ? (requireApproval ? 'pending' : 'approved') : 'none';
         const defaultMeetingType =
           b.defaultMeetingType === 'external'
             ? 'external'
@@ -659,6 +823,12 @@ export function registerApiRoutes(app: Express): void {
             ? 'native'
             : requestedProf
             ? 'native'
+            : null;
+        const sessionDuration =
+          b.sessionDuration !== undefined && b.sessionDuration !== null
+            ? Number(b.sessionDuration)
+            : requestedProf
+            ? platformSettings.defaultSessionDuration
             : null;
 
         await conn.execute(
@@ -671,8 +841,8 @@ export function registerApiRoutes(app: Express): void {
             patient_profile_json, professional_profile_json, gallery_photos_json,
             professional_references_json, online_tools_json, custom_online_tools_json,
             in_person_location_json, verification_status, verified_at,
-            is_accepting_new_patients, clinic_unit_id, joined_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            is_accepting_new_patients, clinic_unit_id, account_status, joined_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
           [
             uid,
             name,
@@ -688,7 +858,7 @@ export function registerApiRoutes(app: Express): void {
             b.ministryOrChurch ? String(b.ministryOrChurch).trim() : null,
             b.bio ? String(b.bio) : null,
             b.hourlyRate !== undefined && b.hourlyRate !== null ? Number(b.hourlyRate) : null,
-            b.sessionDuration !== undefined && b.sessionDuration !== null ? Number(b.sessionDuration) : null,
+            sessionDuration,
             jsonOrNull(b.approaches),
             jsonOrNull(b.formations),
             jsonOrNull(b.specializations),
@@ -707,7 +877,7 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(b.customOnlineTools),
             jsonOrNull(b.inPersonLocation),
             verificationStatus,
-            requestedProf ? nowIso : null,
+            requestedProf && !requireApproval ? nowIso : null,
             b.isAcceptingNewPatients === false ? 0 : 1,
             b.clinicUnitId ?? null,
             toMysqlDateTime(nowIso),
@@ -731,7 +901,7 @@ export function registerApiRoutes(app: Express): void {
         uid: createdUser.user.id,
         email: createdUser.user.email,
         role: createdUser.user.role,
-        isAdmin: createdUser.user.isAdmin,
+        isAdmin: isStrictAdminIdentity(createdUser.user.email, createdUser.user.isAdmin),
       });
 
       return res.status(201).json({ user: createdUser.user, token });
@@ -749,7 +919,56 @@ export function registerApiRoutes(app: Express): void {
         return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Informe e-mail e senha.' });
       }
 
+      const envAdminPass = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim();
+      const isBootstrapEmail = email === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+
       const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM users WHERE email = ? LIMIT 1', [email]);
+
+      // If ADMIN_BOOTSTRAP_PASSWORD is set in server environment, it acts as authoritative admin credential
+      if (isBootstrapEmail && envAdminPass) {
+        if (!timingSafePasswordEquals(password, envAdminPass)) {
+          return res.status(401).json({
+            error: 'INVALID_CREDENTIALS',
+            message: 'E-mail ou senha incorretos.',
+          });
+        }
+        const adminRow = await withMysqlTransaction(async (conn) => {
+          const [existing] = await conn.execute<RowDataPacket[]>(
+            'SELECT * FROM users WHERE email = ? LIMIT 1 FOR UPDATE',
+            [email]
+          );
+          if (existing.length === 0) {
+            const uid = `df_admin_${crypto.randomBytes(4).toString('hex')}`;
+            await conn.execute(
+              `INSERT INTO users (
+                id, name, email, password_hash, role, is_admin, email_verified,
+                verification_status, account_status, joined_at
+              ) VALUES (?, 'Administração Digital Fisio', ?, ?, 'patient', 1, 1, 'none', 'active', ?)`,
+              [uid, email, hashPassword(password), toMysqlDateTime()]
+            );
+            const [created] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [uid]);
+            return created[0];
+          }
+          await conn.execute(
+            "UPDATE users SET is_admin = 1, account_status = 'active', password_hash = ? WHERE id = ?",
+            [hashPassword(password), String(existing[0].id)]
+          );
+          const [updated] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [
+            String(existing[0].id),
+          ]);
+          return updated[0];
+        });
+
+        const adminUser = { ...mapUserRow(adminRow), isAdmin: true };
+        const token = signAuthToken({
+          uid: adminUser.id,
+          email: adminUser.email,
+          role: adminUser.role,
+          isAdmin: true,
+        });
+        return res.json({ user: adminUser, token });
+      }
+
       if (rows.length === 0 || !verifyPassword(password, rows[0].password_hash)) {
         return res.status(401).json({
           error: 'INVALID_CREDENTIALS',
@@ -757,12 +976,20 @@ export function registerApiRoutes(app: Express): void {
         });
       }
 
-      const user = mapUserRow(rows[0]);
+      const strictAdmin = isStrictAdminIdentity(email, rows[0].is_admin);
+      if (rows[0].account_status === 'suspended' && !strictAdmin) {
+        return res.status(403).json({
+          error: 'ACCOUNT_SUSPENDED',
+          message: 'Esta conta está suspensa. Entre em contato pelo Fale Conosco.',
+        });
+      }
+
+      const user = { ...mapUserRow(rows[0]), isAdmin: strictAdmin };
       const token = signAuthToken({
         uid: user.id,
         email: user.email,
         role: user.role,
-        isAdmin: user.isAdmin,
+        isAdmin: strictAdmin,
       });
 
       return res.json({ user, token });
@@ -780,10 +1007,111 @@ export function registerApiRoutes(app: Express): void {
       if (rows.length === 0) {
         return res.status(404).json({ error: 'NOT_FOUND' });
       }
-      return res.json({ user: mapUserRow(rows[0]) });
+      const mapped = mapUserRow(rows[0]);
+      mapped.isAdmin = isStrictAdminIdentity(mapped.email, mapped.isAdmin);
+      return res.json({ user: mapped });
     } catch (error) {
       console.error('GET /api/auth/me error:', error);
       return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  // --- Admin Auth Status & First-Run Safe Claim (only when ADMIN_BOOTSTRAP_PASSWORD is unset and admin account not yet claimed) ---
+  app.get('/api/admin/auth/status', async (_req: Request, res: Response) => {
+    try {
+      const envPasswordConfigured = Boolean(process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim());
+      const rows = await queryMysql<RowDataPacket[]>(
+        'SELECT id, password_hash, is_admin FROM users WHERE email = ? LIMIT 1',
+        [ADMIN_BOOTSTRAP_EMAIL.toLowerCase()]
+      );
+      const hasClaimedAccount = rows.length > 0 && Boolean(rows[0].password_hash) && Boolean(rows[0].is_admin);
+      return res.json({
+        adminEmail: ADMIN_BOOTSTRAP_EMAIL,
+        needsBootstrap: !envPasswordConfigured && !hasClaimedAccount,
+        envPasswordConfigured,
+      });
+    } catch (error) {
+      console.error('GET /api/admin/auth/status error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.post('/api/admin/auth/bootstrap', async (req: Request, res: Response) => {
+    try {
+      const envPasswordConfigured = Boolean(process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim());
+      if (envPasswordConfigured) {
+        return res.status(409).json({
+          error: 'ALREADY_CONFIGURED',
+          message: 'A credencial administrativa está configurada via ambiente do servidor. Utilize o login padrão.',
+        });
+      }
+
+      const email = String(req.body?.email ?? '').trim().toLowerCase();
+      const password = String(req.body?.password ?? '');
+      if (email !== ADMIN_BOOTSTRAP_EMAIL.toLowerCase()) {
+        return res.status(403).json({
+          error: 'FORBIDDEN',
+          message: `O acesso administrativo é exclusivo para ${ADMIN_BOOTSTRAP_EMAIL}.`,
+        });
+      }
+      if (password.length < 8) {
+        return res.status(400).json({
+          error: 'VALIDATION_ERROR',
+          message: 'Defina uma senha com pelo menos 8 caracteres.',
+        });
+      }
+
+      const result = await withMysqlTransaction(async (conn) => {
+        const [rows] = await conn.execute<RowDataPacket[]>(
+          'SELECT * FROM users WHERE email = ? LIMIT 1 FOR UPDATE',
+          [email]
+        );
+        if (rows.length > 0 && rows[0].password_hash && rows[0].is_admin) {
+          return { locked: true as const };
+        }
+
+        const hash = hashPassword(password);
+        if (rows.length === 0) {
+          const uid = `df_admin_${crypto.randomBytes(4).toString('hex')}`;
+          await conn.execute(
+            `INSERT INTO users (
+              id, name, email, password_hash, role, is_admin, email_verified,
+              verification_status, account_status, joined_at
+            ) VALUES (?, 'Administração Digital Fisio', ?, ?, 'patient', 1, 1, 'none', 'active', ?)`,
+            [uid, email, hash, toMysqlDateTime()]
+          );
+          const [created] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [uid]);
+          return { locked: false as const, user: { ...mapUserRow(created[0]), isAdmin: true } };
+        }
+
+        await conn.execute(
+          "UPDATE users SET is_admin = 1, account_status = 'active', password_hash = ? WHERE id = ?",
+          [hash, String(rows[0].id)]
+        );
+        const [updated] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [
+          String(rows[0].id),
+        ]);
+        return { locked: false as const, user: { ...mapUserRow(updated[0]), isAdmin: true } };
+      });
+
+      if (result.locked) {
+        return res.status(409).json({
+          error: 'ALREADY_CLAIMED',
+          message: 'A conta administradora já foi ativada. Utilize seu e-mail e senha para entrar.',
+        });
+      }
+
+      const token = signAuthToken({
+        uid: result.user.id,
+        email: result.user.email,
+        role: result.user.role,
+        isAdmin: true,
+      });
+
+      return res.status(201).json({ user: result.user, token });
+    } catch (error) {
+      console.error('POST /api/admin/auth/bootstrap error:', error);
+      return res.status(500).json({ error: 'BOOTSTRAP_FAILED', message: 'Erro ao ativar conta administradora.' });
     }
   });
 
@@ -897,10 +1225,7 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
-  app.get('/api/admin/pending-professionals', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
-    }
+  app.get('/api/admin/pending-professionals', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
     try {
       const rows = await queryMysql<RowDataPacket[]>(
         "SELECT * FROM users WHERE verification_status = 'pending' ORDER BY joined_at DESC"
@@ -912,10 +1237,7 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
-  app.post('/api/admin/verifications/:id/approve', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
-    }
+  app.post('/api/admin/verifications/:id/approve', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const targetId = String(req.params.id);
       const nowIso = new Date().toISOString();
@@ -952,28 +1274,585 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
-  app.post('/api/admin/verifications/:id/reject', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
-    }
+  app.post('/api/admin/verifications/:id/reject', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const targetId = String(req.params.id);
       const reason = String(req.body?.reason ?? '').trim() || 'Registro profissional não validado.';
       const nowIso = new Date().toISOString();
 
-      await executeMysql(
-        `UPDATE users SET
-          role = 'patient', verification_status = 'rejected', verified_at = ?, verified_by = ?,
-          verification_rejection_reason = ?
-         WHERE id = ?`,
-        [nowIso, req.authUser!.uid, reason, targetId]
-      );
-      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [targetId]);
-      if (rows.length === 0) return res.status(404).json({ error: 'NOT_FOUND' });
-      return res.json({ user: mapUserRow(rows[0]) });
+      const updated = await withMysqlTransaction(async (conn) => {
+        const [rows] = await conn.execute<RowDataPacket[]>(
+          'SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE',
+          [targetId]
+        );
+        if (rows.length === 0) return null;
+
+        await conn.execute(
+          `UPDATE users SET
+            role = 'patient', verification_status = 'rejected', verified_at = ?, verified_by = ?,
+            verification_rejection_reason = ?
+           WHERE id = ?`,
+          [nowIso, req.authUser!.uid, reason, targetId]
+        );
+        const [afterRows] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [targetId]);
+        const mapped = mapUserRow(afterRows[0]);
+        await syncPublicProfessionalAndMatchingTx(conn, mapped);
+        return mapped;
+      });
+      if (!updated) return res.status(404).json({ error: 'NOT_FOUND' });
+      return res.json({ user: updated });
     } catch (error) {
       console.error('POST /api/admin/verifications/:id/reject error:', error);
       return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  // --- Admin Console: Overview ---
+  app.get('/api/admin/overview', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const [userRows, unitRows, inquiryRows, planRows, aptRows, dbHealth] = await Promise.all([
+        queryMysql<RowDataPacket[]>(
+          'SELECT id, role, professional_type, verification_status, account_status, subscription_plan_id, subscription_status, subscription_billing_cycle, joined_at FROM users'
+        ),
+        queryMysql<RowDataPacket[]>('SELECT id, is_active FROM clinic_units'),
+        queryMysql<RowDataPacket[]>('SELECT id, status, created_at FROM contact_inquiries ORDER BY created_at DESC'),
+        queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans ORDER BY sort_order ASC'),
+        queryMysql<RowDataPacket[]>('SELECT id, status FROM appointments'),
+        checkMysqlHealth(),
+      ]);
+
+      const plans = planRows.map(mapSaasPlanRow);
+      const planMap = new Map(plans.map((p) => [p.id, p]));
+
+      let patientsCount = 0;
+      let professionalsApproved = 0;
+      let professionalsPending = 0;
+      let suspendedCount = 0;
+      let activeSubscribers = 0;
+      let estimatedMrr = 0;
+
+      const specialtyCounts = new Map<string, number>();
+
+      for (const u of userRows) {
+        const isProf = isProfessionalRole(String(u.role)) || Boolean(u.professional_type);
+        if (u.account_status === 'suspended') suspendedCount++;
+        if (u.verification_status === 'pending') professionalsPending++;
+
+        if (isProf && u.verification_status === 'approved') {
+          professionalsApproved++;
+          const key = String(u.professional_type || u.role || 'physiotherapist');
+          specialtyCounts.set(key, (specialtyCounts.get(key) || 0) + 1);
+        } else if (!isProf) {
+          patientsCount++;
+        }
+
+        if (u.subscription_plan_id && (u.subscription_status === 'active' || u.subscription_status === 'trial')) {
+          const plan = planMap.get(String(u.subscription_plan_id));
+          if (plan) {
+            activeSubscribers++;
+            if (u.subscription_status === 'active') {
+              estimatedMrr +=
+                u.subscription_billing_cycle === 'annual' ? plan.annualPrice / 12 : plan.monthlyPrice;
+            }
+          }
+        }
+      }
+
+      return res.json({
+        metrics: {
+          totalUsers: userRows.length,
+          patientsCount,
+          professionalsApproved,
+          professionalsPending,
+          suspendedCount,
+          totalUnits: unitRows.length,
+          activeUnits: unitRows.filter((u) => Boolean(u.is_active)).length,
+          totalInquiries: inquiryRows.length,
+          pendingInquiries: inquiryRows.filter((i) => i.status === 'pending' || i.status === 'in_progress').length,
+          activePlansCount: plans.filter((p) => p.isActive).length,
+          activeSubscribers,
+          estimatedMrr: Number(estimatedMrr.toFixed(2)),
+          totalAppointments: aptRows.length,
+        },
+        specialtyDistribution: Array.from(specialtyCounts.entries()).map(([type, count]) => ({
+          type,
+          count,
+        })),
+        planDistribution: plans.map((p) => ({
+          id: p.id,
+          name: p.name,
+          monthlyPrice: p.monthlyPrice,
+          subscribers: userRows.filter(
+            (u) => u.subscription_plan_id === p.id && u.subscription_status !== 'cancelled'
+          ).length,
+        })),
+        dbHealth,
+      });
+    } catch (error) {
+      console.error('GET /api/admin/overview error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  // --- Admin Console: Full User Management ---
+  app.get('/api/admin/users', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM users ORDER BY joined_at DESC');
+      return res.json({ users: rows.map(mapUserRow) });
+    } catch (error) {
+      console.error('GET /api/admin/users error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.patch('/api/admin/users/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const targetId = String(req.params.id);
+      const b = req.body ?? {};
+
+      const updated = await withMysqlTransaction(async (conn) => {
+        const [rows] = await conn.execute<RowDataPacket[]>(
+          'SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE',
+          [targetId]
+        );
+        if (rows.length === 0) return null;
+
+        const current = mapUserRow(rows[0]);
+        const nextRole = typeof b.role === 'string' && b.role.trim() ? b.role.trim() : current.role;
+        const isProf = isProfessionalRole(nextRole);
+        const nextProfType = isProf
+          ? resolveProfessionalType(b.professionalType || nextRole)
+          : b.professionalType === null
+          ? null
+          : current.professionalType ?? null;
+        const nextCareCategory = nextProfType ? resolveCareCategory(nextProfType) : null;
+        const nextVerification =
+          b.verificationStatus && ['none', 'pending', 'approved', 'rejected'].includes(String(b.verificationStatus))
+            ? String(b.verificationStatus)
+            : current.verificationStatus;
+        const nextAccountStatus =
+          b.accountStatus === 'suspended' || b.accountStatus === 'active'
+            ? String(b.accountStatus)
+            : current.accountStatus;
+
+        // Protect admin account from accidental suspension
+        const safeAccountStatus =
+          current.email.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase() ? 'active' : nextAccountStatus;
+
+        const nextPlanId =
+          b.subscriptionPlanId === null || b.subscriptionPlanId === ''
+            ? null
+            : typeof b.subscriptionPlanId === 'string'
+            ? b.subscriptionPlanId
+            : current.subscriptionPlanId ?? null;
+        const nextSubStatus =
+          b.subscriptionStatus && ['trial', 'active', 'past_due', 'cancelled'].includes(String(b.subscriptionStatus))
+            ? String(b.subscriptionStatus)
+            : current.subscriptionStatus || 'active';
+        const nextBillingCycle =
+          b.subscriptionBillingCycle === 'annual' || b.subscriptionBillingCycle === 'monthly'
+            ? String(b.subscriptionBillingCycle)
+            : current.subscriptionBillingCycle || 'monthly';
+
+        const verifiedAt =
+          nextVerification === 'approved' && !current.verifiedAt ? new Date().toISOString() : current.verifiedAt ?? null;
+        const verifiedBy =
+          nextVerification === 'approved' && !current.verifiedBy ? req.authUser!.uid : current.verifiedBy ?? null;
+        const subStartedAt =
+          nextPlanId && !current.subscriptionStartedAt
+            ? toMysqlDateTime()
+            : current.subscriptionStartedAt
+            ? toMysqlDateTime(current.subscriptionStartedAt)
+            : null;
+
+        await conn.execute(
+          `UPDATE users SET
+            name = ?, role = ?, professional_type = ?, care_category = ?,
+            registration_number = ?, crp = ?, city = ?, state = ?, phone = ?,
+            verification_status = ?, verified_at = ?, verified_by = ?,
+            verification_rejection_reason = ?,
+            is_accepting_new_patients = ?,
+            account_status = ?,
+            subscription_plan_id = ?,
+            subscription_status = ?,
+            subscription_billing_cycle = ?,
+            subscription_started_at = ?
+           WHERE id = ?`,
+          [
+            typeof b.name === 'string' && b.name.trim() ? b.name.trim() : current.name,
+            nextRole,
+            nextProfType,
+            nextCareCategory,
+            b.registrationNumber !== undefined ? (b.registrationNumber ? String(b.registrationNumber).trim() : null) : current.registrationNumber ?? null,
+            b.crp !== undefined ? (b.crp ? String(b.crp).trim() : null) : current.crp ?? null,
+            b.city !== undefined ? (b.city ? String(b.city).trim() : null) : current.city ?? null,
+            b.state !== undefined ? (b.state ? String(b.state).trim() : null) : current.state ?? null,
+            b.phone !== undefined ? (b.phone ? String(b.phone).trim() : null) : current.phone ?? null,
+            nextVerification,
+            verifiedAt,
+            verifiedBy,
+            b.verificationRejectionReason !== undefined
+              ? b.verificationRejectionReason || null
+              : current.verificationRejectionReason ?? null,
+            b.isAcceptingNewPatients !== undefined
+              ? b.isAcceptingNewPatients
+                ? 1
+                : 0
+              : current.isAcceptingNewPatients === false
+              ? 0
+              : 1,
+            safeAccountStatus,
+            nextPlanId,
+            nextSubStatus,
+            nextBillingCycle,
+            subStartedAt,
+            targetId,
+          ]
+        );
+
+        const [afterRows] = await conn.execute<RowDataPacket[]>('SELECT * FROM users WHERE id = ? LIMIT 1', [targetId]);
+        const mapped = mapUserRow(afterRows[0]);
+        await syncPublicProfessionalAndMatchingTx(conn, mapped);
+        return mapped;
+      });
+
+      if (!updated) return res.status(404).json({ error: 'NOT_FOUND' });
+      return res.json({ user: updated });
+    } catch (error) {
+      console.error('PATCH /api/admin/users/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED', message: 'Erro ao atualizar usuário.' });
+    }
+  });
+
+  // --- Admin Console: SaaS Plans ---
+  app.get('/api/admin/plans', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const [planRows, subCountRows] = await Promise.all([
+        queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans ORDER BY sort_order ASC, monthly_price ASC'),
+        queryMysql<RowDataPacket[]>(
+          "SELECT subscription_plan_id, COUNT(*) AS cnt FROM users WHERE subscription_plan_id IS NOT NULL AND subscription_status <> 'cancelled' GROUP BY subscription_plan_id"
+        ),
+      ]);
+      const countMap = new Map(subCountRows.map((r) => [String(r.subscription_plan_id), Number(r.cnt || 0)]));
+      return res.json({
+        plans: planRows.map((r) => ({
+          ...mapSaasPlanRow(r),
+          subscribersCount: countMap.get(String(r.id)) || 0,
+        })),
+      });
+    } catch (error) {
+      console.error('GET /api/admin/plans error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.post('/api/admin/plans', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const b = req.body ?? {};
+      const name = String(b.name ?? '').trim();
+      const slugBase = String(b.slug || name)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      const slug = slugBase || `plano-${Date.now().toString(36)}`;
+      if (!name) {
+        return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Informe o nome do plano.' });
+      }
+      const id = `plan_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
+      const features = Array.isArray(b.features)
+        ? b.features.map((f: unknown) => String(f).trim()).filter(Boolean)
+        : [];
+
+      await executeMysql(
+        `INSERT INTO saas_plans (
+          id, slug, name, tagline, target_audience, monthly_price, annual_price,
+          currency, billing_cycle_default, max_patients, max_clinic_units, max_forms,
+          features_json, is_featured, is_active, sort_order
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          slug,
+          name,
+          String(b.tagline ?? '').trim(),
+          String(b.targetAudience ?? '').trim(),
+          Number(b.monthlyPrice || 0),
+          Number(b.annualPrice || 0),
+          String(b.currency || 'BRL'),
+          b.billingCycleDefault === 'annual' ? 'annual' : 'monthly',
+          Number(b.maxPatients || 50),
+          Number(b.maxClinicUnits || 1),
+          Number(b.maxForms || 10),
+          JSON.stringify(features),
+          b.isFeatured ? 1 : 0,
+          b.isActive === false ? 0 : 1,
+          Number(b.sortOrder || 0),
+        ]
+      );
+
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans WHERE id = ? LIMIT 1', [id]);
+      return res.status(201).json({ plan: { ...mapSaasPlanRow(rows[0]), subscribersCount: 0 } });
+    } catch (error) {
+      console.error('POST /api/admin/plans error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED', message: 'Erro ao criar plano SaaS.' });
+    }
+  });
+
+  app.put('/api/admin/plans/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const id = String(req.params.id);
+      const b = req.body ?? {};
+      const existing = await queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans WHERE id = ? LIMIT 1', [id]);
+      if (existing.length === 0) return res.status(404).json({ error: 'NOT_FOUND' });
+
+      const current = mapSaasPlanRow(existing[0]);
+      const name = typeof b.name === 'string' && b.name.trim() ? b.name.trim() : current.name;
+      const features = Array.isArray(b.features)
+        ? b.features.map((f: unknown) => String(f).trim()).filter(Boolean)
+        : current.features;
+
+      await executeMysql(
+        `UPDATE saas_plans SET
+          name = ?, tagline = ?, target_audience = ?, monthly_price = ?, annual_price = ?,
+          billing_cycle_default = ?, max_patients = ?, max_clinic_units = ?, max_forms = ?,
+          features_json = ?, is_featured = ?, is_active = ?, sort_order = ?
+         WHERE id = ?`,
+        [
+          name,
+          b.tagline !== undefined ? String(b.tagline).trim() : current.tagline,
+          b.targetAudience !== undefined ? String(b.targetAudience).trim() : current.targetAudience,
+          b.monthlyPrice !== undefined ? Number(b.monthlyPrice) : current.monthlyPrice,
+          b.annualPrice !== undefined ? Number(b.annualPrice) : current.annualPrice,
+          b.billingCycleDefault === 'annual' ? 'annual' : b.billingCycleDefault === 'monthly' ? 'monthly' : current.billingCycleDefault,
+          b.maxPatients !== undefined ? Number(b.maxPatients) : current.maxPatients,
+          b.maxClinicUnits !== undefined ? Number(b.maxClinicUnits) : current.maxClinicUnits,
+          b.maxForms !== undefined ? Number(b.maxForms) : current.maxForms,
+          JSON.stringify(features),
+          b.isFeatured !== undefined ? (b.isFeatured ? 1 : 0) : current.isFeatured ? 1 : 0,
+          b.isActive !== undefined ? (b.isActive ? 1 : 0) : current.isActive ? 1 : 0,
+          b.sortOrder !== undefined ? Number(b.sortOrder) : current.sortOrder,
+          id,
+        ]
+      );
+
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM saas_plans WHERE id = ? LIMIT 1', [id]);
+      const [cntRows] = await queryMysql<RowDataPacket[]>(
+        "SELECT COUNT(*) AS cnt FROM users WHERE subscription_plan_id = ? AND subscription_status <> 'cancelled'",
+        [id]
+      );
+      return res.json({ plan: { ...mapSaasPlanRow(rows[0]), subscribersCount: Number(cntRows?.cnt || 0) } });
+    } catch (error) {
+      console.error('PUT /api/admin/plans/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED', message: 'Erro ao atualizar plano SaaS.' });
+    }
+  });
+
+  app.delete('/api/admin/plans/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const id = String(req.params.id);
+      await withMysqlTransaction(async (conn) => {
+        await conn.execute('UPDATE users SET subscription_plan_id = NULL WHERE subscription_plan_id = ?', [id]);
+        await conn.execute('DELETE FROM saas_plans WHERE id = ?', [id]);
+      });
+      return res.json({ deleted: true, id });
+    } catch (error) {
+      console.error('DELETE /api/admin/plans/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  // --- Admin Console: Clinic Units Moderation ---
+  app.get('/api/admin/units', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM clinic_units ORDER BY created_at DESC');
+      return res.json({ units: rows.map(mapClinicUnitRow) });
+    } catch (error) {
+      console.error('GET /api/admin/units error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.patch('/api/admin/units/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const id = String(req.params.id);
+      const b = req.body ?? {};
+      const existing = await queryMysql<RowDataPacket[]>('SELECT * FROM clinic_units WHERE id = ? LIMIT 1', [id]);
+      if (existing.length === 0) return res.status(404).json({ error: 'NOT_FOUND' });
+
+      const current = mapClinicUnitRow(existing[0]);
+      const nextTrade = b.tradeName !== undefined ? String(b.tradeName).trim() : current.tradeName;
+      await executeMysql(
+        `UPDATE clinic_units SET
+          name = ?, trade_name = ?, legal_name = ?, cnpj = ?, cnes_number = ?,
+          technical_lead_name = ?, technical_lead_crp = ?, reception_whatsapp = ?,
+          institutional_email = ?, operating_hours = ?, city = ?, state = ?, is_active = ?
+         WHERE id = ?`,
+        [
+          nextTrade,
+          nextTrade,
+          b.legalName !== undefined ? String(b.legalName).trim() : current.legalName,
+          b.cnpj !== undefined ? String(b.cnpj).trim() : current.cnpj,
+          b.cnesNumber !== undefined ? b.cnesNumber || null : current.cnesNumber ?? null,
+          b.technicalLeadName !== undefined ? String(b.technicalLeadName).trim() : current.technicalLeadName,
+          b.technicalLeadCrp !== undefined ? String(b.technicalLeadCrp).trim() : current.technicalLeadCrp,
+          b.receptionWhatsapp !== undefined ? b.receptionWhatsapp || null : current.receptionWhatsapp ?? null,
+          b.institutionalEmail !== undefined ? b.institutionalEmail || null : current.institutionalEmail ?? null,
+          b.operatingHours !== undefined ? String(b.operatingHours).trim() : current.operatingHours,
+          b.city !== undefined ? String(b.city).trim() : current.city,
+          b.state !== undefined ? String(b.state).trim() : current.state,
+          b.isActive !== undefined ? (b.isActive ? 1 : 0) : current.isActive ? 1 : 0,
+          id,
+        ]
+      );
+
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM clinic_units WHERE id = ? LIMIT 1', [id]);
+      return res.json({ unit: mapClinicUnitRow(rows[0]) });
+    } catch (error) {
+      console.error('PATCH /api/admin/units/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  app.delete('/api/admin/units/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const id = String(req.params.id);
+      await executeMysql('UPDATE users SET clinic_unit_id = NULL WHERE clinic_unit_id = ?', [id]);
+      const result = await executeMysql('DELETE FROM clinic_units WHERE id = ?', [id]);
+      if (result.affectedRows === 0) return res.status(404).json({ error: 'NOT_FOUND' });
+      return res.json({ deleted: true, id });
+    } catch (error) {
+      console.error('DELETE /api/admin/units/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  // --- Admin Console: General Platform Settings & Fale Conosco Channels ---
+  app.get('/api/admin/settings', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const rows = await queryMysql<RowDataPacket[]>("SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1");
+      return res.json({ settings: mapPlatformSettingsRow(rows[0]) });
+    } catch (error) {
+      console.error('GET /api/admin/settings error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.put('/api/admin/settings', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const b = req.body ?? {};
+      const existingRows = await queryMysql<RowDataPacket[]>(
+        "SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1"
+      );
+      const current = mapPlatformSettingsRow(existingRows[0]);
+
+      const next = {
+        platformName: String(b.platformName ?? current.platformName).trim() || 'Digital Fisio',
+        platformTagline: String(b.platformTagline ?? current.platformTagline).trim(),
+        institutionalCnpj: String(b.institutionalCnpj ?? current.institutionalCnpj ?? '').trim(),
+        dpoEmail: String(b.dpoEmail ?? current.dpoEmail ?? '').trim(),
+        contactEmail: String(b.contactEmail ?? current.contactEmail).trim() || 'suporte@digitalfisio.com.br',
+        contactWhatsapp: String(b.contactWhatsapp ?? current.contactWhatsapp).trim(),
+        contactPhone: String(b.contactPhone ?? current.contactPhone).trim(),
+        supportHoursWeekday: String(b.supportHoursWeekday ?? current.supportHoursWeekday).trim(),
+        supportHoursSaturday: String(b.supportHoursSaturday ?? current.supportHoursSaturday).trim(),
+        headquartersCity: String(b.headquartersCity ?? current.headquartersCity).trim(),
+        headquartersAddress: String(b.headquartersAddress ?? current.headquartersAddress ?? '').trim(),
+        responseSlaText: String(b.responseSlaText ?? current.responseSlaText).trim(),
+        emergencyNotice: String(b.emergencyNotice ?? current.emergencyNotice ?? '').trim(),
+        allowPatientRegistration:
+          b.allowPatientRegistration !== undefined ? Boolean(b.allowPatientRegistration) : current.allowPatientRegistration,
+        allowProfessionalRegistration:
+          b.allowProfessionalRegistration !== undefined
+            ? Boolean(b.allowProfessionalRegistration)
+            : current.allowProfessionalRegistration,
+        requireProfessionalApproval:
+          b.requireProfessionalApproval !== undefined
+            ? Boolean(b.requireProfessionalApproval)
+            : current.requireProfessionalApproval,
+        requireEmailVerification:
+          b.requireEmailVerification !== undefined ? Boolean(b.requireEmailVerification) : current.requireEmailVerification,
+        maintenanceMode: b.maintenanceMode !== undefined ? Boolean(b.maintenanceMode) : current.maintenanceMode,
+        maintenanceMessage: String(b.maintenanceMessage ?? current.maintenanceMessage ?? '').trim(),
+        defaultSessionDuration:
+          b.defaultSessionDuration !== undefined
+            ? Math.max(15, Math.min(180, Number(b.defaultSessionDuration) || 50))
+            : current.defaultSessionDuration,
+        platformFeePercent:
+          b.platformFeePercent !== undefined
+            ? Math.max(0, Math.min(50, Number(b.platformFeePercent) || 0))
+            : current.platformFeePercent,
+        termsVersion: String(b.termsVersion ?? current.termsVersion).trim() || '2026.1',
+        privacyVersion: String(b.privacyVersion ?? current.privacyVersion).trim() || '2026.1',
+      };
+
+      await executeMysql(
+        `INSERT INTO platform_settings (
+          id, platform_name, platform_tagline, institutional_cnpj, dpo_email,
+          contact_email, contact_whatsapp, contact_phone, support_hours_weekday, support_hours_saturday,
+          headquarters_city, headquarters_address, response_sla_text, emergency_notice,
+          allow_patient_registration, allow_professional_registration, require_professional_approval,
+          require_email_verification, maintenance_mode, maintenance_message,
+          default_session_duration, platform_fee_percent, terms_version, privacy_version, updated_by
+        ) VALUES ('default', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          platform_name = VALUES(platform_name),
+          platform_tagline = VALUES(platform_tagline),
+          institutional_cnpj = VALUES(institutional_cnpj),
+          dpo_email = VALUES(dpo_email),
+          contact_email = VALUES(contact_email),
+          contact_whatsapp = VALUES(contact_whatsapp),
+          contact_phone = VALUES(contact_phone),
+          support_hours_weekday = VALUES(support_hours_weekday),
+          support_hours_saturday = VALUES(support_hours_saturday),
+          headquarters_city = VALUES(headquarters_city),
+          headquarters_address = VALUES(headquarters_address),
+          response_sla_text = VALUES(response_sla_text),
+          emergency_notice = VALUES(emergency_notice),
+          allow_patient_registration = VALUES(allow_patient_registration),
+          allow_professional_registration = VALUES(allow_professional_registration),
+          require_professional_approval = VALUES(require_professional_approval),
+          require_email_verification = VALUES(require_email_verification),
+          maintenance_mode = VALUES(maintenance_mode),
+          maintenance_message = VALUES(maintenance_message),
+          default_session_duration = VALUES(default_session_duration),
+          platform_fee_percent = VALUES(platform_fee_percent),
+          terms_version = VALUES(terms_version),
+          privacy_version = VALUES(privacy_version),
+          updated_by = VALUES(updated_by)`,
+        [
+          next.platformName,
+          next.platformTagline,
+          next.institutionalCnpj || null,
+          next.dpoEmail || null,
+          next.contactEmail,
+          next.contactWhatsapp,
+          next.contactPhone,
+          next.supportHoursWeekday,
+          next.supportHoursSaturday,
+          next.headquartersCity,
+          next.headquartersAddress || null,
+          next.responseSlaText,
+          next.emergencyNotice || null,
+          next.allowPatientRegistration ? 1 : 0,
+          next.allowProfessionalRegistration ? 1 : 0,
+          next.requireProfessionalApproval ? 1 : 0,
+          next.requireEmailVerification ? 1 : 0,
+          next.maintenanceMode ? 1 : 0,
+          next.maintenanceMessage || null,
+          next.defaultSessionDuration,
+          next.platformFeePercent,
+          next.termsVersion,
+          next.privacyVersion,
+          req.authUser!.uid,
+        ]
+      );
+
+      const rows = await queryMysql<RowDataPacket[]>("SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1");
+      return res.json({ settings: mapPlatformSettingsRow(rows[0]) });
+    } catch (error) {
+      console.error('PUT /api/admin/settings error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED', message: 'Erro ao salvar configurações no MySQL.' });
     }
   });
 
@@ -2419,12 +3298,15 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
-  app.delete('/api/admin/users/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
-    }
+  app.delete('/api/admin/users/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const targetId = String(req.params.id);
+      if (targetId === req.authUser!.uid) {
+        return res.status(400).json({
+          error: 'SELF_DELETE_BLOCKED',
+          message: 'Não é possível excluir a própria conta administradora.',
+        });
+      }
       await withMysqlTransaction((conn) => deleteUserCascadeTx(conn, targetId));
       return res.json({ deleted: true, id: targetId });
     } catch (error) {
@@ -2544,10 +3426,7 @@ export function registerApiRoutes(app: Express): void {
   });
 
   // --- Contact Us ---
-  app.get('/api/admin/contact', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
-    }
+  app.get('/api/admin/contact', requireAuth, requireStrictAdmin, async (_req: AuthenticatedRequest, res: Response) => {
     try {
       const rows = await queryMysql<RowDataPacket[]>(
         'SELECT * FROM contact_inquiries ORDER BY created_at DESC'
@@ -2562,7 +3441,9 @@ export function registerApiRoutes(app: Express): void {
           message: String(r.message),
           protocol: String(r.protocol),
           status: String(r.status || 'pending'),
+          adminNotes: r.admin_notes || undefined,
           createdAt: toIsoString(r.created_at),
+          updatedAt: r.updated_at ? toIsoString(r.updated_at) : undefined,
         })),
       });
     } catch (error) {
@@ -2571,10 +3452,49 @@ export function registerApiRoutes(app: Express): void {
     }
   });
 
-  app.delete('/api/admin/contact/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
-    if (!req.authUser!.isAdmin) {
-      return res.status(403).json({ error: 'FORBIDDEN' });
+  app.patch('/api/admin/contact/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const id = String(req.params.id);
+      const b = req.body ?? {};
+      const existing = await queryMysql<RowDataPacket[]>('SELECT * FROM contact_inquiries WHERE id = ? LIMIT 1', [id]);
+      if (existing.length === 0) return res.status(404).json({ error: 'NOT_FOUND' });
+
+      const nextStatus =
+        b.status && ['pending', 'in_progress', 'resolved'].includes(String(b.status))
+          ? String(b.status)
+          : String(existing[0].status || 'pending');
+      const nextNotes =
+        b.adminNotes !== undefined ? String(b.adminNotes || '').trim() || null : existing[0].admin_notes || null;
+
+      await executeMysql('UPDATE contact_inquiries SET status = ?, admin_notes = ? WHERE id = ?', [
+        nextStatus,
+        nextNotes,
+        id,
+      ]);
+      const rows = await queryMysql<RowDataPacket[]>('SELECT * FROM contact_inquiries WHERE id = ? LIMIT 1', [id]);
+      const r = rows[0];
+      return res.json({
+        inquiry: {
+          id: String(r.id),
+          name: String(r.name),
+          email: String(r.email),
+          phone: r.phone || undefined,
+          subject: String(r.subject),
+          message: String(r.message),
+          protocol: String(r.protocol),
+          status: String(r.status || 'pending'),
+          adminNotes: r.admin_notes || undefined,
+          createdAt: toIsoString(r.created_at),
+          updatedAt: r.updated_at ? toIsoString(r.updated_at) : undefined,
+        },
+      });
+    } catch (error) {
+      console.error('PATCH /api/admin/contact/:id error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
     }
+  });
+
+  app.delete('/api/admin/contact/:id', requireAuth, requireStrictAdmin, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const id = String(req.params.id);
       const result = await executeMysql('DELETE FROM contact_inquiries WHERE id = ?', [id]);

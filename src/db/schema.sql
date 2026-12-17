@@ -41,6 +41,11 @@ CREATE TABLE IF NOT EXISTS users (
   verification_rejection_reason VARCHAR(500) NULL,
   is_accepting_new_patients TINYINT(1) NOT NULL DEFAULT 1,
   clinic_unit_id VARCHAR(128) NULL,
+  account_status ENUM('active', 'suspended') NOT NULL DEFAULT 'active',
+  subscription_plan_id VARCHAR(128) NULL,
+  subscription_status ENUM('trial', 'active', 'past_due', 'cancelled') NOT NULL DEFAULT 'active',
+  subscription_billing_cycle ENUM('monthly', 'annual') NOT NULL DEFAULT 'monthly',
+  subscription_started_at DATETIME NULL,
   joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -353,7 +358,59 @@ CREATE TABLE IF NOT EXISTS contact_inquiries (
   message TEXT NOT NULL,
   protocol VARCHAR(40) NOT NULL,
   status ENUM('pending', 'in_progress', 'resolved') NOT NULL DEFAULT 'pending',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  admin_notes TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS saas_plans (
+  id VARCHAR(128) PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  tagline VARCHAR(200) NOT NULL,
+  target_audience VARCHAR(160) NOT NULL,
+  monthly_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  annual_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  currency VARCHAR(10) NOT NULL DEFAULT 'BRL',
+  billing_cycle_default ENUM('monthly', 'annual') NOT NULL DEFAULT 'monthly',
+  max_patients INT NOT NULL DEFAULT 30,
+  max_clinic_units INT NOT NULL DEFAULT 1,
+  max_forms INT NOT NULL DEFAULT 10,
+  features_json JSON NOT NULL,
+  is_featured TINYINT(1) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS platform_settings (
+  id VARCHAR(64) PRIMARY KEY,
+  platform_name VARCHAR(120) NOT NULL DEFAULT 'Digital Fisio',
+  platform_tagline VARCHAR(200) NOT NULL DEFAULT 'Fisioterapia, Reabilitação Física & Saúde Integrada',
+  institutional_cnpj VARCHAR(32) NULL,
+  dpo_email VARCHAR(255) NULL,
+  contact_email VARCHAR(255) NOT NULL DEFAULT 'suporte@digitalfisio.com.br',
+  contact_whatsapp VARCHAR(40) NOT NULL DEFAULT '(11) 98765-4321',
+  contact_phone VARCHAR(40) NOT NULL DEFAULT '(11) 4002-8922',
+  support_hours_weekday VARCHAR(120) NOT NULL DEFAULT 'Segunda a Sexta: 08h às 20h',
+  support_hours_saturday VARCHAR(120) NOT NULL DEFAULT 'Sábados: 08h às 14h',
+  headquarters_city VARCHAR(120) NOT NULL DEFAULT 'São Paulo - SP',
+  headquarters_address VARCHAR(255) NULL,
+  response_sla_text VARCHAR(160) NOT NULL DEFAULT 'Resposta média em até 24h úteis',
+  emergency_notice TEXT NULL,
+  allow_patient_registration TINYINT(1) NOT NULL DEFAULT 1,
+  allow_professional_registration TINYINT(1) NOT NULL DEFAULT 1,
+  require_professional_approval TINYINT(1) NOT NULL DEFAULT 0,
+  require_email_verification TINYINT(1) NOT NULL DEFAULT 0,
+  maintenance_mode TINYINT(1) NOT NULL DEFAULT 0,
+  maintenance_message TEXT NULL,
+  default_session_duration INT NOT NULL DEFAULT 50,
+  platform_fee_percent DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+  terms_version VARCHAR(40) NOT NULL DEFAULT '2026.1',
+  privacy_version VARCHAR(40) NOT NULL DEFAULT '2026.1',
+  updated_by VARCHAR(128) NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS call_sessions (

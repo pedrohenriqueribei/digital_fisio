@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Mail,
   MapPin,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CONTACT_SUBJECT_OPTIONS, ContactFormData, ContactFormErrors } from '../types/contact';
 import { contactService } from '../services/contactService';
+import { adminService } from '../services/adminService';
 import { maskPhone } from '../utils/maskUtils';
 
 interface ContactUsProps {
@@ -46,6 +47,25 @@ export const ContactUs: React.FC<ContactUsProps> = ({
   } | null>(null);
 
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [publicConfig, setPublicConfig] = useState(() => adminService.getPublicConfigSnapshot());
+
+  useEffect(() => {
+    return adminService.subscribePublicConfig(() => {
+      setPublicConfig(adminService.getPublicConfigSnapshot());
+    });
+  }, []);
+
+  const settings = publicConfig.settings;
+  const whatsappDigits = (settings.contactWhatsapp || '').replace(/\D/g, '');
+  const whatsappHref = whatsappDigits
+    ? `https://wa.me/${whatsappDigits.startsWith('55') ? whatsappDigits : `55${whatsappDigits}`}?text=${encodeURIComponent(
+        'Olá, gostaria de informações sobre a plataforma Digital Fisio'
+      )}`
+    : '#';
+  const phoneDigits = (settings.contactPhone || '').replace(/\D/g, '');
+  const phoneHref = phoneDigits
+    ? `tel:+${phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`}`
+    : '#';
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = maskPhone(e.target.value);
@@ -145,7 +165,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('suporte@digitalfisio.com.br');
+    navigator.clipboard.writeText(settings.contactEmail || 'suporte@digitalfisio.com.br');
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
   };
@@ -206,13 +226,13 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       E-mail de Suporte
                     </span>
                     <a
-                      href="mailto:suporte@digitalfisio.com.br"
+                      href={`mailto:${settings.contactEmail || 'suporte@digitalfisio.com.br'}`}
                       className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-teal-700 dark:hover:text-teal-400 transition-colors block truncate"
                     >
-                      suporte@digitalfisio.com.br
+                      {settings.contactEmail || 'suporte@digitalfisio.com.br'}
                     </a>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
-                      Resposta média em até 24h úteis
+                      {settings.responseSlaText || 'Resposta média em até 24h úteis'}
                     </span>
                   </div>
                   <button
@@ -236,25 +256,31 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide block">
                         Telefone & WhatsApp
                       </span>
-                      <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                        Online
+                      <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        · Online
                       </span>
                     </div>
                     <div className="space-y-0.5 mt-0.5">
-                      <a
-                        href="https://wa.me/5511987654321?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20a%20plataforma%20Digital%20Fisio"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors block truncate"
-                      >
-                        (11) 98765-4321 <span className="font-normal text-slate-500 dark:text-slate-400">(WhatsApp)</span>
-                      </a>
-                      <a
-                        href="tel:+551140028922"
-                        className="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white block"
-                      >
-                        (11) 4002-8922 <span className="text-[11px] text-slate-400 dark:text-slate-500">(Central Telefônica)</span>
-                      </a>
+                      {settings.contactWhatsapp && (
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors block truncate"
+                        >
+                          {settings.contactWhatsapp}{' '}
+                          <span className="font-normal text-slate-500 dark:text-slate-400">(WhatsApp)</span>
+                        </a>
+                      )}
+                      {settings.contactPhone && (
+                        <a
+                          href={phoneHref}
+                          className="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white block"
+                        >
+                          {settings.contactPhone}{' '}
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500">(Central Telefônica)</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -269,10 +295,11 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       Horário de Atendimento
                     </span>
                     <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                      Segunda a Sexta: 08h às 20h
+                      {settings.supportHoursWeekday || 'Segunda a Sexta: 08h às 20h'}
                     </p>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Sábados: 08h às 14h <span className="text-[10px] text-slate-400 dark:text-slate-500">(Horário de Brasília)</span>
+                      {settings.supportHoursSaturday || 'Sábados: 08h às 14h'}{' '}
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">(Horário de Brasília)</span>
                     </p>
                   </div>
                 </div>
@@ -287,10 +314,11 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                       Localização & Abrangência
                     </span>
                     <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                      Sede Operacional: São Paulo - SP
+                      Sede Operacional: {settings.headquartersCity || 'São Paulo - SP'}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Teleatendimento e clínicas presenciais integradas em todo o Brasil
+                      {settings.headquartersAddress ||
+                        'Teleatendimento e clínicas presenciais integradas em todo o Brasil'}
                     </p>
                   </div>
                 </div>
@@ -319,7 +347,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     Urgência Médica & Trauma Agudo
                   </h4>
                   <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                    Em caso de trauma grave, suspeita de fratura, perda súbita de força, dor torácica ou falta de ar intensa, ligue para o <strong>SAMU (192)</strong> ou <strong>Bombeiros (193)</strong>. Para apoio emocional 24h, ligue para o <strong>CVV (188)</strong>.
+                    {settings.emergencyNotice ||
+                      'Em caso de trauma grave, suspeita de fratura, perda súbita de força, dor torácica ou falta de ar intensa, ligue para o SAMU (192) ou Bombeiros (193). Para apoio emocional 24h, ligue para o CVV (188).'}
                   </p>
                 </div>
               </div>

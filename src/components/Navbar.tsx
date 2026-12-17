@@ -468,7 +468,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }`}>
                             <Shield className="w-3.5 h-3.5" />
                           </div>
-                          <span>Verificação Profissional (Admin)</span>
+                          <span>Console Administrativa (/admin)</span>
                         </div>
                       </button>
                     )}
@@ -896,7 +896,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span>Verificação Profissional (Admin)</span>
+                <span>Console Administrativa (/admin)</span>
               </button>
             )}
           </div>

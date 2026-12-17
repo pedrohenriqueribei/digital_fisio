@@ -49,6 +49,7 @@ interface AuthContextType {
   signInWithGoogle: (preferredRole?: UserRole) => Promise<{ success: boolean; error?: string; user?: User }>;
   logout: () => Promise<void>;
   updateProfile: (updatedData: Partial<User>) => void;
+  establishAdminSession: (adminUser: User, token: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -103,7 +104,13 @@ async function resolveAdminStatus(fbUser: FirebaseUser): Promise<boolean> {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => storage.getCurrentUser());
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(storage.getCurrentUser()?.isAdmin));
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
+    const current = storage.getCurrentUser();
+    return Boolean(
+      current?.isAdmin &&
+        current.email?.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()
+    );
+  });
   const pendingGoogleRoleRef = React.useRef<UserRole | null>(null);
 
   const syncAllServicesForUser = (resolvedUser: User, adminFlag: boolean) => {
@@ -283,12 +290,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
         });
         setApiAuthToken(res.token);
-        const adminFlag = Boolean(res.user.isAdmin);
+        const adminFlag =
+          Boolean(res.user.isAdmin) &&
+          res.user.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+        const normalizedUser = { ...res.user, isAdmin: adminFlag };
         setIsAdmin(adminFlag);
-        storage.setCurrentUser(res.user);
-        setUser(res.user);
-        syncAllServicesForUser(res.user, adminFlag);
-        return { success: true, user: res.user };
+        storage.setCurrentUser(normalizedUser);
+        setUser(normalizedUser);
+        syncAllServicesForUser(normalizedUser, adminFlag);
+        return { success: true, user: normalizedUser };
       } catch (err) {
         return {
           success: false,
@@ -356,12 +366,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }),
         });
         setApiAuthToken(res.token);
-        const adminFlag = Boolean(res.user.isAdmin);
+        const adminFlag =
+          Boolean(res.user.isAdmin) &&
+          res.user.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+        const normalizedUser = { ...res.user, isAdmin: adminFlag };
         setIsAdmin(adminFlag);
-        storage.setCurrentUser(res.user);
-        setUser(res.user);
-        syncAllServicesForUser(res.user, adminFlag);
-        return { success: true, user: res.user };
+        storage.setCurrentUser(normalizedUser);
+        setUser(normalizedUser);
+        syncAllServicesForUser(normalizedUser, adminFlag);
+        return { success: true, user: normalizedUser };
       } catch (err) {
         return {
           success: false,
@@ -488,6 +501,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(updated);
   };
 
+  const establishAdminSession = (adminUser: User, token: string) => {
+    const strictFlag =
+      Boolean(adminUser.isAdmin) &&
+      adminUser.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+    const normalized = { ...adminUser, isAdmin: strictFlag };
+    setApiAuthToken(token);
+    setIsAdmin(strictFlag);
+    storage.setCurrentUser(normalized);
+    setUser(normalized);
+    syncAllServicesForUser(normalized, strictFlag);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -505,6 +530,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithGoogle,
         logout,
         updateProfile,
+        establishAdminSession,
       }}
     >
       {children}

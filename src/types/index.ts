@@ -732,6 +732,11 @@ export interface User {
   onlineTools?: string[];
   customOnlineTools?: string[];
   inPersonLocation?: InPersonLocation;
+  accountStatus?: 'active' | 'suspended';
+  subscriptionPlanId?: string;
+  subscriptionStatus?: 'trial' | 'active' | 'past_due' | 'cancelled';
+  subscriptionBillingCycle?: 'monthly' | 'annual';
+  subscriptionStartedAt?: string;
   joinedAt: string;
 }
 
