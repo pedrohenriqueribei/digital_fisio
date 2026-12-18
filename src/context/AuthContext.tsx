@@ -48,7 +48,7 @@ interface AuthContextType {
   refreshEmailVerification: () => Promise<boolean>;
   signInWithGoogle: (preferredRole?: UserRole) => Promise<{ success: boolean; error?: string; user?: User }>;
   logout: () => Promise<void>;
-  updateProfile: (updatedData: Partial<User>) => void;
+  updateProfile: (updatedData: Partial<User>) => Promise<User | void>;
   establishAdminSession: (adminUser: User, token: string) => void;
 }
 
@@ -487,8 +487,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsAdmin(false);
   };
 
-  const updateProfile = (updatedData: Partial<User>) => {
+  const updateProfile = async (updatedData: Partial<User>): Promise<User | void> => {
     if (!user) return;
+    const previousUser = user;
     const safeUpdate = { ...updatedData };
     delete safeUpdate.role;
     delete safeUpdate.isAdmin;
@@ -497,8 +498,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     delete safeUpdate.verifiedBy;
 
     const updated: User = { ...user, ...safeUpdate };
-    storage.updateUser(updated);
     setUser(updated);
+    try {
+      const persisted = await storage.updateUser(updated);
+      setUser(persisted);
+      return persisted;
+    } catch (err) {
+      setUser(previousUser);
+      throw err;
+    }
   };
 
   const establishAdminSession = (adminUser: User, token: string) => {

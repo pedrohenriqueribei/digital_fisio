@@ -8,7 +8,7 @@ export async function processImageFile(
   quality = 0.88
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
+    if (file.type && !file.type.startsWith('image/')) {
       reject(new Error('O arquivo selecionado não é uma imagem válida.'));
       return;
     }
@@ -62,7 +62,7 @@ export async function processClinicPhotoFile(
   quality = 0.85
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
+    if (file.type && !file.type.startsWith('image/')) {
       reject(new Error('O arquivo selecionado não é uma imagem válida.'));
       return;
     }

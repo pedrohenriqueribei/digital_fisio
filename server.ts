@@ -30,7 +30,7 @@ async function startServer() {
   const app = express();
   const httpServer = createServer(app);
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '5mb' }));
+  app.use(express.json({ limit: '15mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({

@@ -139,6 +139,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     }
   };
 
+  const normalizeGalleryList = (list: ProfileGalleryPhoto[]) =>
+    list.slice(0, 9).map((p, idx) => ({
+      ...p,
+      order: idx,
+      caption: p.caption?.trim() || undefined,
+    }));
+
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -146,6 +153,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setIsProcessingImage(true);
     setAvatarFeedbackMsg(null);
     setAvatarErrorMsg(null);
+    const previousAvatar = avatar;
     try {
       const dataUrl = isProf
         ? await processClinicPhotoFile(file, 900, 0.86)
@@ -155,12 +163,15 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         dataUrl
       );
       setAvatar(storageUrl);
+      await updateProfile({ avatar: storageUrl });
       setAvatarFeedbackMsg('Foto de perfil salva com sucesso!');
       setTimeout(() => setAvatarFeedbackMsg(null), 4000);
     } catch (err: any) {
-      setAvatarErrorMsg(err?.message || 'Erro ao enviar a foto selecionada.');
+      setAvatar(previousAvatar);
+      setAvatarErrorMsg(err?.message || 'Erro ao salvar a foto selecionada.');
     } finally {
       setIsProcessingImage(false);
+      e.target.value = '';
     }
   };
 
@@ -172,27 +183,30 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       }
       setIsProcessingGalleryImage(true);
       setGalleryErrorMsg(null);
+      const previousGallery = galleryPhotos;
       try {
         const photoId = `gal_${Date.now()}`;
         const storageUrl = await uploadMediaToStorage(
           `users/${user.id}/gallery/${photoId}.jpg`,
           dataUrl
         );
-        setGalleryPhotos(prev => {
-          if (prev.length >= 9) return prev;
-          const nextPhoto: ProfileGalleryPhoto = {
-            id: photoId,
-            url: storageUrl,
-            caption: `Ambiente do Consultório ${prev.length + 1}`,
-            category: 'consultorio',
-            order: prev.length,
-          };
-          return [...prev, nextPhoto];
-        });
-        setGalleryFeedbackMsg('Foto capturada e adicionada à galeria!');
+        const nextPhoto: ProfileGalleryPhoto = {
+          id: photoId,
+          url: storageUrl,
+          caption: `Ambiente do Consultório ${previousGallery.length + 1}`,
+          category: 'consultorio',
+          order: previousGallery.length,
+        };
+        const nextGallery = normalizeGalleryList([...previousGallery, nextPhoto]);
+        setGalleryPhotos(nextGallery);
+        if (isProf) {
+          await updateProfile({ galleryPhotos: nextGallery });
+        }
+        setGalleryFeedbackMsg('Foto capturada e salva na galeria!');
         setTimeout(() => setGalleryFeedbackMsg(null), 4000);
       } catch (err: any) {
-        setGalleryErrorMsg(err?.message || 'Erro ao enviar foto capturada.');
+        setGalleryPhotos(previousGallery);
+        setGalleryErrorMsg(err?.message || 'Erro ao salvar foto capturada.');
       } finally {
         setIsProcessingGalleryImage(false);
       }
@@ -201,27 +215,41 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
     setIsProcessingImage(true);
     setAvatarErrorMsg(null);
+    setAvatarFeedbackMsg(null);
+    const previousAvatar = avatar;
     try {
       const storageUrl = await uploadMediaToStorage(
         `users/${user.id}/avatar_${Date.now()}.jpg`,
         dataUrl
       );
       setAvatar(storageUrl);
-      setAvatarFeedbackMsg('Foto tirada com a câmera e aplicada com sucesso!');
+      await updateProfile({ avatar: storageUrl });
+      setAvatarFeedbackMsg('Foto tirada com a câmera e salva com sucesso!');
       setTimeout(() => setAvatarFeedbackMsg(null), 4000);
     } catch (err: any) {
-      setAvatarErrorMsg(err?.message || 'Erro ao enviar foto capturada.');
+      setAvatar(previousAvatar);
+      setAvatarErrorMsg(err?.message || 'Erro ao salvar foto capturada.');
     } finally {
       setIsProcessingImage(false);
     }
   };
 
-  const handleRemovePhoto = () => {
+  const handleRemovePhoto = async () => {
+    const previousAvatar = avatar;
+    const previousCustomUrl = customAvatarUrl;
     setAvatar('');
     setCustomAvatarUrl('');
     setAvatarErrorMsg(null);
-    setAvatarFeedbackMsg('Foto removida. O avatar com inicial será exibido.');
-    setTimeout(() => setAvatarFeedbackMsg(null), 4000);
+    setAvatarFeedbackMsg(null);
+    try {
+      await updateProfile({ avatar: '' });
+      setAvatarFeedbackMsg('Foto removida. O avatar com inicial será exibido.');
+      setTimeout(() => setAvatarFeedbackMsg(null), 4000);
+    } catch (err: any) {
+      setAvatar(previousAvatar);
+      setCustomAvatarUrl(previousCustomUrl);
+      setAvatarErrorMsg(err?.message || 'Erro ao remover a foto de perfil.');
+    }
   };
 
   // Professional specific fields
@@ -388,6 +416,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   // UI status
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saveLoading, setSaveLoading] = useState(false);
 
   const handleOpenGalleryFilePicker = () => {
@@ -410,6 +439,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setIsProcessingGalleryImage(true);
     setGalleryErrorMsg(null);
     setGalleryFeedbackMsg(null);
+    const previousGallery = galleryPhotos;
     try {
       const selectedFiles = files.slice(0, remainingSlots);
       const added: ProfileGalleryPhoto[] = [];
@@ -425,26 +455,32 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           url: storageUrl,
           caption:
             selectedFiles[i].name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60) ||
-            `Foto do espaço ${galleryPhotos.length + i + 1}`,
+            `Foto do espaço ${previousGallery.length + i + 1}`,
           category: 'consultorio',
-          order: galleryPhotos.length + i,
+          order: previousGallery.length + i,
         });
       }
-      setGalleryPhotos(prev => [...prev, ...added].slice(0, 9));
+      const nextGallery = normalizeGalleryList([...previousGallery, ...added]);
+      setGalleryPhotos(nextGallery);
+      if (isProf) {
+        await updateProfile({ galleryPhotos: nextGallery });
+      }
       setGalleryFeedbackMsg(
         added.length === 1
-          ? 'Foto adicionada à galeria!'
-          : `${added.length} fotos adicionadas à galeria!`
+          ? 'Foto adicionada e salva na galeria!'
+          : `${added.length} fotos adicionadas e salvas na galeria!`
       );
       setTimeout(() => setGalleryFeedbackMsg(null), 4000);
     } catch (err: any) {
-      setGalleryErrorMsg(err?.message || 'Erro ao processar uma das fotos selecionadas.');
+      setGalleryPhotos(previousGallery);
+      setGalleryErrorMsg(err?.message || 'Erro ao salvar uma das fotos selecionadas.');
     } finally {
       setIsProcessingGalleryImage(false);
+      e.target.value = '';
     }
   };
 
-  const handleAddGalleryUrl = () => {
+  const handleAddGalleryUrl = async () => {
     const trimmed = galleryUrlInput.trim();
     if (!trimmed) return;
     if (galleryPhotos.length >= 9) {
@@ -452,44 +488,64 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       return;
     }
     setGalleryErrorMsg(null);
-    setGalleryPhotos(prev => [
-      ...prev,
+    setGalleryFeedbackMsg(null);
+    const previousGallery = galleryPhotos;
+    const nextGallery = normalizeGalleryList([
+      ...previousGallery,
       {
         id: `gal_${Date.now()}`,
         url: trimmed,
-        caption: galleryUrlCaption.trim() || `Ambiente ${prev.length + 1}`,
+        caption: galleryUrlCaption.trim() || `Ambiente ${previousGallery.length + 1}`,
         category: galleryUrlCategory,
-        order: prev.length,
+        order: previousGallery.length,
       },
     ]);
-    setGalleryUrlInput('');
-    setGalleryUrlCaption('');
-    setGalleryFeedbackMsg('Foto por URL adicionada à galeria!');
-    setTimeout(() => setGalleryFeedbackMsg(null), 3500);
+    setGalleryPhotos(nextGallery);
+    try {
+      if (isProf) {
+        await updateProfile({ galleryPhotos: nextGallery });
+      }
+      setGalleryUrlInput('');
+      setGalleryUrlCaption('');
+      setGalleryFeedbackMsg('Foto por URL adicionada e salva na galeria!');
+      setTimeout(() => setGalleryFeedbackMsg(null), 3500);
+    } catch (err: any) {
+      setGalleryPhotos(previousGallery);
+      setGalleryErrorMsg(err?.message || 'Erro ao salvar foto por URL.');
+    }
   };
 
-  const handleFillGalleryWithPresets = () => {
+  const handleFillGalleryWithPresets = async () => {
     setGalleryErrorMsg(null);
-    setGalleryPhotos(prev => {
-      const existingUrls = new Set(prev.map(p => p.url));
-      const next = [...prev];
-      for (const preset of PROFESSIONAL_GALLERY_PRESETS) {
-        if (next.length >= 9) break;
-        if (!existingUrls.has(preset.url)) {
-          existingUrls.add(preset.url);
-          next.push({
-            id: `gal_preset_${Date.now()}_${next.length}`,
-            url: preset.url,
-            caption: preset.caption,
-            category: preset.category,
-            order: next.length,
-          });
-        }
+    setGalleryFeedbackMsg(null);
+    const previousGallery = galleryPhotos;
+    const existingUrls = new Set(previousGallery.map(p => p.url));
+    const next = [...previousGallery];
+    for (const preset of PROFESSIONAL_GALLERY_PRESETS) {
+      if (next.length >= 9) break;
+      if (!existingUrls.has(preset.url)) {
+        existingUrls.add(preset.url);
+        next.push({
+          id: `gal_preset_${Date.now()}_${next.length}`,
+          url: preset.url,
+          caption: preset.caption,
+          category: preset.category,
+          order: next.length,
+        });
       }
-      return next.slice(0, 9);
-    });
-    setGalleryFeedbackMsg('Espaços modelo adicionados à sua galeria.');
-    setTimeout(() => setGalleryFeedbackMsg(null), 3500);
+    }
+    const nextGallery = normalizeGalleryList(next);
+    setGalleryPhotos(nextGallery);
+    try {
+      if (isProf) {
+        await updateProfile({ galleryPhotos: nextGallery });
+      }
+      setGalleryFeedbackMsg('Espaços modelo adicionados e salvos na sua galeria.');
+      setTimeout(() => setGalleryFeedbackMsg(null), 3500);
+    } catch (err: any) {
+      setGalleryPhotos(previousGallery);
+      setGalleryErrorMsg(err?.message || 'Erro ao salvar espaços modelo na galeria.');
+    }
   };
 
   const handleUpdateGalleryPhoto = (
@@ -499,21 +555,37 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     setGalleryPhotos(prev => prev.map(p => (p.id === id ? { ...p, ...patch } : p)));
   };
 
-  const handleMoveGalleryPhoto = (index: number, direction: -1 | 1) => {
+  const handleMoveGalleryPhoto = async (index: number, direction: -1 | 1) => {
     const target = index + direction;
     if (target < 0 || target >= galleryPhotos.length) return;
-    setGalleryPhotos(prev => {
-      const next = [...prev];
-      const [item] = next.splice(index, 1);
-      next.splice(target, 0, item);
-      return next.map((p, idx) => ({ ...p, order: idx }));
-    });
+    const previousGallery = galleryPhotos;
+    const next = [...previousGallery];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    const nextGallery = normalizeGalleryList(next);
+    setGalleryPhotos(nextGallery);
+    try {
+      if (isProf) {
+        await updateProfile({ galleryPhotos: nextGallery });
+      }
+    } catch (err: any) {
+      setGalleryPhotos(previousGallery);
+      setGalleryErrorMsg(err?.message || 'Erro ao reordenar fotos da galeria.');
+    }
   };
 
-  const handleDeleteGalleryPhoto = (id: string) => {
-    setGalleryPhotos(prev =>
-      prev.filter(p => p.id !== id).map((p, idx) => ({ ...p, order: idx }))
-    );
+  const handleDeleteGalleryPhoto = async (id: string) => {
+    const previousGallery = galleryPhotos;
+    const nextGallery = normalizeGalleryList(previousGallery.filter(p => p.id !== id));
+    setGalleryPhotos(nextGallery);
+    try {
+      if (isProf) {
+        await updateProfile({ galleryPhotos: nextGallery });
+      }
+    } catch (err: any) {
+      setGalleryPhotos(previousGallery);
+      setGalleryErrorMsg(err?.message || 'Erro ao remover foto da galeria.');
+    }
   };
 
   const handleAddReference = () => {
@@ -610,9 +682,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveLoading(true);
+    setSaveSuccess(false);
+    setSaveError(null);
 
     const resolvedPrimaryApproach =
       primaryApproach === CUSTOM_APPROACH_VALUE
@@ -621,6 +695,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
     if (isProf && !resolvedPrimaryApproach) {
       setSaveLoading(false);
+      setSaveError('Informe a abordagem principal de atendimento antes de salvar.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -657,11 +733,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       updatedData.clinicalTags = clinicalTags;
       updatedData.defaultMeetingType = defaultMeetingType;
       updatedData.externalMeetingUrl = externalMeetingUrl.trim();
-      updatedData.galleryPhotos = galleryPhotos.slice(0, 9).map((p, idx) => ({
-        ...p,
-        order: idx,
-        caption: p.caption?.trim() || undefined,
-      }));
+      updatedData.galleryPhotos = normalizeGalleryList(galleryPhotos);
       updatedData.professionalReferences = professionalReferences;
       updatedData.onlineTools = onlineTools;
       updatedData.customOnlineTools = customOnlineTools;
@@ -709,14 +781,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       };
     }
 
-    updateProfile(updatedData);
-
-    setTimeout(() => {
-      setSaveLoading(false);
+    try {
+      await updateProfile(updatedData);
       setSaveSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(() => setSaveSuccess(false), 4500);
-    }, 400);
+    } catch (err: any) {
+      setSaveError(err?.message || 'Não foi possível salvar as alterações no servidor. Tente novamente.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSaveLoading(false);
+    }
   };
 
   const getUserRoleLabel = () => {
@@ -770,6 +845,28 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {saveError && (
+        <div className="p-4 bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs sm:text-sm rounded-2xl flex items-center justify-between gap-3 shadow-xs animate-in fade-in duration-200">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900 flex items-center justify-center shrink-0">
+              <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+            </div>
+            <div>
+              <p className="font-bold">Erro ao salvar alterações</p>
+              <p className="text-xs text-rose-700 dark:text-rose-300">{saveError}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSaveError(null)}
+            className="text-rose-500 hover:text-rose-700 dark:text-rose-400"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Success Banner */}
       {saveSuccess && (
@@ -1040,12 +1137,21 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               />
               <button
                 type="button"
-                onClick={() => {
-                  if (customAvatarUrl.trim()) {
-                    setAvatar(customAvatarUrl.trim());
+                onClick={async () => {
+                  const trimmedUrl = customAvatarUrl.trim();
+                  if (!trimmedUrl) return;
+                  const previousAvatar = avatar;
+                  setAvatarErrorMsg(null);
+                  setAvatarFeedbackMsg(null);
+                  setAvatar(trimmedUrl);
+                  try {
+                    await updateProfile({ avatar: trimmedUrl });
                     setShowAvatarPicker(false);
-                    setAvatarFeedbackMsg('Foto definida por URL externa!');
+                    setAvatarFeedbackMsg('Foto definida por URL externa e salva com sucesso!');
                     setTimeout(() => setAvatarFeedbackMsg(null), 3000);
+                  } catch (err: any) {
+                    setAvatar(previousAvatar);
+                    setAvatarErrorMsg(err?.message || 'Erro ao salvar a foto por URL.');
                   }
                 }}
                 disabled={!customAvatarUrl.trim()}

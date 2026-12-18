@@ -578,8 +578,13 @@ class StorageService {
     }
   }
 
-  updateUser(updated: User): void {
+  async updateUser(updated: User): Promise<User> {
     const sanitized = sanitizeUserForSession(updated);
+    const prevUsersCache = this.usersCache;
+    const prevCurrentUser = this.currentUserCache;
+    const prevPublicProsCache = this.publicProfessionalsCache;
+    const prevMatchingCache = this.matchingProfilesCache;
+
     const existsInCache = this.usersCache.some(u => u.id === sanitized.id);
     this.usersCache = existsInCache
       ? this.usersCache.map(u => (u.id === sanitized.id ? sanitized : u))
@@ -610,53 +615,64 @@ class StorageService {
 
     this.notifyListeners();
 
+    const rollbackCache = () => {
+      this.usersCache = prevUsersCache;
+      this.currentUserCache = prevCurrentUser;
+      this.publicProfessionalsCache = prevPublicProsCache;
+      this.matchingProfilesCache = prevMatchingCache;
+      this.notifyListeners();
+    };
+
     if (!isFirebaseConfigured || !db) {
-      apiRequest<{ user: User }>(`/api/users/${encodeURIComponent(sanitized.id)}`, {
-        method: 'PUT',
-        body: JSON.stringify(stripUndefinedDeep(sanitized)),
-      })
-        .then(res => {
-          if (res?.user) {
-            const persisted = sanitizeUserForSession(res.user);
-            this.usersCache = this.usersCache.map(u => (u.id === persisted.id ? persisted : u));
-            if (this.currentUserCache?.id === persisted.id) {
-              this.currentUserCache = persisted;
-            }
-            this.refreshMysqlCatalog().catch(() => {});
-          }
-        })
-        .catch(err => {
-          console.error('Erro ao atualizar usuário no MySQL:', err);
+      try {
+        const res = await apiRequest<{ user: User }>(`/api/users/${encodeURIComponent(sanitized.id)}`, {
+          method: 'PUT',
+          body: JSON.stringify(stripUndefinedDeep(sanitized)),
         });
-      return;
+        if (res?.user) {
+          const persisted = sanitizeUserForSession(res.user);
+          this.usersCache = this.usersCache.map(u => (u.id === persisted.id ? persisted : u));
+          if (this.currentUserCache?.id === persisted.id) {
+            this.currentUserCache = persisted;
+          }
+          await this.refreshMysqlCatalog().catch(() => {});
+          this.notifyListeners();
+          return persisted;
+        }
+        return sanitized;
+      } catch (err) {
+        console.error('Erro ao atualizar usuário no MySQL:', err);
+        rollbackCache();
+        throw err;
+      }
     }
 
     const path = `users/${sanitized.id}`;
     const cleanData = stripUndefinedDeep(sanitized);
-    setDoc(doc(db, 'users', sanitized.id), cleanData, { merge: true }).catch(error => {
-      handleFirestoreError(error, OperationType.UPDATE, path);
-    });
+    try {
+      await setDoc(doc(db, 'users', sanitized.id), cleanData, { merge: true });
 
-    if (isProfessionalRole(sanitized.role)) {
-      const pub = buildPublicProfessionalPayload(sanitized);
-      if (pub) {
-        setDoc(doc(db, 'publicProfessionals', sanitized.id), pub, { merge: true }).catch(error => {
-          handleFirestoreError(error, OperationType.WRITE, `publicProfessionals/${sanitized.id}`);
-        });
+      if (isProfessionalRole(sanitized.role)) {
+        const pub = buildPublicProfessionalPayload(sanitized);
+        if (pub) {
+          await setDoc(doc(db, 'publicProfessionals', sanitized.id), pub, { merge: true });
+        }
       }
-    }
 
-    if (sanitized.role === 'patient' && sanitized.patientProfile) {
-      const mp: MatchingProfile = {
-        id: sanitized.id,
-        patientId: sanitized.id,
-        displayInitials: getInitialsLabel(sanitized.name),
-        patientProfile: sanitized.patientProfile,
-        updatedAt: sanitized.patientProfile.completedAt || new Date().toISOString(),
-      };
-      setDoc(doc(db, 'matchingProfiles', sanitized.id), stripUndefinedDeep(mp), { merge: true }).catch(error => {
-        handleFirestoreError(error, OperationType.WRITE, `matchingProfiles/${sanitized.id}`);
-      });
+      if (sanitized.role === 'patient' && sanitized.patientProfile) {
+        const mp: MatchingProfile = {
+          id: sanitized.id,
+          patientId: sanitized.id,
+          displayInitials: getInitialsLabel(sanitized.name),
+          patientProfile: sanitized.patientProfile,
+          updatedAt: sanitized.patientProfile.completedAt || new Date().toISOString(),
+        };
+        await setDoc(doc(db, 'matchingProfiles', sanitized.id), stripUndefinedDeep(mp), { merge: true });
+      }
+      return sanitized;
+    } catch (error) {
+      rollbackCache();
+      handleFirestoreError(error, OperationType.UPDATE, path);
     }
   }
 
@@ -811,7 +827,7 @@ class StorageService {
       ...user,
       patientProfile: profile,
     };
-    this.updateUser(updatedUser);
+    this.updateUser(updatedUser).catch(() => {});
     return updatedUser;
   }
 
@@ -826,7 +842,7 @@ class StorageService {
           ? profile.acceptsNewMatchedPatients
           : user.isAcceptingNewPatients ?? true,
     };
-    this.updateUser(updatedUser);
+    this.updateUser(updatedUser).catch(() => {});
     return updatedUser;
   }
 
@@ -845,7 +861,7 @@ class StorageService {
       isAcceptingNewPatients: isAccepting,
       professionalProfile: updatedProfile,
     };
-    this.updateUser(updatedUser);
+    this.updateUser(updatedUser).catch(() => {});
     return updatedUser;
   }
 
