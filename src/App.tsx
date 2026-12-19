@@ -42,9 +42,6 @@ const LoginPage = lazy(() =>
 const AdminConsole = lazy(() =>
   import('./components/AdminConsole').then(m => ({ default: m.AdminConsole }))
 );
-const AgendaPage = lazy(() =>
-  import('./components/agenda/AgendaPage').then(m => ({ default: m.AgendaPage }))
-);
 
 const PENDING_REDIRECT_STORAGE_KEY = 'digitalfisio_pending_redirect';
 
@@ -74,7 +71,7 @@ const PATIENT_TABS = new Set([
   'contact',
 ]);
 
-const PUBLIC_TABS = new Set(['home', 'catalog', 'agenda', 'contact', 'public-profile', 'login', 'admin']);
+const PUBLIC_TABS = new Set(['home', 'catalog', 'contact', 'public-profile', 'login', 'admin']);
 
 const extractProfessionalIdFromPath = (pathname: string): string | null => {
   const match = pathname.match(/^\/profissional\/([^/?#]+)/i);
@@ -154,6 +151,10 @@ const resolveTabForAuthState = (
       return 'catalog';
     }
     return tab;
+  }
+
+  if (!currentUser && tab === 'agenda') {
+    return 'login';
   }
 
   return PUBLIC_TABS.has(tab) ? tab : 'home';
@@ -549,7 +550,18 @@ const MainApp: React.FC = () => {
 
     if (!didRestoreRouteRef.current) {
       didRestoreRouteRef.current = true;
+      const requestedCleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
       const initialTab = resolveTabFromPathname(window.location.pathname, user);
+      if (!user && requestedCleanPath === '/agenda') {
+        savePendingRedirect({ returnTo: '/agenda' });
+        setActiveTab('login');
+        window.history.replaceState(
+          { tab: 'login' },
+          '',
+          `/login?redirect=${encodeURIComponent('/agenda')}${window.location.hash}`
+        );
+        return;
+      }
       if (initialTab !== activeTab) {
         setActiveTab(initialTab);
       }
@@ -623,6 +635,10 @@ const MainApp: React.FC = () => {
       return;
     }
     const effectiveUser = overrideUser !== undefined ? overrideUser : user;
+    if (!effectiveUser && tab === 'agenda') {
+      navigateToLogin({ returnTo: '/agenda' }, 'login', 'physiotherapist');
+      return;
+    }
     const resolvedTab = resolveTabForAuthState(tab, effectiveUser);
     const targetPath = getPathForTab(resolvedTab, effectiveUser, publicProfileId, selectedPatientDetailId);
     if (window.location.pathname !== targetPath || window.location.search) {
@@ -878,9 +894,7 @@ const MainApp: React.FC = () => {
             )
           ) : (
             <>
-              {activeTab === 'agenda' ? (
-                <AgendaPage />
-              ) : activeTab === 'catalog' ? (
+              {activeTab === 'catalog' ? (
                 <PatientDashboard
                   onJoinRoom={apt => setActiveRoomAppointment(apt)}
                   onOpenAuth={handleOpenLogin}
