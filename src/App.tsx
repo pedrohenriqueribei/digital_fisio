@@ -46,6 +46,7 @@ const AdminConsole = lazy(() =>
 const PENDING_REDIRECT_STORAGE_KEY = 'digitalfisio_pending_redirect';
 
 const PROF_TABS = new Set([
+  'dashboard',
   'agenda',
   'matching',
   'patients',
@@ -191,7 +192,11 @@ const resolveTabFromPathname = (
       break;
     case '/painel':
     case '/dashboard':
-      mapped = currentUser ? getDefaultDashboardTab(isProfessionalRole(currentUser.role)) : 'home';
+      mapped = currentUser
+        ? isProfessionalRole(currentUser.role)
+          ? 'dashboard'
+          : 'catalog'
+        : 'home';
       break;
     case '/especialistas':
     case '/catalog':
@@ -298,6 +303,8 @@ const getPathForTab = (
       return '/';
     case 'catalog':
       return '/especialistas';
+    case 'dashboard':
+      return '/dashboard';
     case 'agenda':
       return '/agenda';
     case 'matching':

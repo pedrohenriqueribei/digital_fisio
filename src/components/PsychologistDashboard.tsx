@@ -21,6 +21,7 @@ import {
 } from '../types';
 import { AvailabilityManager } from './AvailabilityManager';
 import { AgendaPage } from './agenda/AgendaPage';
+import { ProfessionalDashboardOverview } from './dashboard/ProfessionalDashboardOverview';
 import {
   MyPatientsPage,
   buildServedPatientsFromAppointments,
@@ -76,6 +77,7 @@ import {
   Plus,
   Activity,
   LayoutGrid,
+  LayoutDashboard,
   PauseCircle,
   UserCheck,
   Eye,
@@ -105,7 +107,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
 }) => {
   const { user, updateProfile } = useAuth();
   const [currentTab, setCurrentTab] = useState<
-    'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
+    'dashboard' | 'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
   >((activeSubTab as any) || 'agenda');
   const [mobileNavLayout, setMobileNavLayout] = useState<'pills' | 'grid'>('grid');
   const [selectedProntuarioPatientId, setSelectedProntuarioPatientId] = useState<string | undefined>(undefined);
@@ -142,7 +144,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   }, [currentTab, scrollToTabSection]);
 
   const handleQuickNavSelect = (
-    tabId: 'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
+    tabId: 'dashboard' | 'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
   ) => {
     if (tabId === 'records') setSelectedProntuarioPatientId(undefined);
     if (tabId === currentTab) {
@@ -188,7 +190,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   }, [user?.id]);
 
   React.useEffect(() => {
-    const validTabs = ['agenda', 'availability', 'records', 'matching', 'patients', 'patient-detail', 'profile', 'journey', 'forms'];
+    const validTabs = ['dashboard', 'agenda', 'availability', 'records', 'matching', 'patients', 'patient-detail', 'profile', 'journey', 'forms'];
     if (activeSubTab && validTabs.includes(activeSubTab)) {
       if (navNonce > 0) {
         if (activeSubTab === 'records') setSelectedProntuarioPatientId(undefined);
@@ -806,6 +808,14 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
             <div className="w-full min-w-0 max-w-full grid md:hidden grid-cols-2 gap-2 animate-in fade-in zoom-in-95 duration-150">
               {[
                 {
+                  id: 'dashboard' as const,
+                  label: 'Dashboard',
+                  badge: undefined,
+                  badgeColor: '',
+                  icon: LayoutDashboard,
+                  desc: 'Visão geral e métricas',
+                },
+                {
                   id: 'agenda' as const,
                   label: 'Agenda',
                   badge: todayApts.length > 0 ? `${todayApts.length} hoje` : undefined,
@@ -921,6 +931,13 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
           >
             {[
               {
+                id: 'dashboard' as const,
+                label: 'Dashboard',
+                badge: undefined,
+                badgeColor: '',
+                icon: LayoutDashboard,
+              },
+              {
                 id: 'agenda' as const,
                 label: `Agenda (${todayApts.length} hoje)`,
                 badge: undefined,
@@ -1005,7 +1022,8 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
       </div>
 
 
-      {/* KPI Cards Strip */}
+      {/* KPI Cards Strip (hidden on Dashboard overview to avoid duplicate metrics) */}
+      {currentTab !== 'dashboard' && (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
@@ -1075,6 +1093,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
           </span>
         </div>
       </div>
+      )}
 
       {/* Active Tab Content Target */}
       <div
@@ -1082,6 +1101,38 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         id={`dashboard-section-${currentTab}`}
         className="scroll-mt-24"
       >
+      {/* Dashboard Overview */}
+      {currentTab === 'dashboard' && (
+        <ProfessionalDashboardOverview
+          user={user}
+          appointments={appointments}
+          servedPatients={servedPatients}
+          activeSlots={activeSlots}
+          activeSocialSlots={activeSocialSlots}
+          highMatchCount={highMatchCount}
+          totalMatches={recommendedPatients.length}
+          unreadFormsCount={unreadFormsCount}
+          psychologicalRecords={psychologicalRecords}
+          hourlyRate={Number(user?.hourlyRate || currentProfConfig.defaultRate)}
+          sessionDuration={Number(user?.sessionDuration || currentProfConfig.defaultDuration)}
+          onNavigateTab={tab => handleQuickNavSelect(tab)}
+          onJoinRoom={onJoinRoom}
+          onOpenPatientDetail={patientId => {
+            if (onOpenPatientDetail) {
+              onOpenPatientDetail(patientId);
+            } else {
+              setCurrentTab('patient-detail');
+            }
+          }}
+          onOpenRecord={patientId => {
+            setSelectedProntuarioPatientId(patientId);
+            handleQuickNavSelect('records');
+          }}
+          onOpenMedicalRecordModal={apt => setRecordAppointment(apt)}
+          onViewPublicProfile={onViewPublicProfile}
+        />
+      )}
+
       {/* Tab 1: Agenda de Consultas */}
       {currentTab === 'agenda' && <AgendaPage embedded />}
 

@@ -12,6 +12,7 @@ import {
   Calendar, 
   Clock, 
   FileText, 
+  LayoutDashboard,
   Search, 
   Shield, 
   ChevronDown, 
@@ -130,10 +131,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Zone 2: Navigation Links (Desktop) */}
-        <nav className="hidden xl:flex items-center gap-2.5 2xl:gap-5 text-xs 2xl:text-[13px] font-medium text-slate-600 dark:text-slate-300 min-w-0 overflow-hidden">
+        <nav className="hidden xl:flex items-center gap-2 2xl:gap-4 text-xs 2xl:text-[13px] font-medium text-slate-600 dark:text-slate-300 min-w-0 overflow-hidden">
           {user ? (
             isProf ? (
               <>
+                <button
+                  onClick={() => setActiveTab('dashboard')}
+                  className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    activeTab === 'dashboard' ? 'border-teal-700 dark:border-teal-400 text-teal-800 dark:text-teal-300 font-semibold' : 'border-transparent'
+                  }`}
+                >
+                  <LayoutDashboard className="w-4 h-4 shrink-0" />
+                  <span>Dashboard</span>
+                </button>
                 <button
                   onClick={() => setActiveTab('agenda')}
                   className={`flex items-center gap-1.5 hover:text-teal-700 dark:hover:text-teal-400 transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
@@ -668,58 +678,77 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <>
                   <button
                     onClick={() => {
+                      setActiveTab('dashboard');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
+                      activeTab === 'dashboard' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Dashboard</span>
+                  </button>
+                  <button
+                    onClick={() => {
                       setActiveTab('agenda');
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
                       activeTab === 'agenda' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    Minha Agenda
+                    <Calendar className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Minha Agenda</span>
                   </button>
                   <button
                     onClick={() => {
                       setActiveTab('matching');
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
                       activeTab === 'matching' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    Pacientes Sugeridos
+                    <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Pacientes Sugeridos</span>
                   </button>
                   <button
                     onClick={() => {
                       setActiveTab('availability');
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
                       activeTab === 'availability' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    Disponibilidade
+                    <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Disponibilidade</span>
                   </button>
                   <button
                     onClick={() => {
                       setActiveTab('records');
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center gap-2 ${
                       activeTab === 'records' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    Prontuários & Registros
+                    <FileText className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Prontuários & Registros</span>
                   </button>
                   <button
                     onClick={() => {
                       setActiveTab('forms');
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center justify-between ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-xl font-medium transition-colors flex items-center justify-between gap-2 ${
                       activeTab === 'forms' ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <span>Formulários Clínicos</span>
+                    <span className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                      <span>Formulários Clínicos</span>
+                    </span>
                     {unreadFormsCount > 0 && (
                       <span className="px-1.5 py-0.2 bg-amber-400 text-slate-900 rounded-full text-[10px] font-black">
                         {unreadFormsCount}
