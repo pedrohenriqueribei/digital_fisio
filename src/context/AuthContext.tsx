@@ -11,6 +11,7 @@ import {
 import { storage } from '../services/storage';
 import { clinicalFormStorage } from '../services/clinicalFormStorage';
 import { psychologicalRecordStorage } from '../services/psychologicalRecordStorage';
+import { recordTemplateStorage } from '../services/recordTemplateStorage';
 import { moodTrackerStorage } from '../services/moodTrackerStorage';
 import { apiRequest, setApiAuthToken } from '../services/apiClient';
 import {
@@ -119,6 +120,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     storage.startAuthSync(resolvedUser.id, resolvedUser.role, adminFlag);
     clinicalFormStorage.startAuthSync(resolvedUser.id, resolvedUser.role, adminFlag);
     psychologicalRecordStorage.startAuthSync(resolvedUser.id, resolvedUser.role, adminFlag);
+    recordTemplateStorage.startAuthSync(
+      resolvedUser.id,
+      resolvedUser.role,
+      resolvedUser.clinicUnitId || resolvedUser.id,
+      adminFlag
+    );
     moodTrackerStorage.startAuthSync(resolvedUser.id);
   };
 
@@ -126,6 +133,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     storage.stopAuthSync();
     clinicalFormStorage.stopAuthSync();
     psychologicalRecordStorage.stopAuthSync();
+    recordTemplateStorage.stopAuthSync();
     moodTrackerStorage.stopAuthSync();
   };
 

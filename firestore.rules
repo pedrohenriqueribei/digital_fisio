@@ -493,6 +493,7 @@ service cloud.firestore {
         'isMinor', 'legalGuardian', 'emergencyContact', 'professional',
         'initialDemand', 'history', 'initialAssessment', 'therapeuticPlan',
         'consents', 'sessions', 'milestones', 'attachments', 'auditLogs',
+        'customFields', 'privateNotes', 'templateUpdatedAt',
         'isEncrypted', 'encryptionAlgorithm', 'retentionUntil'
       ];
       return data.keys().hasAll([
@@ -504,12 +505,16 @@ service cloud.firestore {
         && data.status in ['active', 'paused', 'discharged', 'abandoned', 'referred']
         && data.isEncrypted is bool
         && data.encryptionAlgorithm is string && data.encryptionAlgorithm.size() <= 80
-        && isSafeOptionalString(data, 'closureReason', 1000);
+        && isSafeOptionalString(data, 'closureReason', 1000)
+        && isSafeOptionalString(data, 'templateUpdatedAt', 60)
+        && isSafeOptionalMap(data, 'customFields')
+        && isSafeOptionalMap(data, 'privateNotes');
     }
 
     match /psychologicalRecords/{recordId} {
-      allow get: if isSignedIn() && (resource.data.professionalId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.professionalId == request.auth.uid || isBootstrapAdmin());
+      // Strictly isolated to the author professional (protects fields marked privacy === 'sigiloso' / privateNotes)
+      allow get: if isSignedIn() && (resource.data.professionalId == request.auth.uid);
+      allow list: if isSignedIn() && (resource.data.professionalId == request.auth.uid);
       allow create: if isSignedIn()
         && isValidId(recordId)
         && isValidPsychologicalRecordSchema(request.resource.data, recordId)
@@ -522,6 +527,53 @@ service cloud.firestore {
         && request.resource.data.patientId == resource.data.patientId
         && request.resource.data.id == resource.data.id;
       allow delete: if false;
+
+      // Subdocumento/coleção exclusiva para anotações sigilosas do profissional autor
+      match /privateNotes/{noteId} {
+        allow get, list: if isSignedIn()
+          && isValidId(recordId)
+          && get(/databases/$(database)/documents/psychologicalRecords/$(recordId)).data.professionalId == request.auth.uid;
+        allow create, update: if isSignedIn()
+          && isValidId(recordId)
+          && isValidId(noteId)
+          && request.resource.data.professionalId == request.auth.uid
+          && get(/databases/$(database)/documents/psychologicalRecords/$(recordId)).data.professionalId == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // 10b. /professionalRecordTemplates/{templateId} (Isolated per Prof/Tenant)
+    // =========================================================================
+    function isValidRecordTemplateSchema(data, templateId) {
+      let allowedKeys = ['id', 'professionalId', 'tenantId', 'updatedAt', 'sections', 'fields'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.id == templateId
+        && data.professionalId is string && data.professionalId.size() >= 1 && data.professionalId.size() <= 128
+        && data.tenantId is string && data.tenantId.size() >= 1 && data.tenantId.size() <= 128
+        && data.updatedAt is string && data.updatedAt.size() <= 60
+        && data.sections is list && data.sections.size() >= 1 && data.sections.size() <= 30
+        && data.fields is list && data.fields.size() >= 1 && data.fields.size() <= 150;
+    }
+
+    match /professionalRecordTemplates/{templateId} {
+      allow get: if isSignedIn() && isValidId(templateId) && resource.data.professionalId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.professionalId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(templateId)
+        && isValidRecordTemplateSchema(request.resource.data, templateId)
+        && request.resource.data.professionalId == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidId(templateId)
+        && isValidRecordTemplateSchema(request.resource.data, templateId)
+        && resource.data.professionalId == request.auth.uid
+        && request.resource.data.professionalId == resource.data.professionalId
+        && request.resource.data.tenantId == resource.data.tenantId
+        && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn()
+        && isValidId(templateId)
+        && resource.data.professionalId == request.auth.uid;
     }
 
     // =========================================================================

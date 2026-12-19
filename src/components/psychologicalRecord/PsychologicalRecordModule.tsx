@@ -6,12 +6,15 @@ import {
   RECORD_STATUS_LABELS,
   EVOLUTION_SCALE_MAP,
   ResponsibleProfessional,
+  ProfessionalRecordTemplate,
 } from '../../types/psychologicalRecord';
 import { psychologicalRecordStorage } from '../../services/psychologicalRecordStorage';
+import { recordTemplateStorage } from '../../services/recordTemplateStorage';
 import { recordSecurity } from '../../services/recordSecurity';
 import { RecordDetailView } from './RecordDetailView';
 import { NewRecordModal } from './NewRecordModal';
 import { SessionModalForm } from './SessionModalForm';
+import { RecordTemplateConfigModal } from './RecordTemplateConfigModal';
 import { maskPhone, maskCPF, formatDateBR } from '../../utils/maskUtils';
 import {
   Search,
@@ -30,6 +33,7 @@ import {
   ChevronRight,
   HeartHandshake,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 
 interface PsychologicalRecordModuleProps {
@@ -82,8 +86,26 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
   const [statusFilter, setStatusFilter] = useState<'all' | RecordStatus>('all');
   const [riskOnlyFilter, setRiskOnlyFilter] = useState(false);
 
+  const tenantId = user?.clinicUnitId || user?.id || currentProfessional.id;
+
+  // Dynamic record template isolated by professionalId & tenantId
+  const [recordTemplate, setRecordTemplate] = useState<ProfessionalRecordTemplate>(() =>
+    recordTemplateStorage.getTemplate(currentProfessional.id, tenantId)
+  );
+
+  React.useEffect(() => {
+    if (!currentProfessional.id) return;
+    const unsubscribe = recordTemplateStorage.subscribe(
+      currentProfessional.id,
+      tenantId,
+      tpl => setRecordTemplate(tpl)
+    );
+    return () => unsubscribe();
+  }, [currentProfessional.id, tenantId]);
+
   // Modals
   const [newRecordModalOpen, setNewRecordModalOpen] = useState(false);
+  const [configModalOpen, setConfigModalOpen] = useState(false);
   const [quickSessionTargetRecord, setQuickSessionTargetRecord] = useState<PsychologicalRecord | null>(null);
 
   const refreshRecords = () => {
@@ -105,6 +127,7 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
             setRecords(prev => prev.map(r => (r.id === updated.id ? updated : r)));
           }}
           currentProfessional={currentProfessional}
+          template={recordTemplate}
         />
       );
     }
@@ -192,13 +215,24 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
           </div>
         </div>
 
-        <button
-          onClick={() => setNewRecordModalOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors whitespace-nowrap self-start md:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Cadastrar Novo Prontuário</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setConfigModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <Settings className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <span>Configurar Prontuário</span>
+          </button>
+
+          <button
+            onClick={() => setNewRecordModalOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-xl shadow-xs transition-colors whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Cadastrar Novo Prontuário</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Stats Strip */}
@@ -490,6 +524,23 @@ export const PsychologicalRecordModule: React.FC<PsychologicalRecordModuleProps>
         onClose={() => setNewRecordModalOpen(false)}
         onSave={handleCreateRecord}
         currentProfessional={currentProfessional}
+        template={recordTemplate}
+      />
+
+      {/* DRAWER: CONFIGURAR PRONTUÁRIO */}
+      <RecordTemplateConfigModal
+        isOpen={configModalOpen}
+        onClose={() => setConfigModalOpen(false)}
+        template={recordTemplate}
+        onSave={async updated => {
+          const saved = await recordTemplateStorage.saveTemplate(updated);
+          setRecordTemplate(saved);
+        }}
+        onResetDefault={async () => {
+          const restored = await recordTemplateStorage.resetToDefault(currentProfessional.id, tenantId);
+          setRecordTemplate(restored);
+          return restored;
+        }}
       />
 
       {/* MODAL: NOVA SESSÃO RÁPIDA A PARTIR DA LISTA */}

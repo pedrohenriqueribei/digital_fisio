@@ -250,11 +250,28 @@
         "milestones": { "type": "array" },
         "attachments": { "type": "array" },
         "auditLogs": { "type": "array" },
+        "customFields": { "type": "object" },
+        "privateNotes": { "type": "object" },
+        "templateUpdatedAt": { "type": "string" },
         "isEncrypted": { "type": "boolean" },
         "encryptionAlgorithm": { "type": "string", "maxLength": 80 },
         "retentionUntil": { "type": "string" }
       },
       "required": ["id", "patientId", "professionalId", "status", "createdAt", "updatedAt", "isEncrypted", "encryptionAlgorithm", "retentionUntil"]
+    },
+    "ProfessionalRecordTemplate": {
+      "title": "ProfessionalRecordTemplate",
+      "description": "Custom clinical record opening template isolated per professional and tenant with per-field privacy controls",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 180 },
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string" },
+        "sections": { "type": "array" },
+        "fields": { "type": "array" }
+      },
+      "required": ["id", "professionalId", "tenantId", "updatedAt", "sections", "fields"]
     },
     "ClinicalForm": {
       "title": "ClinicalForm",
@@ -482,6 +499,10 @@
     "/psychologicalRecords/{recordId}": {
       "schema": "PsychologicalRecord",
       "description": "Encrypted electronic clinical and functional medical records and evolution timelines"
+    },
+    "/professionalRecordTemplates/{templateId}": {
+      "schema": "ProfessionalRecordTemplate",
+      "description": "Customized clinical record templates isolated strictly to each professional and tenant"
     },
     "/clinicalForms/{formId}": {
       "schema": "ClinicalForm",

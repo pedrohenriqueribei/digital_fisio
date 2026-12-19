@@ -6,6 +6,8 @@ import {
   RECORD_STATUS_LABELS,
   EVOLUTION_SCALE_MAP,
   GeneralAttachment,
+  ProfessionalRecordTemplate,
+  createDefaultRecordTemplate,
 } from '../../types/psychologicalRecord';
 import { EvolutionChart } from './EvolutionChart';
 import { PatientJourneyD3Chart } from './PatientJourneyD3Chart';
@@ -50,6 +52,7 @@ interface RecordDetailViewProps {
   onBack: () => void;
   onRecordUpdated: (updatedRecord: PsychologicalRecord) => void;
   currentProfessional: { id: string; name: string; role: string; registration?: string };
+  template?: ProfessionalRecordTemplate;
 }
 
 export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
@@ -57,6 +60,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
   onBack,
   onRecordUpdated,
   currentProfessional,
+  template,
 }) => {
   // Active Tab
   const [activeTab, setActiveTab] = useState<
@@ -850,6 +854,73 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
               </span>
             </div>
           </div>
+
+          {/* Campos Personalizados Compartilháveis */}
+          {(() => {
+            const activeTemplate =
+              template || createDefaultRecordTemplate(record.professionalId, record.professionalId);
+            const isAuthor = currentProfessional.id === record.professionalId;
+            const customEntries = Object.entries(record.customFields || {});
+            const privateEntries = isAuthor ? Object.entries(record.privateNotes || {}) : [];
+            const fieldMap = new Map(activeTemplate.fields.map(f => [f.id, f]));
+            const formatVal = (v: string | number | boolean) =>
+              typeof v === 'boolean' ? (v ? 'Sim' : 'Não') : String(v);
+
+            return (
+              <>
+                {customEntries.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-2">
+                      Campos Personalizados (Compartilháveis)
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {customEntries.map(([fieldId, value]) => {
+                        const meta = fieldMap.get(fieldId);
+                        return (
+                          <div key={fieldId} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span className="text-slate-500 block text-[11px] font-medium">
+                              {meta?.label || fieldId}
+                            </span>
+                            <span className="font-semibold text-slate-900 whitespace-pre-wrap">
+                              {formatVal(value)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {privateEntries.length > 0 && (
+                  <div className="space-y-3 p-4 rounded-xl bg-amber-50/70 border border-amber-300">
+                    <h3 className="text-sm font-bold text-amber-950 uppercase tracking-wider flex items-center gap-2 flex-wrap">
+                      <Lock className="w-4 h-4 text-amber-700" />
+                      <span>Anotações Sigilosas (Exclusivo do Profissional Autor)</span>
+                      <span className="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full normal-case tracking-normal">
+                        Omitido em PDFs e Compartilhamentos
+                      </span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {privateEntries.map(([fieldId, value]) => {
+                        const meta = fieldMap.get(fieldId);
+                        return (
+                          <div key={fieldId} className="p-3 rounded-xl bg-white/80 border border-amber-200">
+                            <span className="text-amber-800 block text-[11px] font-semibold flex items-center gap-1">
+                              <Lock className="w-3 h-3" />
+                              {meta?.label || fieldId}
+                            </span>
+                            <span className="font-medium text-slate-900 whitespace-pre-wrap block mt-0.5">
+                              {formatVal(value)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 
@@ -1071,6 +1142,7 @@ export const RecordDetailView: React.FC<RecordDetailViewProps> = ({
         onClose={() => setPdfExporterOpen(false)}
         record={record}
         currentProfessional={currentProfessional}
+        template={template}
       />
 
       {/* MODAL: INSPETOR DE CRIPTOGRAFIA */}

@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   PsychologicalRecord,
   RecordStatus,
   ResponsibleProfessional,
+  ProfessionalRecordTemplate,
+  MedicalRecordFieldConfig,
+  NATIVE_FIELD_IDS,
+  createDefaultRecordTemplate,
 } from '../../types/psychologicalRecord';
 import { recordSecurity } from '../../services/recordSecurity';
 import { storage } from '../../services/storage';
@@ -18,6 +22,7 @@ import {
   FileText,
   CheckCircle2,
   Users,
+  Lock,
 } from 'lucide-react';
 
 interface NewRecordModalProps {
@@ -25,6 +30,7 @@ interface NewRecordModalProps {
   onClose: () => void;
   onSave: (recordData: Omit<PsychologicalRecord, 'id' | 'createdAt' | 'updatedAt' | 'auditLogs' | 'retentionUntil'>) => void;
   currentProfessional: ResponsibleProfessional;
+  template?: ProfessionalRecordTemplate;
 }
 
 export const NewRecordModal: React.FC<NewRecordModalProps> = ({
@@ -32,6 +38,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
   onClose,
   onSave,
   currentProfessional,
+  template,
 }) => {
   const [selectedExistingPatientId, setSelectedExistingPatientId] = useState<string>('manual');
   const allPatients = storage.getAllPatients();
@@ -98,9 +105,176 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
   // 10. Status
   const [status, setStatus] = useState<RecordStatus>('active');
 
+  // Dynamic custom field values keyed by field id
+  const [customValues, setCustomValues] = useState<Record<string, string | number | boolean>>({});
+
   const [errorMessage, setErrorMessage] = useState('');
 
+  const activeTemplate = useMemo(
+    () => template || createDefaultRecordTemplate(currentProfessional.id, currentProfessional.id),
+    [template, currentProfessional.id]
+  );
+
+  const fieldConfigMap = useMemo(
+    () => new Map(activeTemplate.fields.map(f => [f.id, f])),
+    [activeTemplate]
+  );
+
+  const customSections = useMemo(
+    () =>
+      activeTemplate.sections
+        .filter(s => !s.isSystemSection)
+        .sort((a, b) => a.order - b.order),
+    [activeTemplate]
+  );
+
   if (!isOpen) return null;
+
+  const hasField = (id: string) => fieldConfigMap.has(id);
+  const getFieldLabel = (id: string, fallback: string) => fieldConfigMap.get(id)?.label || fallback;
+  const getFieldPlaceholder = (id: string, fallback: string) =>
+    fieldConfigMap.get(id)?.placeholder ?? fallback;
+  const isFieldRequired = (id: string, fallback = false) =>
+    fieldConfigMap.get(id)?.required ?? fallback;
+  const isFieldConfidential = (id: string) => fieldConfigMap.get(id)?.privacy === 'sigiloso';
+
+  const renderLockBadge = (fieldId: string) => {
+    if (!isFieldConfidential(fieldId)) return null;
+    return (
+      <span
+        title="Este campo não será incluído em exportações PDF ou compartilhamentos com o paciente."
+        className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1.5 normal-case tracking-normal align-middle"
+      >
+        <Lock className="w-2.5 h-2.5 text-amber-700" />
+        Exclusivo do Profissional
+      </span>
+    );
+  };
+
+  const renderCustomFieldInput = (field: MedicalRecordFieldConfig) => {
+    const val = customValues[field.id];
+    const isSigiloso = field.privacy === 'sigiloso';
+    const baseInputClass = `w-full px-3 py-1.5 rounded-lg focus:outline-hidden focus:ring-2 ${
+      isSigiloso
+        ? 'bg-amber-50/40 border border-amber-300 focus:ring-amber-500'
+        : 'bg-white border border-slate-300 focus:ring-teal-600'
+    }`;
+
+    if (field.type === 'checkbox') {
+      return (
+        <div key={field.id} className="sm:col-span-2">
+          <label className="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-800 flex-wrap">
+            <input
+              type="checkbox"
+              required={field.required}
+              checked={Boolean(val)}
+              onChange={e => setCustomValues(prev => ({ ...prev, [field.id]: e.target.checked }))}
+              className="rounded text-teal-700 focus:ring-teal-600"
+            />
+            <span>
+              {field.label}
+              {field.required ? ' *' : ''}
+            </span>
+            {isSigiloso && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-300 px-1.5 py-0.5 rounded-full">
+                <Lock className="w-2.5 h-2.5 text-amber-700" />
+                Exclusivo do Profissional
+              </span>
+            )}
+          </label>
+          {field.placeholder && (
+            <p className="text-[10px] text-slate-500 mt-0.5 pl-6">{field.placeholder}</p>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={field.id}
+        className={field.type === 'textarea' ? 'sm:col-span-2' : ''}
+      >
+        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+          {field.label}
+          {field.required ? ' *' : ''}
+          {isSigiloso && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1.5 normal-case tracking-normal align-middle">
+              <Lock className="w-2.5 h-2.5 text-amber-700" />
+              Exclusivo do Profissional
+            </span>
+          )}
+        </label>
+
+        {field.type === 'textarea' ? (
+          <textarea
+            rows={2}
+            required={field.required}
+            value={typeof val === 'string' ? val : ''}
+            onChange={e => setCustomValues(prev => ({ ...prev, [field.id]: e.target.value }))}
+            placeholder={field.placeholder || ''}
+            className={baseInputClass}
+          />
+        ) : field.type === 'select' ? (
+          <select
+            required={field.required}
+            value={typeof val === 'string' ? val : ''}
+            onChange={e => setCustomValues(prev => ({ ...prev, [field.id]: e.target.value }))}
+            className={baseInputClass}
+          >
+            <option value="">{field.placeholder || 'Selecione uma opção...'}</option>
+            {(field.options || []).map(opt => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        ) : field.type === 'number' ? (
+          <input
+            type="number"
+            required={field.required}
+            value={val !== undefined && val !== '' ? String(val) : ''}
+            onChange={e =>
+              setCustomValues(prev => ({
+                ...prev,
+                [field.id]: e.target.value === '' ? '' : Number(e.target.value),
+              }))
+            }
+            placeholder={field.placeholder || ''}
+            className={baseInputClass}
+          />
+        ) : field.type === 'date' ? (
+          <input
+            type="date"
+            required={field.required}
+            value={typeof val === 'string' ? val : ''}
+            onChange={e => setCustomValues(prev => ({ ...prev, [field.id]: e.target.value }))}
+            className={baseInputClass}
+          />
+        ) : (
+          <input
+            type="text"
+            required={field.required}
+            value={typeof val === 'string' ? val : ''}
+            onChange={e => setCustomValues(prev => ({ ...prev, [field.id]: e.target.value }))}
+            placeholder={field.placeholder || ''}
+            className={baseInputClass}
+          />
+        )}
+      </div>
+    );
+  };
+
+  const renderCustomFieldsForSection = (sectionId: string) => {
+    const fields = activeTemplate.fields
+      .filter(f => f.sectionId === sectionId && !NATIVE_FIELD_IDS.has(f.id))
+      .sort((a, b) => a.order - b.order);
+    if (fields.length === 0) return null;
+    return (
+      <div className="pt-3 mt-3 border-t border-dashed border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {fields.map(renderCustomFieldInput)}
+      </div>
+    );
+  };
 
   // Auto age calculation
   const calculatedAge = recordSecurity.calculateAge(birthDate);
@@ -148,6 +322,34 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
     if (!tcleAccepted || !lgpdAuthorized) {
       setErrorMessage('É obrigatório registrar o aceite do TCLE e a autorização LGPD para tratamento dos dados sensíveis.');
       return;
+    }
+
+    // Validate required custom fields defined by the professional template
+    const missingCustom = activeTemplate.fields.find(f => {
+      if (NATIVE_FIELD_IDS.has(f.id) || !f.required) return false;
+      const v = customValues[f.id];
+      if (f.type === 'checkbox') return !v;
+      if (v === undefined || v === null) return true;
+      return String(v).trim().length === 0;
+    });
+    if (missingCustom) {
+      setErrorMessage(`O campo obrigatório "${missingCustom.label}" precisa ser preenchido.`);
+      return;
+    }
+
+    // Separate shareable custom fields from confidential (sigiloso) fields
+    const shareableCustomFields: Record<string, string | number | boolean> = {};
+    const confidentialPrivateNotes: Record<string, string | number | boolean> = {};
+
+    for (const field of activeTemplate.fields) {
+      if (NATIVE_FIELD_IDS.has(field.id)) continue;
+      const v = customValues[field.id];
+      if (v === undefined || v === null || v === '') continue;
+      if (field.privacy === 'sigiloso') {
+        confidentialPrivateNotes[field.id] = v;
+      } else {
+        shareableCustomFields[field.id] = v;
+      }
     }
 
     const patientId = selectedExistingPatientId !== 'manual' ? selectedExistingPatientId : 'pat_' + Date.now().toString(36);
@@ -228,10 +430,14 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
       },
       sessions: [],
       attachments: [],
+      customFields: Object.keys(shareableCustomFields).length > 0 ? shareableCustomFields : undefined,
+      privateNotes: Object.keys(confidentialPrivateNotes).length > 0 ? confidentialPrivateNotes : undefined,
+      templateUpdatedAt: activeTemplate.updatedAt,
       isEncrypted: true,
       encryptionAlgorithm: 'AES-256-GCM',
     });
 
+    setCustomValues({});
     onClose();
   };
 
@@ -302,27 +508,36 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nome Completo *</label>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  {getFieldLabel('fullName', 'Nome Completo')} *
+                </label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
-                  placeholder="Nome civil completo do paciente"
+                  placeholder={getFieldPlaceholder('fullName', 'Nome civil completo do paciente')}
                   className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nome Social</label>
-                <input
-                  type="text"
-                  value={socialName}
-                  onChange={e => setSocialName(e.target.value)}
-                  placeholder="Se houver"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600"
-                />
-              </div>
+              {hasField('socialName') && (
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    {getFieldLabel('socialName', 'Nome Social')}
+                    {isFieldRequired('socialName') ? ' *' : ''}
+                    {renderLockBadge('socialName')}
+                  </label>
+                  <input
+                    type="text"
+                    required={isFieldRequired('socialName')}
+                    value={socialName}
+                    onChange={e => setSocialName(e.target.value)}
+                    placeholder={getFieldPlaceholder('socialName', 'Se houver')}
+                    className={`w-full px-3 py-1.5 border rounded-lg focus:ring-2 ${isFieldConfidential('socialName') ? 'bg-amber-50/40 border-amber-300 focus:ring-amber-500' : 'border-slate-300 focus:ring-teal-600'}`}
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
@@ -447,6 +662,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('identificacao')}
           </div>
 
           {/* Section 2: Responsável Legal (Obrigatório se Menor) */}
@@ -522,6 +738,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('responsavel_legal')}
           </div>
 
           {/* Section 3: Contato de Emergência */}
@@ -564,6 +781,7 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('contato_emergencia')}
           </div>
 
           {/* Section 4: Profissional Responsável (Automático) */}
@@ -612,16 +830,21 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Encaminhamento (se houver)</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  {getFieldLabel('referral', 'Encaminhamento (se houver)')}
+                  {renderLockBadge('referral')}
+                </label>
                 <input
                   type="text"
+                  required={isFieldRequired('referral')}
                   value={referral}
                   onChange={e => setReferral(e.target.value)}
-                  placeholder="Ex: Dr. Marcelo (Ortopedista), Clínica parceira, Busca espontânea..."
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                  placeholder={getFieldPlaceholder('referral', 'Ex: Dr. Marcelo (Ortopedista), Clínica parceira, Busca espontânea...')}
+                  className={`w-full px-3 py-1.5 border rounded-lg ${isFieldConfidential('referral') ? 'bg-amber-50/40 border-amber-300' : 'border-slate-300'}`}
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('demanda')}
           </div>
 
           {/* Section 6: Histórico */}
@@ -663,16 +886,21 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Uso de Medicações</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  {getFieldLabel('medications', 'Uso de Medicações')}
+                  {renderLockBadge('medications')}
+                </label>
                 <input
                   type="text"
+                  required={isFieldRequired('medications')}
                   value={medications}
                   onChange={e => setMedications(e.target.value)}
-                  placeholder="Fármacos contínuos e dosagens..."
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                  placeholder={getFieldPlaceholder('medications', 'Fármacos contínuos e dosagens...')}
+                  className={`w-full px-3 py-1.5 border rounded-lg ${isFieldConfidential('medications') ? 'bg-amber-50/40 border-amber-300' : 'border-slate-300'}`}
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('historico')}
           </div>
 
           {/* Section 7: Avaliação Inicial & 8: Plano */}
@@ -685,40 +913,96 @@ export const NewRecordModal: React.FC<NewRecordModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Hipótese Diagnóstica / Impressão Clínica
+                  {getFieldLabel('diagnosticHypothesis', 'Hipótese Diagnóstica / Impressão Clínica')}
+                  {renderLockBadge('diagnosticHypothesis')}
                 </label>
                 <input
                   type="text"
+                  required={isFieldRequired('diagnosticHypothesis')}
                   value={diagnosticHypothesis}
                   onChange={e => setDiagnosticHypothesis(e.target.value)}
-                  placeholder="Ex: M54.5 - Lombalgia mecânica / déficit de mobilidade de quadril"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                  placeholder={getFieldPlaceholder('diagnosticHypothesis', 'Ex: M54.5 - Lombalgia mecânica / déficit de mobilidade de quadril')}
+                  className={`w-full px-3 py-1.5 border rounded-lg ${isFieldConfidential('diagnosticHypothesis') ? 'bg-amber-50/40 border-amber-300' : 'border-slate-300'}`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Abordagem / Especialidade Aplicada</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  {getFieldLabel('theoreticalApproach', 'Abordagem / Especialidade Aplicada')}
+                  {renderLockBadge('theoreticalApproach')}
+                </label>
                 <input
                   type="text"
+                  required={isFieldRequired('theoreticalApproach')}
                   value={theoreticalApproach}
                   onChange={e => setTheoreticalApproach(e.target.value)}
-                  placeholder="Ex: Fisioterapia Ortopédica, Quiropraxia, Osteopatia, Pilates Clínico..."
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                  placeholder={getFieldPlaceholder('theoreticalApproach', 'Ex: Fisioterapia Ortopédica, Quiropraxia, Osteopatia, Pilates Clínico...')}
+                  className={`w-full px-3 py-1.5 border rounded-lg ${isFieldConfidential('theoreticalApproach') ? 'bg-amber-50/40 border-amber-300' : 'border-slate-300'}`}
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Objetivos do Plano Terapêutico (um por linha)
+                  {getFieldLabel('goalsText', 'Objetivos do Plano Terapêutico (um por linha)')}
+                  {renderLockBadge('goalsText')}
                 </label>
                 <textarea
                   rows={2}
+                  required={isFieldRequired('goalsText')}
                   value={goalsText}
                   onChange={e => setGoalsText(e.target.value)}
-                  className="w-full p-2 border border-slate-300 rounded-lg"
+                  className={`w-full p-2 border rounded-lg ${isFieldConfidential('goalsText') ? 'bg-amber-50/40 border-amber-300' : 'border-slate-300'}`}
                 />
               </div>
             </div>
+            {renderCustomFieldsForSection('avaliacao_plano')}
           </div>
+
+          {/* Custom Sections created by the professional (e.g., Anotações Pessoais / Sigilosas) */}
+          {customSections.map(section => {
+            const sectionFields = activeTemplate.fields
+              .filter(f => f.sectionId === section.id)
+              .sort((a, b) => a.order - b.order);
+            if (sectionFields.length === 0) return null;
+            const isPrivateSection =
+              section.defaultPrivacy === 'sigiloso' ||
+              sectionFields.every(f => f.privacy === 'sigiloso');
+
+            return (
+              <div
+                key={section.id}
+                className={`p-4 rounded-xl border space-y-3 ${
+                  isPrivateSection
+                    ? 'bg-amber-50/50 border-amber-300'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <span
+                      className={`px-1.5 h-5 min-w-5 rounded-full text-white flex items-center justify-center text-[10px] ${
+                        isPrivateSection ? 'bg-amber-600' : 'bg-teal-700'
+                      }`}
+                    >
+                      {section.badge || '•'}
+                    </span>
+                    <span>{section.title}</span>
+                  </h4>
+                  {isPrivateSection && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                      <Lock className="w-2.5 h-2.5" />
+                      Exclusivo do Profissional · Omitido em PDFs
+                    </span>
+                  )}
+                </div>
+                {section.description && (
+                  <p className="text-[11px] text-slate-500">{section.description}</p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {sectionFields.map(renderCustomFieldInput)}
+                </div>
+              </div>
+            );
+          })}
 
           {/* Section 9: Consentimentos & LGPD */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">

@@ -2663,7 +2663,17 @@ export function registerApiRoutes(app: Express): void {
             [req.authUser!.uid]
           );
       return res.json({
-        records: rows.map((r) => parseJsonCol(r.payload_json, null)).filter(Boolean),
+        records: rows
+          .map((r) => parseJsonCol<Record<string, unknown> | null>(r.payload_json, null))
+          .filter((rec): rec is Record<string, unknown> => Boolean(rec))
+          .map((rec) => {
+            if (String(rec.professionalId) !== req.authUser!.uid) {
+              const sanitized = { ...rec };
+              delete sanitized.privateNotes;
+              return sanitized;
+            }
+            return rec;
+          }),
       });
     } catch (error) {
       console.error('GET /api/psychological-records error:', error);
@@ -2713,6 +2723,90 @@ export function registerApiRoutes(app: Express): void {
       return res.status(201).json({ record });
     } catch (error) {
       console.error('POST /api/psychological-records error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  // --- Professional Record Templates (Configuração Dinâmica de Prontuário) ---
+  app.get('/api/record-template', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      if (!isProfessionalRole(req.authUser!.role) && !req.authUser!.isAdmin) {
+        return res.status(403).json({ error: 'FORBIDDEN' });
+      }
+      const tenantId = String(req.query.tenantId || req.authUser!.uid).slice(0, 128);
+      const rows = await queryMysql<RowDataPacket[]>(
+        'SELECT payload_json FROM professional_record_templates WHERE professional_id = ? AND tenant_id = ? LIMIT 1',
+        [req.authUser!.uid, tenantId]
+      );
+      if (rows.length === 0) {
+        return res.json({ template: null });
+      }
+      return res.json({ template: parseJsonCol(rows[0].payload_json, null) });
+    } catch (error) {
+      console.error('GET /api/record-template error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.post('/api/record-template', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      if (!isProfessionalRole(req.authUser!.role) && !req.authUser!.isAdmin) {
+        return res.status(403).json({ error: 'FORBIDDEN' });
+      }
+      const template = req.body;
+      if (!template || !Array.isArray(template.fields) || !Array.isArray(template.sections)) {
+        return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Configuração de prontuário inválida.' });
+      }
+      if (template.professionalId && String(template.professionalId) !== req.authUser!.uid) {
+        return res.status(403).json({ error: 'FORBIDDEN' });
+      }
+      const professionalId = req.authUser!.uid;
+      const tenantId = String(template.tenantId || professionalId).replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 128);
+      const safeProf = professionalId.replace(/[^a-zA-Z0-9_.-]/g, '_');
+      const docId = `${tenantId}__${safeProf}`.slice(0, 180);
+
+      if (template.fields.length > 150 || template.sections.length > 30) {
+        return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Limite de seções ou campos excedido.' });
+      }
+
+      const payload = {
+        id: docId,
+        professionalId,
+        tenantId,
+        updatedAt: new Date().toISOString(),
+        sections: template.sections,
+        fields: template.fields,
+      };
+
+      await executeMysql(
+        `INSERT INTO professional_record_templates (id, professional_id, tenant_id, payload_json)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           payload_json = VALUES(payload_json),
+           updated_at = CURRENT_TIMESTAMP`,
+        [docId, professionalId, tenantId, JSON.stringify(payload)]
+      );
+
+      return res.json({ template: payload });
+    } catch (error) {
+      console.error('POST /api/record-template error:', error);
+      return res.status(500).json({ error: 'DB_WRITE_FAILED' });
+    }
+  });
+
+  app.delete('/api/record-template', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      if (!isProfessionalRole(req.authUser!.role) && !req.authUser!.isAdmin) {
+        return res.status(403).json({ error: 'FORBIDDEN' });
+      }
+      const tenantId = String(req.query.tenantId || req.authUser!.uid).slice(0, 128);
+      await executeMysql(
+        'DELETE FROM professional_record_templates WHERE professional_id = ? AND tenant_id = ?',
+        [req.authUser!.uid, tenantId]
+      );
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error('DELETE /api/record-template error:', error);
       return res.status(500).json({ error: 'DB_WRITE_FAILED' });
     }
   });

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { X, Printer, Download, Shield, FileText, CheckCircle2, Copy } from 'lucide-react';
-import { PsychologicalRecord } from '../../types/psychologicalRecord';
+import { X, Printer, Download, Shield, FileText, CheckCircle2, Copy, Lock } from 'lucide-react';
+import {
+  PsychologicalRecord,
+  ProfessionalRecordTemplate,
+  createDefaultRecordTemplate,
+} from '../../types/psychologicalRecord';
 import { psychologicalRecordStorage } from '../../services/psychologicalRecordStorage';
+import { recordTemplateStorage } from '../../services/recordTemplateStorage';
 import { formatDateBR } from '../../utils/dateUtils';
 
 interface ReportPdfExporterProps {
@@ -9,6 +14,7 @@ interface ReportPdfExporterProps {
   onClose: () => void;
   record: PsychologicalRecord;
   currentProfessional: { id: string; name: string; role: string };
+  template?: ProfessionalRecordTemplate;
 }
 
 export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
@@ -16,6 +22,7 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
   onClose,
   record,
   currentProfessional,
+  template,
 }) => {
   const [reportType, setReportType] = useState<
     'relatorio_acompanhamento' | 'laudo_psicologico' | 'encaminhamento_psiquiatrico'
@@ -28,6 +35,36 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
+
+  // Regra de Segurança na Exportação (PDF / Compartilhamento):
+  // Filtra explicitamente apenas campos com privacy === 'compartilhavel'
+  // antes de montar qualquer texto ou DOM do documento.
+  const activeTemplate =
+    template ||
+    recordTemplateStorage.getTemplate(record.professionalId, record.professionalId) ||
+    createDefaultRecordTemplate(record.professionalId, record.professionalId);
+
+  const exportableFields = activeTemplate.fields.filter(
+    field => field.privacy === 'compartilhavel'
+  );
+  const exportableIds = new Set(exportableFields.map(f => f.id));
+  const templateFieldIds = new Set(activeTemplate.fields.map(f => f.id));
+  const confidentialCount = activeTemplate.fields.filter(f => f.privacy === 'sigiloso').length;
+
+  const canExportField = (fieldId: string): boolean => {
+    if (!templateFieldIds.has(fieldId)) return true;
+    return exportableIds.has(fieldId);
+  };
+
+  const exportableCustomEntries = recordTemplateStorage.getExportableCustomFieldEntries(
+    record,
+    activeTemplate
+  );
+
+  const formatCustomValue = (value: string | number | boolean): string => {
+    if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
+    return String(value);
+  };
 
   const totalSessions = record.sessions.length;
   const firstSession = record.sessions[record.sessions.length - 1];
@@ -64,33 +101,35 @@ export const ReportPdfExporter: React.FC<ReportPdfExporterProps> = ({
   };
 
   const handleCopyText = () => {
+    const customSectionLines = exportableCustomEntries.map(
+      entry => `${entry.field.label}: ${formatCustomValue(entry.value)}`
+    );
+
     const reportText = `
 ${getReportTitle()}
 Resolução COFFITO nº 414/2012 / Conselhos de Saúde & LGPD
 
 1. IDENTIFICAÇÃO
-Paciente: ${record.identification.fullName}
+Paciente: ${record.identification.fullName}${canExportField('socialName') && record.identification.socialName ? ` (Nome Social: ${record.identification.socialName})` : ''}
 Data de Nascimento: ${formatDateBR(record.identification.birthDate)}
 CPF: ${record.identification.cpf}
-Profissional Responsável: ${record.professional.name} - ${record.professional.registration}
+${canExportField('profession') ? `Profissão: ${record.identification.profession || 'Não declarada'}\n` : ''}Profissional Responsável: ${record.professional.name} - ${record.professional.registration}
 Finalidade: ${destinationPurpose}
 
 2. DESCRIÇÃO DA DEMANDA
 ${record.initialDemand.chiefComplaint}
-Motivo da busca: ${record.initialDemand.reasonForCare}
+${canExportField('reasonForCare') ? `Motivo da busca: ${record.initialDemand.reasonForCare}` : ''}
 
 3. PROCEDIMENTO
 Foram realizadas ${totalSessions} sessões de atendimento clínico e funcional entre ${formatDateBR(firstSession?.date || record.createdAt)} e ${formatDateBR(lastSession?.date || todayStr)}.
-Abordagem: ${record.initialAssessment.theoreticalApproach}.
-Técnicas: ${record.therapeuticPlan.strategiesAndTechniques.join(', ')}.
+${canExportField('theoreticalApproach') ? `Abordagem: ${record.initialAssessment.theoreticalApproach}.\n` : ''}Técnicas: ${record.therapeuticPlan.strategiesAndTechniques.join(', ')}.
 
 4. ANÁLISE
-Hipótese Diagnóstica / Impressão Funcional: ${record.initialAssessment.diagnosticHypothesis}.
-O paciente demonstrou engajamento nas sessões com evolução clínica média de ${avgScore}/5.0.
+${canExportField('diagnosticHypothesis') ? `Hipótese Diagnóstica / Impressão Funcional: ${record.initialAssessment.diagnosticHypothesis}.\n` : ''}O paciente demonstrou engajamento nas sessões com evolução clínica média de ${avgScore}/5.0.
 
 5. CONCLUSÃO
 ${record.status === 'discharged' ? 'Tratamento concluído com alta clínica.' : 'Tratamento em andamento com resposta satisfatória.'}
-
+${customSectionLines.length > 0 ? `\n6. INFORMAÇÕES COMPLEMENTARES (COMPARTILHÁVEIS)\n${customSectionLines.join('\n')}\n` : ''}
 ${record.identification.city || 'São Paulo'} - ${record.identification.state || 'SP'}, ${todayStr}.
 ${record.professional.name}
 ${record.professional.registration}
@@ -177,6 +216,16 @@ ${record.professional.registration}
               placeholder="Ex: Para fins de perícia, encaminhamento médico, etc."
             />
           </div>
+
+          <div className="md:col-span-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+            <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <span>
+              <strong>Filtro de sigilo ativo:</strong> apenas campos marcados como <em>compartilhável</em> ({exportableFields.length}) são incluídos no documento.{' '}
+              {confidentialCount > 0
+                ? `${confidentialCount} campo(s) sigiloso(s) / exclusivo(s) do profissional foram omitidos automaticamente.`
+                : 'Nenhum campo sigiloso configurado neste modelo.'}
+            </span>
+          </div>
         </div>
 
         {/* Printable Official Document Body */}
@@ -203,7 +252,7 @@ ${record.professional.registration}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-sans">
               <div>
                 <strong>Paciente:</strong> {record.identification.fullName}
-                {record.identification.socialName && ` (Nome Social: ${record.identification.socialName})`}
+                {canExportField('socialName') && record.identification.socialName && ` (Nome Social: ${record.identification.socialName})`}
               </div>
               <div>
                 <strong>CPF:</strong> {record.identification.cpf}
@@ -212,9 +261,11 @@ ${record.professional.registration}
                 <strong>Data de Nascimento:</strong> {formatDateBR(record.identification.birthDate)} (
                 {new Date().getFullYear() - parseInt(record.identification.birthDate.split('-')[0], 10)} anos)
               </div>
-              <div>
-                <strong>Profissão:</strong> {record.identification.profession || 'Não declarada'}
-              </div>
+              {canExportField('profession') && (
+                <div>
+                  <strong>Profissão:</strong> {record.identification.profession || 'Não declarada'}
+                </div>
+              )}
               {record.isMinor && record.legalGuardian && (
                 <div className="md:col-span-2 text-teal-950 bg-teal-50 p-2 rounded border border-teal-200">
                   <strong>Responsável Legal (Menor de 18 anos):</strong> {record.legalGuardian.name} (
@@ -237,13 +288,22 @@ ${record.professional.registration}
               2. Descrição da Demanda
             </h2>
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
-              O paciente buscou atendimento clínico e reabilitação em {formatDateBR(record.initialDemand.treatmentStartDate || record.createdAt)}, apresentando como queixa e demanda principal: &ldquo;{record.initialDemand.chiefComplaint}&rdquo;. {record.initialDemand.reasonForCare}
+              O paciente buscou atendimento clínico e reabilitação em {formatDateBR(record.initialDemand.treatmentStartDate || record.createdAt)}, apresentando como queixa e demanda principal: &ldquo;{record.initialDemand.chiefComplaint}&rdquo;.{' '}
+              {canExportField('reasonForCare') ? record.initialDemand.reasonForCare : ''}
             </p>
-            {record.history.previousMentalHealth && (
-              <p className="text-xs leading-relaxed text-slate-700 text-justify">
-                <strong>Histórico Pregresso Relevante:</strong> {record.history.previousMentalHealth} {record.history.medications && `Uso medicamentoso relatado: ${record.history.medications}.`}
-              </p>
-            )}
+            {(canExportField('previousMentalHealth') || canExportField('medications')) &&
+              record.history.previousMentalHealth && (
+                <p className="text-xs leading-relaxed text-slate-700 text-justify">
+                  {canExportField('previousMentalHealth') && (
+                    <>
+                      <strong>Histórico Pregresso Relevante:</strong> {record.history.previousMentalHealth}{' '}
+                    </>
+                  )}
+                  {canExportField('medications') && record.history.medications && (
+                    <>Uso medicamentoso relatado: {record.history.medications}.</>
+                  )}
+                </p>
+              )}
           </div>
 
           {/* Section 3: PROCEDIMENTO */}
@@ -255,7 +315,12 @@ ${record.professional.registration}
               Foram realizadas <strong>{totalSessions} sessões de acompanhamento clínico/funcional</strong> no período compreendido entre {formatDateBR(firstSession?.date || record.createdAt)} e {formatDateBR(lastSession?.date || todayStr)}, com frequência {record.therapeuticPlan.sessionFrequency === 'weekly' ? 'semanal' : 'programada'} e duração média de 50 minutos por atendimento.
             </p>
             <p className="text-xs leading-relaxed text-slate-800 text-justify">
-              O processo terapêutico foi orientado pelos preceitos técnicos da <strong>{record.initialAssessment.theoreticalApproach}</strong>. Utilizaram-se como recursos técnicos e instrumentos avaliativos: anamnese clínica, avaliação biomecânica/funcional, {record.therapeuticPlan.strategiesAndTechniques.join(', ')} e monitoramento sistemático de evolução e dor.
+              {canExportField('theoreticalApproach') && (
+                <>
+                  O processo terapêutico foi orientado pelos preceitos técnicos da <strong>{record.initialAssessment.theoreticalApproach}</strong>.{' '}
+                </>
+              )}
+              Utilizaram-se como recursos técnicos e instrumentos avaliativos: anamnese clínica, avaliação biomecânica/funcional, {record.therapeuticPlan.strategiesAndTechniques.join(', ')} e monitoramento sistemático de evolução e dor.
             </p>
           </div>
 
@@ -265,9 +330,11 @@ ${record.professional.registration}
               4. Análise
             </h2>
             <div className="text-xs leading-relaxed text-slate-800 space-y-2 text-justify">
-              <p>
-                <strong>Hipótese Diagnóstica / Formulação Clínica:</strong> {record.initialAssessment.diagnosticHypothesis}
-              </p>
+              {canExportField('diagnosticHypothesis') && (
+                <p>
+                  <strong>Hipótese Diagnóstica / Formulação Clínica:</strong> {record.initialAssessment.diagnosticHypothesis}
+                </p>
+              )}
               <p>
                 Durante o transcorrer dos encontros clínicos, o paciente demonstrou adesão ativa ao plano terapêutico formulado. Os registros sistemáticos de evolução clínica registraram uma média de <strong>{avgScore} na escala de 1 a 5</strong>, indicando trajetória de estabilização e melhora funcional progressiva.
               </p>
@@ -294,6 +361,25 @@ ${record.professional.registration}
               Este relatório tem caráter confidencial e restrito à finalidade a que se destina, sendo vedado o seu uso para outros fins sem prévia autorização expressa do paciente ou de seu responsável legal, sob as penas do sigilo profissional em saúde e da LGPD.
             </p>
           </div>
+
+          {/* Section 6: Custom Shareable Fields Only (sigiloso strictly omitted) */}
+          {exportableCustomEntries.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 font-sans">
+                6. Informações Complementares (Compartilháveis)
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-sans">
+                {exportableCustomEntries.map(entry => (
+                  <div key={entry.field.id} className="p-2.5 rounded border border-slate-200 bg-slate-50/70">
+                    <strong className="text-slate-900 block">{entry.field.label}</strong>
+                    <span className="text-slate-700 whitespace-pre-wrap">
+                      {formatCustomValue(entry.value)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Signatures & Footer */}
           <div className="pt-8 border-t border-slate-300 flex flex-col items-center justify-center text-center space-y-2 font-sans">

@@ -161,6 +161,7 @@ describe('Digital Fisio Firestore Rules Static Security & Dirty Dozen Verificati
       '/appointmentLocks/{lockId}',
       '/medicalRecords/{recordId}',
       '/psychologicalRecords/{recordId}',
+      '/professionalRecordTemplates/{templateId}',
       '/clinicalForms/{formId}',
       '/formDispatches/{dispatchId}',
       '/formSubmissions/{submissionId}',
@@ -184,11 +185,13 @@ describe('Digital Fisio Firestore Rules Static Security & Dirty Dozen Verificati
     expect(rulesContent).toContain('data.encryptedPayload is string');
   });
 
-  it('restricts medicalRecords, psychologicalRecords, and moodEntries strictly to their owners (DD-09, DD-11)', () => {
+  it('restricts medicalRecords, psychologicalRecords, privateNotes, templates, and moodEntries strictly to their owners (DD-09, DD-11)', () => {
     expect(rulesContent).toContain('match /medicalRecords/{recordId}');
     expect(rulesContent).toContain('resource.data.psychologistId == request.auth.uid');
     expect(rulesContent).toContain('match /psychologicalRecords/{recordId}');
     expect(rulesContent).toContain('resource.data.professionalId == request.auth.uid');
+    expect(rulesContent).toContain('match /privateNotes/{noteId}');
+    expect(rulesContent).toContain('match /professionalRecordTemplates/{templateId}');
     expect(rulesContent).toContain('match /moodEntries/{entryId}');
     expect(rulesContent).toContain('resource.data.patientId == request.auth.uid');
   });

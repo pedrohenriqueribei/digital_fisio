@@ -442,3 +442,15 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   CONSTRAINT fk_user_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS professional_record_templates (
+  id VARCHAR(180) PRIMARY KEY,
+  professional_id VARCHAR(128) NOT NULL,
+  tenant_id VARCHAR(128) NOT NULL,
+  payload_json JSON NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_record_template_prof_tenant (professional_id, tenant_id),
+  INDEX idx_record_template_tenant (tenant_id),
+  CONSTRAINT fk_record_template_prof FOREIGN KEY (professional_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
