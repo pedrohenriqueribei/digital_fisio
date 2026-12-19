@@ -86,6 +86,20 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function parseMinAdvanceHours(value: unknown, fallback = 24): number {
+  if (value === undefined || value === null || typeof value === 'boolean') {
+    return fallback;
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return fallback;
+  }
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) {
+    return fallback;
+  }
+  return Math.min(720, Math.floor(num));
+}
+
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -698,9 +712,7 @@ async function syncPublicProfessionalAndMatchingTx(
         jsonOrNull(user.customOnlineTools),
         jsonOrNull(user.inPersonLocation),
         user.offersHomeCare ? 1 : 0,
-        typeof user.minAdvanceHours === 'number' && Number.isFinite(user.minAdvanceHours) && user.minAdvanceHours >= 0
-          ? Math.min(720, Math.floor(user.minAdvanceHours))
-          : 24,
+        parseMinAdvanceHours(user.minAdvanceHours),
         user.isAcceptingNewPatients === false ? 0 : 1,
         user.clinicUnitId ?? null,
         user.verificationStatus || 'approved',
@@ -986,10 +998,7 @@ export function registerApiRoutes(app: Express): void {
             ? platformSettings.defaultSessionDuration
             : null;
 
-        const minAdvanceHours =
-          b.minAdvanceHours !== undefined && b.minAdvanceHours !== null && Number.isFinite(Number(b.minAdvanceHours)) && Number(b.minAdvanceHours) >= 0
-            ? Math.min(720, Math.floor(Number(b.minAdvanceHours)))
-            : 24;
+        const minAdvanceHours = parseMinAdvanceHours(b.minAdvanceHours);
 
         await conn.execute(
           `INSERT INTO users (
@@ -1370,9 +1379,7 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(merged.customOnlineTools),
             jsonOrNull(merged.inPersonLocation),
             merged.offersHomeCare === true ? 1 : 0,
-            merged.minAdvanceHours !== undefined && merged.minAdvanceHours !== null && Number.isFinite(Number(merged.minAdvanceHours)) && Number(merged.minAdvanceHours) >= 0
-              ? Math.min(720, Math.floor(Number(merged.minAdvanceHours)))
-              : 24,
+            parseMinAdvanceHours(merged.minAdvanceHours),
             merged.isAcceptingNewPatients === false ? 0 : 1,
             merged.clinicUnitId ?? null,
             targetId,
@@ -2326,13 +2333,7 @@ export function registerApiRoutes(app: Express): void {
           return { homeCareUnavailable: true as const };
         }
 
-        const minAdvanceHours =
-          profRows[0].min_advance_hours !== null &&
-          profRows[0].min_advance_hours !== undefined &&
-          Number.isFinite(Number(profRows[0].min_advance_hours)) &&
-          Number(profRows[0].min_advance_hours) >= 0
-            ? Math.min(720, Math.floor(Number(profRows[0].min_advance_hours)))
-            : 24;
+        const minAdvanceHours = parseMinAdvanceHours(profRows[0].min_advance_hours);
 
         const [yr, mo, dy] = dateStr.split('-').map(Number);
         const [hr, mn] = startTime.split(':').map(Number);

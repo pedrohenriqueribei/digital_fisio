@@ -100,8 +100,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   React.useEffect(() => {
     if (!isOpen) return;
     setNowMs(Date.now());
-    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
-    return () => window.clearInterval(timer);
   }, [isOpen]);
 
   React.useEffect(() => {

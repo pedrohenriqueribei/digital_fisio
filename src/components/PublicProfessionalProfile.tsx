@@ -138,13 +138,8 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
   const [portraitLightboxOpen, setPortraitLightboxOpen] = useState(false);
 
   // Schedule & Booking states
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs] = useState<number>(() => Date.now());
   const minAdvanceHours = resolveMinAdvanceHours(professional?.minAdvanceHours);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const upcomingDays = useMemo(() => {
     const today = new Date();
