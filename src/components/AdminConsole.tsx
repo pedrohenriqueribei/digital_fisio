@@ -26,7 +26,6 @@ import {
 import { ClinicUnit } from '../types/clinicUnit';
 import { ContactInquiry } from '../types/contact';
 import { adminService, DEFAULT_PLATFORM_SETTINGS } from '../services/adminService';
-import { getApiAuthToken } from '../services/apiClient';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { AdminAuthGate } from './admin/AdminAuthGate';
@@ -85,11 +84,9 @@ const MODULE_META: Record<
 
 export const AdminConsole: React.FC<AdminConsoleProps> = ({ onBackToPlatform }) => {
   const { user, isAdmin, logout } = useAuth();
-  const hasMemoryToken = Boolean(getApiAuthToken());
   const isStrictAuthorized = Boolean(
     user &&
       isAdmin &&
-      hasMemoryToken &&
       user.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()
   );
 

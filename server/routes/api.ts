@@ -47,6 +47,11 @@ function getSessionSecret(): string {
   );
 }
 
+const SESSION_COOKIE_NAME = 'df_session';
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+const SESSION_SLIDING_REFRESH_SECONDS = 60 * 60 * 24 * 15; // Renew when < 15 days left
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
 interface AuthTokenPayload {
   uid: string;
   email: string;
@@ -57,6 +62,8 @@ interface AuthTokenPayload {
 
 interface AuthenticatedRequest extends Request {
   authUser?: AuthTokenPayload;
+  authSource?: 'bearer' | 'cookie';
+  authTokenHash?: string;
 }
 
 function isProfessionalRole(role?: string | null): boolean {
@@ -97,20 +104,79 @@ function verifyPassword(password: string, storedHash: string | null | undefined)
   return crypto.timingSafeEqual(derived, expected);
 }
 
-function signAuthToken(payload: Omit<AuthTokenPayload, 'exp'>, ttlSeconds = 60 * 60 * 24 * 7): string {
-  const fullPayload: AuthTokenPayload = {
-    ...payload,
-    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
-  };
-  const encoded = Buffer.from(JSON.stringify(fullPayload), 'utf8').toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', getSessionSecret())
-    .update(encoded)
-    .digest('base64url');
-  return `${encoded}.${sig}`;
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function verifyAuthToken(token: string): AuthTokenPayload | null {
+function serializeSessionCookie(token: string, maxAgeSeconds: number): string {
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=None; Partitioned`;
+}
+
+function setSessionCookie(res: Response, token: string, maxAgeSeconds = SESSION_TTL_SECONDS): void {
+  res.append('Set-Cookie', serializeSessionCookie(token, maxAgeSeconds));
+}
+
+function clearSessionCookie(res: Response): void {
+  res.append('Set-Cookie', serializeSessionCookie('', 0));
+}
+
+function parseCookies(header?: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!header) return result;
+  for (const part of header.split(';')) {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = part.slice(0, eqIdx).trim();
+    const rawVal = part.slice(eqIdx + 1).trim();
+    try {
+      result[key] = decodeURIComponent(rawVal);
+    } catch {
+      result[key] = rawVal;
+    }
+  }
+  return result;
+}
+
+function isOriginAllowedForCookieCsrf(req: Request): boolean {
+  const originHeader = req.headers.origin;
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const rawHost =
+    (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ||
+    req.headers.host ||
+    '';
+  const expectedHost = String(rawHost).split(',')[0].trim().toLowerCase();
+
+  if (typeof originHeader === 'string' && originHeader.trim()) {
+    if (!expectedHost) return false;
+    try {
+      const parsedOrigin = new URL(originHeader);
+      return parsedOrigin.host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+
+  const requestedWith = req.headers['x-requested-with'];
+  return typeof requestedWith === 'string' && requestedWith.trim().length > 0;
+}
+
+async function createUserSession(userId: string): Promise<{ token: string; expiresAt: string }> {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = hashSessionToken(token);
+  const expiresDate = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+
+  await executeMysql(
+    'INSERT INTO user_sessions (token_hash, user_id, expires_at, created_at, last_seen_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? SECOND), UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+    [tokenHash, userId, SESSION_TTL_SECONDS]
+  );
+
+  // Best-effort cleanup of expired sessions
+  executeMysql('DELETE FROM user_sessions WHERE expires_at <= UTC_TIMESTAMP()').catch(() => {});
+
+  return { token, expiresAt: expiresDate.toISOString() };
+}
+
+function verifyLegacyAuthToken(token: string): AuthTokenPayload | null {
   try {
     const [encoded, sig] = token.split('.');
     if (!encoded || !sig) return null;
@@ -133,11 +199,16 @@ function verifyAuthToken(token: string): AuthTokenPayload | null {
   }
 }
 
-function extractBearerToken(req: Request): string | null {
+function extractRequestToken(req: Request): { token: string; source: 'bearer' | 'cookie' } | null {
   const authHeader = req.headers.authorization;
   if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
-    return token || null;
+    if (token) return { token, source: 'bearer' };
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const cookieToken = cookies[SESSION_COOKIE_NAME]?.trim();
+  if (cookieToken) {
+    return { token: cookieToken, source: 'cookie' };
   }
   return null;
 }
@@ -226,6 +297,7 @@ function mapUserRow(row: RowDataPacket) {
     onlineTools: parseJsonCol(row.online_tools_json, undefined),
     customOnlineTools: parseJsonCol(row.custom_online_tools_json, undefined),
     inPersonLocation: parseJsonCol(row.in_person_location_json, undefined),
+    offersHomeCare: Boolean(row.offers_home_care),
     accountStatus: row.account_status === 'suspended' ? 'suspended' : 'active',
     subscriptionPlanId: row.subscription_plan_id || undefined,
     subscriptionStatus: row.subscription_status || 'active',
@@ -355,6 +427,7 @@ function mapPublicProfessionalRow(row: RowDataPacket) {
     onlineTools: parseJsonCol(row.online_tools_json, undefined),
     customOnlineTools: parseJsonCol(row.custom_online_tools_json, undefined),
     inPersonLocation: parseJsonCol(row.in_person_location_json, undefined),
+    offersHomeCare: Boolean(row.offers_home_care),
     verifiedAt: row.verified_at || undefined,
     joinedAt: toIsoString(row.joined_at),
   };
@@ -397,6 +470,8 @@ function mapAppointmentRow(row: RowDataPacket) {
     notesFromPatient: row.notes_from_patient || undefined,
     isSocial: Boolean(row.is_social),
     socialRate: row.social_rate !== null && row.social_rate !== undefined ? Number(row.social_rate) : undefined,
+    isHomeCare: Boolean(row.is_home_care),
+    homeCareAddress: row.home_care_address || undefined,
     createdAt: toIsoString(row.created_at),
   };
 }
@@ -552,9 +627,9 @@ async function syncPublicProfessionalAndMatchingTx(
         approaches_json, formations_json, specializations_json, clinical_tags_json,
         avatar, city, state, default_meeting_type, external_meeting_url,
         professional_profile_json, gallery_photos_json, professional_references_json,
-        online_tools_json, custom_online_tools_json, in_person_location_json,
+        online_tools_json, custom_online_tools_json, in_person_location_json, offers_home_care,
         is_accepting_new_patients, clinic_unit_id, verification_status, verified_at, joined_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
         name = VALUES(name),
         role = VALUES(role),
@@ -581,6 +656,7 @@ async function syncPublicProfessionalAndMatchingTx(
         online_tools_json = VALUES(online_tools_json),
         custom_online_tools_json = VALUES(custom_online_tools_json),
         in_person_location_json = VALUES(in_person_location_json),
+        offers_home_care = VALUES(offers_home_care),
         is_accepting_new_patients = VALUES(is_accepting_new_patients),
         clinic_unit_id = VALUES(clinic_unit_id),
         verification_status = VALUES(verification_status),
@@ -612,6 +688,7 @@ async function syncPublicProfessionalAndMatchingTx(
         jsonOrNull(user.onlineTools),
         jsonOrNull(user.customOnlineTools),
         jsonOrNull(user.inPersonLocation),
+        user.offersHomeCare ? 1 : 0,
         user.isAcceptingNewPatients === false ? 0 : 1,
         user.clinicUnitId ?? null,
         user.verificationStatus || 'approved',
@@ -647,42 +724,108 @@ function timingSafePasswordEquals(a: string, b: string): boolean {
 }
 
 async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
-  const token = extractBearerToken(req);
-  if (!token) {
+  const extracted = extractRequestToken(req);
+  if (!extracted) {
     res.status(401).json({ error: 'UNAUTHORIZED', message: 'Autenticação necessária.' });
     return;
   }
-  const payload = verifyAuthToken(token);
-  if (!payload) {
-    res.status(401).json({ error: 'INVALID_TOKEN', message: 'Sessão expirada ou inválida. Faça login novamente.' });
-    return;
+
+  if (extracted.source === 'cookie' && MUTATING_METHODS.has(req.method.toUpperCase())) {
+    if (!isOriginAllowedForCookieCsrf(req)) {
+      res.status(403).json({ error: 'CSRF_REJECTED', message: 'Origem da requisição não autorizada.' });
+      return;
+    }
   }
+
   try {
-    const rows = await queryMysql<RowDataPacket[]>(
-      'SELECT id, email, role, is_admin, account_status FROM users WHERE id = ? LIMIT 1',
-      [payload.uid]
+    const tokenHash = hashSessionToken(extracted.token);
+    const sessionRows = await queryMysql<RowDataPacket[]>(
+      `SELECT u.id, u.email, u.role, u.is_admin, u.account_status,
+              TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), s.expires_at) AS remaining_seconds
+       FROM user_sessions s
+       INNER JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()
+       LIMIT 1`,
+      [tokenHash]
     );
-    if (rows.length === 0) {
-      res.status(401).json({ error: 'USER_NOT_FOUND', message: 'Usuário não encontrado.' });
+
+    if (sessionRows.length > 0) {
+      const row = sessionRows[0];
+      const email = String(row.email);
+      const strictAdmin = isStrictAdminIdentity(email, row.is_admin);
+      if (row.account_status === 'suspended' && !strictAdmin) {
+        res.status(403).json({
+          error: 'ACCOUNT_SUSPENDED',
+          message: 'Esta conta foi suspensa pela administração da plataforma.',
+        });
+        return;
+      }
+
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      const remainingSeconds = Number(row.remaining_seconds ?? 0);
+      let expSeconds = nowSeconds + Math.max(0, remainingSeconds);
+
+      // Sliding renewal: keep active users logged in for 30 more days automatically
+      if (remainingSeconds < SESSION_SLIDING_REFRESH_SECONDS) {
+        expSeconds = nowSeconds + SESSION_TTL_SECONDS;
+        executeMysql(
+          'UPDATE user_sessions SET expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? SECOND), last_seen_at = UTC_TIMESTAMP() WHERE token_hash = ?',
+          [SESSION_TTL_SECONDS, tokenHash]
+        ).catch(() => {});
+        if (extracted.source === 'cookie') {
+          setSessionCookie(res, extracted.token, SESSION_TTL_SECONDS);
+        }
+      }
+
+      req.authUser = {
+        uid: String(row.id),
+        email,
+        role: String(row.role),
+        isAdmin: strictAdmin,
+        exp: expSeconds,
+      };
+      req.authSource = extracted.source;
+      req.authTokenHash = tokenHash;
+      next();
       return;
     }
-    const email = String(rows[0].email);
-    const strictAdmin = isStrictAdminIdentity(email, rows[0].is_admin);
-    if (rows[0].account_status === 'suspended' && !strictAdmin) {
-      res.status(403).json({
-        error: 'ACCOUNT_SUSPENDED',
-        message: 'Esta conta foi suspensa pela administração da plataforma.',
-      });
-      return;
+
+    // Fallback check for legacy signed Bearer token (only Bearer, never cookie)
+    if (extracted.source === 'bearer') {
+      const legacyPayload = verifyLegacyAuthToken(extracted.token);
+      if (legacyPayload) {
+        const rows = await queryMysql<RowDataPacket[]>(
+          'SELECT id, email, role, is_admin, account_status FROM users WHERE id = ? LIMIT 1',
+          [legacyPayload.uid]
+        );
+        if (rows.length > 0) {
+          const email = String(rows[0].email);
+          const strictAdmin = isStrictAdminIdentity(email, rows[0].is_admin);
+          if (rows[0].account_status === 'suspended' && !strictAdmin) {
+            res.status(403).json({
+              error: 'ACCOUNT_SUSPENDED',
+              message: 'Esta conta foi suspensa pela administração da plataforma.',
+            });
+            return;
+          }
+          req.authUser = {
+            uid: String(rows[0].id),
+            email,
+            role: String(rows[0].role),
+            isAdmin: strictAdmin,
+            exp: legacyPayload.exp,
+          };
+          req.authSource = 'bearer';
+          next();
+          return;
+        }
+      }
     }
-    req.authUser = {
-      uid: String(rows[0].id),
-      email,
-      role: String(rows[0].role),
-      isAdmin: strictAdmin,
-      exp: payload.exp,
-    };
-    next();
+
+    if (extracted.source === 'cookie') {
+      clearSessionCookie(res);
+    }
+    res.status(401).json({ error: 'INVALID_TOKEN', message: 'Sessão expirada ou inválida. Faça login novamente.' });
   } catch (err) {
     console.error('Auth verification DB error:', err);
     res.status(500).json({ error: 'AUTH_DB_ERROR', message: 'Erro ao validar sessão.' });
@@ -840,9 +983,9 @@ export function registerApiRoutes(app: Express): void {
             avatar, city, state, phone, default_meeting_type, external_meeting_url,
             patient_profile_json, professional_profile_json, gallery_photos_json,
             professional_references_json, online_tools_json, custom_online_tools_json,
-            in_person_location_json, verification_status, verified_at,
+            in_person_location_json, offers_home_care, verification_status, verified_at,
             is_accepting_new_patients, clinic_unit_id, account_status, joined_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
           [
             uid,
             name,
@@ -876,6 +1019,7 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(b.onlineTools),
             jsonOrNull(b.customOnlineTools),
             jsonOrNull(b.inPersonLocation),
+            requestedProf && b.offersHomeCare === true ? 1 : 0,
             verificationStatus,
             requestedProf && !requireApproval ? nowIso : null,
             b.isAcceptingNewPatients === false ? 0 : 1,
@@ -897,14 +1041,10 @@ export function registerApiRoutes(app: Express): void {
         });
       }
 
-      const token = signAuthToken({
-        uid: createdUser.user.id,
-        email: createdUser.user.email,
-        role: createdUser.user.role,
-        isAdmin: isStrictAdminIdentity(createdUser.user.email, createdUser.user.isAdmin),
-      });
+      const session = await createUserSession(createdUser.user.id);
+      setSessionCookie(res, session.token);
 
-      return res.status(201).json({ user: createdUser.user, token });
+      return res.status(201).json({ user: createdUser.user, token: session.token });
     } catch (error) {
       console.error('POST /api/auth/register error:', error);
       return res.status(500).json({ error: 'REGISTER_FAILED', message: 'Erro ao cadastrar usuário no MySQL.' });
@@ -960,13 +1100,9 @@ export function registerApiRoutes(app: Express): void {
         });
 
         const adminUser = { ...mapUserRow(adminRow), isAdmin: true };
-        const token = signAuthToken({
-          uid: adminUser.id,
-          email: adminUser.email,
-          role: adminUser.role,
-          isAdmin: true,
-        });
-        return res.json({ user: adminUser, token });
+        const session = await createUserSession(adminUser.id);
+        setSessionCookie(res, session.token);
+        return res.json({ user: adminUser, token: session.token });
       }
 
       if (rows.length === 0 || !verifyPassword(password, rows[0].password_hash)) {
@@ -985,17 +1121,33 @@ export function registerApiRoutes(app: Express): void {
       }
 
       const user = { ...mapUserRow(rows[0]), isAdmin: strictAdmin };
-      const token = signAuthToken({
-        uid: user.id,
-        email: user.email,
-        role: user.role,
-        isAdmin: strictAdmin,
-      });
+      const session = await createUserSession(user.id);
+      setSessionCookie(res, session.token);
 
-      return res.json({ user, token });
+      return res.json({ user, token: session.token });
     } catch (error) {
       console.error('POST /api/auth/login error:', error);
       return res.status(500).json({ error: 'LOGIN_FAILED', message: 'Erro ao autenticar no MySQL.' });
+    }
+  });
+
+  app.post('/api/auth/logout', async (req: Request, res: Response) => {
+    try {
+      const extracted = extractRequestToken(req);
+      if (extracted?.source === 'cookie' && !isOriginAllowedForCookieCsrf(req)) {
+        return res.status(403).json({ error: 'CSRF_REJECTED', message: 'Origem da requisição não autorizada.' });
+      }
+      if (extracted?.token) {
+        await executeMysql('DELETE FROM user_sessions WHERE token_hash = ?', [
+          hashSessionToken(extracted.token),
+        ]);
+      }
+      clearSessionCookie(res);
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error('POST /api/auth/logout error:', error);
+      clearSessionCookie(res);
+      return res.json({ ok: true });
     }
   });
 
@@ -1009,7 +1161,7 @@ export function registerApiRoutes(app: Express): void {
       }
       const mapped = mapUserRow(rows[0]);
       mapped.isAdmin = isStrictAdminIdentity(mapped.email, mapped.isAdmin);
-      return res.json({ user: mapped });
+      return res.json({ user: mapped, expiresAt: new Date(req.authUser!.exp * 1000).toISOString() });
     } catch (error) {
       console.error('GET /api/auth/me error:', error);
       return res.status(500).json({ error: 'DB_READ_FAILED' });
@@ -1101,14 +1253,10 @@ export function registerApiRoutes(app: Express): void {
         });
       }
 
-      const token = signAuthToken({
-        uid: result.user.id,
-        email: result.user.email,
-        role: result.user.role,
-        isAdmin: true,
-      });
+      const session = await createUserSession(result.user.id);
+      setSessionCookie(res, session.token);
 
-      return res.status(201).json({ user: result.user, token });
+      return res.status(201).json({ user: result.user, token: session.token });
     } catch (error) {
       console.error('POST /api/admin/auth/bootstrap error:', error);
       return res.status(500).json({ error: 'BOOTSTRAP_FAILED', message: 'Erro ao ativar conta administradora.' });
@@ -1168,7 +1316,7 @@ export function registerApiRoutes(app: Express): void {
             avatar = ?, city = ?, state = ?, phone = ?, default_meeting_type = ?, external_meeting_url = ?,
             patient_profile_json = ?, professional_profile_json = ?, gallery_photos_json = ?,
             professional_references_json = ?, online_tools_json = ?, custom_online_tools_json = ?,
-            in_person_location_json = ?, is_accepting_new_patients = ?, clinic_unit_id = ?
+            in_person_location_json = ?, offers_home_care = ?, is_accepting_new_patients = ?, clinic_unit_id = ?
            WHERE id = ?`,
           [
             String(merged.name || current.name).trim(),
@@ -1203,6 +1351,7 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(merged.onlineTools),
             jsonOrNull(merged.customOnlineTools),
             jsonOrNull(merged.inPersonLocation),
+            merged.offersHomeCare === true ? 1 : 0,
             merged.isAcceptingNewPatients === false ? 0 : 1,
             merged.clinicUnitId ?? null,
             targetId,
@@ -2133,8 +2282,28 @@ export function registerApiRoutes(app: Express): void {
 
       const id = String(b.id || `apt_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`);
       const meetingType = b.meetingType === 'external' ? 'external' : 'native';
+      const isHomeCare = b.isHomeCare === true;
+      const homeCareAddress =
+        isHomeCare && typeof b.homeCareAddress === 'string' ? b.homeCareAddress.trim() : '';
+
+      if (isHomeCare && (homeCareAddress.length < 5 || homeCareAddress.length > 500)) {
+        return res.status(400).json({
+          error: 'VALIDATION_ERROR',
+          message: 'Informe o endereço completo (entre 5 e 500 caracteres) para o atendimento Home Care.',
+        });
+      }
 
       const result = await withMysqlTransaction(async (conn) => {
+        if (isHomeCare) {
+          const [profRows] = await conn.execute<RowDataPacket[]>(
+            'SELECT offers_home_care FROM users WHERE id = ? LIMIT 1',
+            [psychologistId]
+          );
+          if (profRows.length === 0 || !Boolean(profRows[0].offers_home_care)) {
+            return { homeCareUnavailable: true as const };
+          }
+        }
+
         const [conflicts] = await conn.execute<RowDataPacket[]>(
           `SELECT id FROM appointments
            WHERE professional_id = ? AND date_str = ? AND start_time = ? AND status <> 'cancelled'
@@ -2150,8 +2319,8 @@ export function registerApiRoutes(app: Express): void {
             id, professional_id, patient_id, patient_name, patient_email, patient_phone,
             professional_name, psychologist_avatar, psychologist_crp, professional_type, care_category,
             date_str, start_time, end_time, status, meeting_type, meeting_url,
-            notes_from_patient, is_social, social_rate, price
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+            notes_from_patient, is_social, social_rate, is_home_care, home_care_address, price
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id,
             psychologistId,
@@ -2172,6 +2341,8 @@ export function registerApiRoutes(app: Express): void {
             b.notesFromPatient ?? null,
             b.isSocial ? 1 : 0,
             b.socialRate !== undefined && b.socialRate !== null ? Number(b.socialRate) : null,
+            isHomeCare ? 1 : 0,
+            isHomeCare ? homeCareAddress : null,
             b.socialRate !== undefined && b.socialRate !== null ? Number(b.socialRate) : 0,
           ]
         );
@@ -2180,6 +2351,12 @@ export function registerApiRoutes(app: Express): void {
         return { conflict: false as const, appointment: mapAppointmentRow(rows[0]) };
       });
 
+      if ('homeCareUnavailable' in result && result.homeCareUnavailable) {
+        return res.status(400).json({
+          error: 'HOME_CARE_NOT_AVAILABLE',
+          message: 'Este profissional não oferece atendimento Home Care.',
+        });
+      }
       if (result.conflict) {
         return res.status(409).json({
           error: 'SLOT_CONFLICT',
@@ -2244,6 +2421,110 @@ export function registerApiRoutes(app: Express): void {
       return res.json({ records: rows.map(mapMedicalRecordRow) });
     } catch (error) {
       console.error('GET /api/medical-records error:', error);
+      return res.status(500).json({ error: 'DB_READ_FAILED' });
+    }
+  });
+
+  app.get('/api/patients/:id/detail', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const authUser = req.authUser!;
+      const isProf = isProfessionalRole(authUser.role);
+      if (!isProf && !authUser.isAdmin) {
+        return res.status(403).json({
+          error: 'FORBIDDEN',
+          message: 'Apenas profissionais podem acessar detalhes de pacientes.',
+        });
+      }
+
+      const patientId = String(req.params.id ?? '').trim();
+      if (!patientId || patientId.length > 128) {
+        return res.status(400).json({
+          error: 'INVALID_PATIENT_ID',
+          message: 'Identificador de paciente inválido.',
+        });
+      }
+
+      // Validação rigorosa de isolamento por profissional / tenant
+      const appointmentRows = authUser.isAdmin
+        ? await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM appointments WHERE patient_id = ? ORDER BY date_str DESC, start_time DESC',
+            [patientId]
+          )
+        : await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM appointments WHERE patient_id = ? AND professional_id = ? ORDER BY date_str DESC, start_time DESC',
+            [patientId, authUser.uid]
+          );
+
+      if (appointmentRows.length === 0) {
+        return res.status(404).json({
+          error: 'PATIENT_NOT_FOUND_OR_FORBIDDEN',
+          message: 'Paciente não encontrado ou não vinculado ao seu perfil profissional.',
+        });
+      }
+
+      const userRows = await queryMysql<RowDataPacket[]>(
+        `SELECT id, name, email, phone, avatar, city, state, joined_at, clinic_unit_id, patient_profile_json, account_status
+         FROM users WHERE id = ? LIMIT 1`,
+        [patientId]
+      );
+      const userRow = userRows[0];
+
+      let clinicUnitName: string | undefined;
+      const targetUnitId = userRow?.clinic_unit_id ? String(userRow.clinic_unit_id) : undefined;
+      if (targetUnitId) {
+        const unitRows = await queryMysql<RowDataPacket[]>(
+          'SELECT trade_name, name FROM clinic_units WHERE id = ? LIMIT 1',
+          [targetUnitId]
+        );
+        const uName = unitRows[0]?.trade_name || unitRows[0]?.name;
+        if (uName) clinicUnitName = String(uName);
+      }
+
+      const recordRows = authUser.isAdmin
+        ? await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM medical_records WHERE patient_id = ? ORDER BY updated_at DESC',
+            [patientId]
+          )
+        : await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM medical_records WHERE patient_id = ? AND professional_id = ? ORDER BY updated_at DESC',
+            [patientId, authUser.uid]
+          );
+
+      const submissionRows = authUser.isAdmin
+        ? await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM form_submissions WHERE patient_id = ? ORDER BY submitted_at DESC',
+            [patientId]
+          )
+        : await queryMysql<RowDataPacket[]>(
+            'SELECT * FROM form_submissions WHERE patient_id = ? AND professional_id = ? ORDER BY submitted_at DESC',
+            [patientId, authUser.uid]
+          );
+
+      const patient = userRow
+        ? {
+            id: String(userRow.id),
+            name: String(userRow.name),
+            email: String(userRow.email),
+            phone: userRow.phone ? String(userRow.phone) : undefined,
+            avatar: userRow.avatar ? String(userRow.avatar) : undefined,
+            city: userRow.city ? String(userRow.city) : undefined,
+            state: userRow.state ? String(userRow.state) : undefined,
+            joinedAt: toIsoString(userRow.joined_at),
+            clinicUnitId: targetUnitId,
+            clinicUnitName,
+            patientProfile: parseJsonCol(userRow.patient_profile_json, undefined),
+            accountStatus: userRow.account_status === 'suspended' ? 'suspended' : 'active',
+          }
+        : null;
+
+      return res.json({
+        patient,
+        appointments: appointmentRows.map(mapAppointmentRow),
+        medicalRecords: recordRows.map(mapMedicalRecordRow),
+        formSubmissions: submissionRows.map(mapSubmissionRow),
+      });
+    } catch (error) {
+      console.error('GET /api/patients/:id/detail error:', error);
       return res.status(500).json({ error: 'DB_READ_FAILED' });
     }
   });

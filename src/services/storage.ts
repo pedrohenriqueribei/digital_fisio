@@ -82,6 +82,7 @@ function buildPublicProfessionalPayload(user: User): PublicProfessional | null {
     onlineTools: user.onlineTools,
     customOnlineTools: user.customOnlineTools,
     inPersonLocation: user.inPersonLocation,
+    offersHomeCare: user.offersHomeCare,
     verifiedAt: user.verifiedAt,
     joinedAt: user.joinedAt,
   });
@@ -118,6 +119,7 @@ function mapPublicProfessionalToUser(pub: PublicProfessional): User {
     onlineTools: pub.onlineTools,
     customOnlineTools: pub.customOnlineTools,
     inPersonLocation: pub.inPersonLocation,
+    offersHomeCare: pub.offersHomeCare,
     verifiedAt: pub.verifiedAt,
     joinedAt: pub.joinedAt,
     verificationStatus: 'approved',

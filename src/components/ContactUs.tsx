@@ -318,7 +318,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {settings.headquartersAddress ||
-                        'Teleatendimento e clínicas presenciais integradas em todo o Brasil'}
+                        'Clínicas presenciais e atendimento Home Care integrados em todo o Brasil'}
                     </p>
                   </div>
                 </div>

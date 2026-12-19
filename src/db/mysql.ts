@@ -287,6 +287,7 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'users', 'online_tools_json', 'ALTER TABLE users ADD COLUMN online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'users', 'custom_online_tools_json', 'ALTER TABLE users ADD COLUMN custom_online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'users', 'in_person_location_json', 'ALTER TABLE users ADD COLUMN in_person_location_json JSON NULL');
+  await ensureColumn(connection, database, 'users', 'offers_home_care', 'ALTER TABLE users ADD COLUMN offers_home_care TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn(connection, database, 'users', 'verified_at', 'ALTER TABLE users ADD COLUMN verified_at VARCHAR(40) NULL');
   await ensureColumn(connection, database, 'users', 'verified_by', 'ALTER TABLE users ADD COLUMN verified_by VARCHAR(128) NULL');
   await ensureColumn(connection, database, 'users', 'verification_rejection_reason', 'ALTER TABLE users ADD COLUMN verification_rejection_reason VARCHAR(500) NULL');
@@ -310,6 +311,7 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'public_professionals', 'online_tools_json', 'ALTER TABLE public_professionals ADD COLUMN online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'public_professionals', 'custom_online_tools_json', 'ALTER TABLE public_professionals ADD COLUMN custom_online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'public_professionals', 'in_person_location_json', 'ALTER TABLE public_professionals ADD COLUMN in_person_location_json JSON NULL');
+  await ensureColumn(connection, database, 'public_professionals', 'offers_home_care', 'ALTER TABLE public_professionals ADD COLUMN offers_home_care TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn(connection, database, 'public_professionals', 'verified_at', 'ALTER TABLE public_professionals ADD COLUMN verified_at VARCHAR(40) NULL');
   await ensureColumn(connection, database, 'public_professionals', 'joined_at', 'ALTER TABLE public_professionals ADD COLUMN joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP');
   await safeAlterQuery(connection, 'public_professionals.avatar', 'ALTER TABLE public_professionals MODIFY COLUMN avatar LONGTEXT NULL');
@@ -353,6 +355,8 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'appointments', 'meeting_url', 'ALTER TABLE appointments ADD COLUMN meeting_url VARCHAR(500) NULL');
   await ensureColumn(connection, database, 'appointments', 'is_social', 'ALTER TABLE appointments ADD COLUMN is_social TINYINT(1) NOT NULL DEFAULT 0');
   await ensureColumn(connection, database, 'appointments', 'social_rate', 'ALTER TABLE appointments ADD COLUMN social_rate DECIMAL(10, 2) NULL');
+  await ensureColumn(connection, database, 'appointments', 'is_home_care', 'ALTER TABLE appointments ADD COLUMN is_home_care TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'appointments', 'home_care_address', 'ALTER TABLE appointments ADD COLUMN home_care_address TEXT NULL');
   await safeAlterQuery(connection, 'appointments.status', "ALTER TABLE appointments MODIFY COLUMN status ENUM('scheduled', 'in_progress', 'completed', 'cancelled', 'no_show') NOT NULL DEFAULT 'scheduled'");
   await safeAlterQuery(connection, 'appointments.meeting_type', "ALTER TABLE appointments MODIFY COLUMN meeting_type ENUM('native', 'external') NOT NULL DEFAULT 'native'");
   if (!(await indexExists(connection, database, 'appointments', 'idx_apt_prof'))) {

@@ -615,18 +615,6 @@ export interface OnlineCareToolOption {
 
 export const ONLINE_CARE_TOOL_OPTIONS: OnlineCareToolOption[] = [
   {
-    id: 'native_webrtc',
-    label: 'Sala Virtual Criptografada Digital Fisio',
-    description: 'Videochamada WebRTC ponta a ponta para teleconsultoria, orientação de exercícios e acompanhamento direto no navegador.',
-    category: 'video',
-  },
-  {
-    id: 'external_video',
-    label: 'Google Meet / Zoom Dedicado',
-    description: 'Sala de videoconferência externa configurada com link exclusivo de acesso.',
-    category: 'video',
-  },
-  {
     id: 'clinical_forms',
     label: 'Formulários Clínicos & Escalas de Dor / Funcionalidade',
     description: 'Envio seguro de EVA de dor, avaliação postural, anamnese nutricional e questionários funcionais com resposta criptografada.',
@@ -643,12 +631,6 @@ export const ONLINE_CARE_TOOL_OPTIONS: OnlineCareToolOption[] = [
     label: 'Prontuário Eletrônico Multidisciplinar Criptografado',
     description: 'Registros clínicos protegidos com criptografia em conformidade com a LGPD e normativas dos conselhos (COFFITO/CFN/CONFEF/CFFa).',
     category: 'security',
-  },
-  {
-    id: 'session_chat',
-    label: 'Chat Privado Durante a Sessão',
-    description: 'Troca de mensagens, links de séries de exercícios e orientações em tempo real na sala protegida.',
-    category: 'video',
   },
   {
     id: 'therapeutic_exercises',
@@ -732,6 +714,7 @@ export interface User {
   onlineTools?: string[];
   customOnlineTools?: string[];
   inPersonLocation?: InPersonLocation;
+  offersHomeCare?: boolean;
   accountStatus?: 'active' | 'suspended';
   subscriptionPlanId?: string;
   subscriptionStatus?: 'trial' | 'active' | 'past_due' | 'cancelled';
@@ -769,6 +752,7 @@ export interface PublicProfessional {
   onlineTools?: string[];
   customOnlineTools?: string[];
   inPersonLocation?: InPersonLocation;
+  offersHomeCare?: boolean;
   verifiedAt?: string;
   joinedAt: string;
 }
@@ -844,6 +828,8 @@ export interface Appointment {
   notesFromPatient?: string;
   isSocial?: boolean;
   socialRate?: number;
+  isHomeCare?: boolean;
+  homeCareAddress?: string;
   createdAt: string;
 }
 

@@ -29,6 +29,7 @@ async function startServer() {
 
   const app = express();
   const httpServer = createServer(app);
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '15mb' }));
 

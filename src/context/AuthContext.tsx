@@ -41,6 +41,7 @@ interface AuthContextType {
   emailVerified: boolean;
   firebaseUser: FirebaseUser | null;
   isAuthenticated: boolean;
+  authLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string; user?: User }>;
   register: (data: RegisterInput) => Promise<{ success: boolean; error?: string; user?: User }>;
   sendPasswordReset: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -111,6 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         current.email?.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()
     );
   });
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
   const pendingGoogleRoleRef = React.useRef<UserRole | null>(null);
 
   const syncAllServicesForUser = (resolvedUser: User, adminFlag: boolean) => {
@@ -129,10 +131,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
+      let active = true;
+
+      apiRequest<{ user: User }>('/api/auth/me')
+        .then(res => {
+          if (!active || !res?.user) return;
+          const adminFlag =
+            Boolean(res.user.isAdmin) &&
+            res.user.email.trim().toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+          const normalizedUser = { ...res.user, isAdmin: adminFlag };
+          setIsAdmin(adminFlag);
+          storage.setCurrentUser(normalizedUser);
+          setUser(normalizedUser);
+          syncAllServicesForUser(normalizedUser, adminFlag);
+        })
+        .catch(() => {
+          // No active session cookie or expired session — stay logged out quietly
+        })
+        .finally(() => {
+          if (active) setAuthLoading(false);
+        });
+
       const unsubscribeMysqlStorage = storage.subscribe(() => {
-        const active = storage.getCurrentUser();
-        if (!active) return;
-        const latest = storage.getUsers().find(u => u.id === active.id);
+        const activeUser = storage.getCurrentUser();
+        if (!activeUser) return;
+        const latest = storage.getUsers().find(u => u.id === activeUser.id);
         if (latest) {
           setUser(prev => {
             if (!prev || prev.id !== latest.id) return prev;
@@ -143,6 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       return () => {
+        active = false;
         unsubscribeMysqlStorage();
       };
     }
@@ -154,6 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         stopAllServices();
         storage.setCurrentUser(null);
         setUser(null);
+        setAuthLoading(false);
         return;
       }
 
@@ -197,6 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storage.setCurrentUser(resolvedUser);
       setUser(resolvedUser);
       syncAllServicesForUser(resolvedUser, adminFlag);
+      setAuthLoading(false);
     });
 
     const unsubscribeStorage = storage.subscribe(() => {
@@ -478,6 +504,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         // ignore
       }
+    } else {
+      try {
+        await apiRequest<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+      } catch {
+        // ignore network errors during logout
+      }
     }
     setApiAuthToken(null);
     stopAllServices();
@@ -530,6 +562,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         emailVerified: Boolean(firebaseUser?.emailVerified ?? user?.emailVerified),
         firebaseUser,
         isAuthenticated: !!user,
+        authLoading,
         login,
         register,
         sendPasswordReset,

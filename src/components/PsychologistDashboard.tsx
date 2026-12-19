@@ -20,6 +20,12 @@ import {
   isProfessionalAcceptingPatients,
 } from '../types';
 import { AvailabilityManager } from './AvailabilityManager';
+import { AgendaPage } from './agenda/AgendaPage';
+import {
+  MyPatientsPage,
+  buildServedPatientsFromAppointments,
+} from './patients/MyPatientsPage';
+import { PatientDetailPage } from './patients/PatientDetailPage';
 import { MedicalRecordModal } from './MedicalRecordModal';
 import { PatientInviteModal } from './PatientInviteModal';
 import { ProfessionalPreviewModal } from './ProfessionalPreviewModal';
@@ -74,11 +80,16 @@ import {
   UserCheck,
   Eye,
   AlertCircle,
+  Home,
+  MapPin,
 } from 'lucide-react';
 
 interface PsychologistDashboardProps {
   onJoinRoom: (appointment: Appointment) => void;
   onViewPublicProfile?: () => void;
+  onNavigateTab?: (tab: string) => void;
+  selectedPatientDetailId?: string | null;
+  onOpenPatientDetail?: (patientId: string) => void;
   activeSubTab?: string;
   navNonce?: number;
 }
@@ -86,12 +97,15 @@ interface PsychologistDashboardProps {
 export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   onJoinRoom,
   onViewPublicProfile,
+  onNavigateTab,
+  selectedPatientDetailId = null,
+  onOpenPatientDetail,
   activeSubTab = 'agenda',
   navNonce = 0,
 }) => {
   const { user, updateProfile } = useAuth();
   const [currentTab, setCurrentTab] = useState<
-    'agenda' | 'availability' | 'records' | 'matching' | 'profile' | 'journey' | 'forms'
+    'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
   >((activeSubTab as any) || 'agenda');
   const [mobileNavLayout, setMobileNavLayout] = useState<'pills' | 'grid'>('grid');
   const [selectedProntuarioPatientId, setSelectedProntuarioPatientId] = useState<string | undefined>(undefined);
@@ -128,7 +142,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   }, [currentTab, scrollToTabSection]);
 
   const handleQuickNavSelect = (
-    tabId: 'agenda' | 'availability' | 'records' | 'matching' | 'profile' | 'journey' | 'forms'
+    tabId: 'agenda' | 'availability' | 'records' | 'matching' | 'patients' | 'patient-detail' | 'profile' | 'journey' | 'forms'
   ) => {
     if (tabId === 'records') setSelectedProntuarioPatientId(undefined);
     if (tabId === currentTab) {
@@ -139,6 +153,9 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
     }
     shouldScrollToSectionRef.current = true;
     setCurrentTab(tabId);
+    if (onNavigateTab) {
+      onNavigateTab(tabId);
+    }
   };
 
   // Unread forms count for real-time notification badge
@@ -171,7 +188,7 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   }, [user?.id]);
 
   React.useEffect(() => {
-    const validTabs = ['agenda', 'availability', 'records', 'matching', 'profile', 'journey', 'forms'];
+    const validTabs = ['agenda', 'availability', 'records', 'matching', 'patients', 'patient-detail', 'profile', 'journey', 'forms'];
     if (activeSubTab && validTabs.includes(activeSubTab)) {
       if (navNonce > 0) {
         if (activeSubTab === 'records') setSelectedProntuarioPatientId(undefined);
@@ -508,7 +525,11 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
   // KPIs
   const todayStr = getLocalDateYYYYMMDD();
   const todayApts = appointments.filter(a => a.date === todayStr && a.status === 'scheduled');
-  const uniquePatients = new Set(appointments.map(a => a.patientId)).size;
+  const servedPatients = React.useMemo(
+    () => buildServedPatientsFromAppointments(appointments, allPatients),
+    [appointments, allPatients]
+  );
+  const uniquePatients = servedPatients.length;
   const userSlots = user ? storage.getAvailabilitySlots(user.id) : [];
   const activeSlots = userSlots
     .filter(s => s.isActive)
@@ -997,14 +1018,32 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <button
+          type="button"
+          onClick={() => handleQuickNavSelect('patients')}
+          aria-label={`Ver Meus Pacientes (${uniquePatients})`}
+          className={`group text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border shadow-xs transition-all duration-150 cursor-pointer hover:-translate-y-0.5 hover:shadow-sm ${
+            currentTab === 'patients' || currentTab === 'patient-detail'
+              ? 'border-teal-600 dark:border-teal-500 ring-1 ring-teal-500/20'
+              : 'border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600'
+          }`}
+        >
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-medium">Pessoas Atendidas</span>
-            <Users className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <span className="text-xs font-medium group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors">
+              Pessoas Atendidas
+            </span>
+            <Users className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
           </div>
-          <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{uniquePatients}</span>
-          <span className="block text-[11px] text-slate-400 dark:text-slate-500 mt-1">Pacientes / assessorados cadastrados</span>
-        </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+              {uniquePatients}
+            </span>
+            <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-teal-700 dark:group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+          </div>
+          <span className="block text-[11px] text-slate-400 dark:text-slate-500 group-hover:text-teal-700/80 dark:group-hover:text-teal-400/80 mt-1 transition-colors">
+            Pacientes / assessorados cadastrados
+          </span>
+        </button>
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
@@ -1044,204 +1083,51 @@ export const PsychologistDashboard: React.FC<PsychologistDashboardProps> = ({
         className="scroll-mt-24"
       >
       {/* Tab 1: Agenda de Consultas */}
-      {currentTab === 'agenda' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 tracking-tight">
-                Agenda de Atendimentos
-              </h2>
-              <p className="text-xs text-slate-500">
-                Gerencie suas teleconsultas, acerte horários e acesse as salas virtuais seguras.
-              </p>
-            </div>
+      {currentTab === 'agenda' && <AgendaPage embedded />}
 
-            {/* Filter buttons */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs font-medium">
-              <button
-                onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 rounded-md transition-colors ${
-                  statusFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600'
-                }`}
-              >
-                Todas ({appointments.length})
-              </button>
-              <button
-                onClick={() => setStatusFilter('scheduled')}
-                className={`px-3 py-1.5 rounded-md transition-colors ${
-                  statusFilter === 'scheduled' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600'
-                }`}
-              >
-                Agendadas
-              </button>
-              <button
-                onClick={() => setStatusFilter('completed')}
-                className={`px-3 py-1.5 rounded-md transition-colors ${
-                  statusFilter === 'completed' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600'
-                }`}
-              >
-                Concluídas
-              </button>
-            </div>
-          </div>
+      {/* Meus Pacientes (acessado pelo card "Pessoas Atendidas") */}
+      {currentTab === 'patients' && (
+        <MyPatientsPage
+          patients={servedPatients}
+          onBack={() => handleQuickNavSelect('agenda')}
+          onViewDetails={patientId => {
+            if (onOpenPatientDetail) {
+              onOpenPatientDetail(patientId);
+            } else {
+              setCurrentTab('patient-detail');
+            }
+          }}
+          onOpenRecord={patientId => {
+            setSelectedProntuarioPatientId(patientId);
+            handleQuickNavSelect('records');
+          }}
+          onOpenJourney={patientId => {
+            setSelectedJourneyPatientId(patientId);
+            handleQuickNavSelect('journey');
+          }}
+          onGoToAgenda={() => handleQuickNavSelect('agenda')}
+          onGoToMatching={() => handleQuickNavSelect('matching')}
+        />
+      )}
 
-          {filteredAppointments.length === 0 ? (
-            <div className="py-16 text-center">
-              <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700">Nenhuma consulta encontrada neste filtro</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                Quando pessoas agendarem horários livres na sua grade semanal, as consultas aparecerão aqui.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredAppointments.map(apt => {
-                const isToday = apt.date === todayStr;
-                return (
-                  <div
-                    key={apt.id}
-                    className={`p-5 rounded-xl border transition-all ${
-                      isToday && apt.status === 'scheduled'
-                        ? 'bg-teal-50/40 dark:bg-teal-950/40 border-teal-300 dark:border-teal-800 shadow-xs'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                    }`}
-                  >
-                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-                      {/* Left: Patient info & DateTime */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="text-sm font-bold text-slate-900 dark:text-white">
-                            {apt.patientName}
-                          </span>
-                          <span className="text-xs text-slate-400 dark:text-slate-500">·</span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">{apt.patientEmail}</span>
-                          {apt.patientPhone && (
-                            <>
-                              <span className="text-xs text-slate-400 dark:text-slate-500">·</span>
-                              <span className="text-xs text-slate-500 dark:text-slate-400">{maskPhone(apt.patientPhone)}</span>
-                            </>
-                          )}
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                              apt.status === 'scheduled'
-                                ? 'bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300'
-                                : apt.status === 'completed'
-                                ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                            }`}
-                          >
-                            {apt.status === 'scheduled' ? 'Agendada' : apt.status === 'completed' ? 'Concluída' : 'Cancelada'}
-                          </span>
-                          {apt.isSocial && (
-                            <span className="text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md inline-flex items-center gap-1 shadow-2xs">
-                              <HeartHandshake className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>
-                                Atendimento Social{apt.socialRate !== undefined ? ` (R$ ${apt.socialRate})` : ''}
-                              </span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                          <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                            <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-                            {formatDateBR(apt.date)}
-                          </span>
-                          <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                            <Clock className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-                            {apt.time} às {apt.endTime}
-                          </span>
-                          {isToday && (
-                            <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider">
-                              (Hoje)
-                            </span>
-                          )}
-                        </div>
-
-                        {apt.notesFromPatient && (
-                          <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 max-w-2xl">
-                            <strong className="text-slate-700">Demanda informada:</strong> {apt.notesFromPatient}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Right: Actions */}
-                      <div className="flex items-center gap-2 flex-wrap self-end lg:self-center">
-                        {apt.status === 'scheduled' && (
-                          <button
-                            onClick={() => onJoinRoom(apt)}
-                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs transition-colors"
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            Entrar na Sala Virtual
-                          </button>
-                        )}
-
-                        {apt.meetingUrl && (
-                          <a
-                            href={apt.meetingUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                            Google Meet
-                          </a>
-                        )}
-
-                        <button
-                          onClick={() => {
-                            setSelectedProntuarioPatientId(apt.patientId);
-                            setCurrentTab('records');
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
-                          title="Abrir Prontuário Eletrônico Completo do Paciente"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-teal-700" />
-                          <span>Prontuário (PEP)</span>
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setSelectedJourneyPatientId(apt.patientId);
-                            setCurrentTab('journey');
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
-                          title="Visualizar a Jornada Clínica e Gráfico D3 do Paciente"
-                        >
-                          <Activity className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Jornada (D3)</span>
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setSelectedProntuarioPatientId(apt.patientId);
-                            setCurrentTab('forms');
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
-                          title="Enviar ou ver formulários e pesquisas clínicas deste paciente"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-teal-700" />
-                          <span>Formulários</span>
-                        </button>
-
-                        {apt.status === 'scheduled' && (
-                          <button
-                            onClick={() => handleUpdateStatus(apt.id, 'completed')}
-                            className="px-2.5 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-                            title="Marcar como Concluída"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {/* Detalhes do Paciente (/meus-pacientes/[id]) */}
+      {currentTab === 'patient-detail' && (
+        <PatientDetailPage
+          patientId={selectedPatientDetailId || ''}
+          currentUser={user}
+          appointments={appointments}
+          allPatients={allPatients}
+          onBack={() => handleQuickNavSelect('patients')}
+          onOpenRecord={patientId => {
+            setSelectedProntuarioPatientId(patientId);
+            handleQuickNavSelect('records');
+          }}
+          onOpenJourney={patientId => {
+            setSelectedJourneyPatientId(patientId);
+            handleQuickNavSelect('journey');
+          }}
+          onGoToAgenda={() => handleQuickNavSelect('agenda')}
+        />
       )}
 
       {/* Tab 2: Gestão de Disponibilidade */}

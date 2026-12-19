@@ -53,6 +53,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Home,
   Image as ImageIcon,
   Quote,
   UserCheck,
@@ -81,7 +82,7 @@ interface PublicProfessionalProfileProps {
 
 const GALLERY_CATEGORY_LABELS: Record<string, string> = {
   consultorio: 'Consultório',
-  teleconsulta: 'Teleatendimento',
+  teleconsulta: 'Atendimento',
   recepcao: 'Recepção',
   certificacao: 'Formação & Acervo',
   ambiente: 'Ambiente',
@@ -478,16 +479,15 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
       <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
     );
 
-  // Resolved online care tools
+  // Resolved digital follow-up tools
   const activeToolIds =
     professional.onlineTools && professional.onlineTools.length > 0
       ? professional.onlineTools
       : [
-          professional.defaultMeetingType === 'external' ? 'external_video' : 'native_webrtc',
           'clinical_forms',
           'mood_tracker',
           'encrypted_pep',
-          'session_chat',
+          'therapeutic_exercises',
         ];
   const activeStandardTools = ONLINE_CARE_TOOL_OPTIONS.filter(opt =>
     activeToolIds.includes(opt.id)
@@ -722,14 +722,16 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     Sigilo LGPD & Ética Profissional
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Video className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
-                    Teleconsulta Criptografada
-                  </span>
                   {(linkedUnit || hasCustomInPerson) && (
                     <span className="inline-flex items-center gap-1">
                       <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                      Atendimento Presencial
+                      Na Clínica do Profissional
+                    </span>
+                  )}
+                  {professional.offersHomeCare && (
+                    <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-400">
+                      <Home className="w-3.5 h-3.5" />
+                      Atendimento Home Care
                     </span>
                   )}
                 </div>
@@ -748,7 +750,7 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
                 { href: '#referencias', label: 'Referências' },
                 { href: '#depoimentos', label: `Depoimentos (${testimonials.length})` },
                 { href: '#presencial', label: 'Local Presencial' },
-                { href: '#ferramentas', label: 'Atendimento On-line' },
+                { href: '#ferramentas', label: 'Recursos Digitais' },
               ].map(link => (
                 <a
                   key={link.href}
@@ -1382,23 +1384,32 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
               </div>
             ) : (
               <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs flex items-start gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
-                  <Video className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  {professional.offersHomeCare ? <Home className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                    Local de Atendimento Presencial
+                    Modalidade de Atendimento
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Este profissional realiza atendimento exclusivamente na modalidade <strong>100% Teleatendimento On-line</strong> com cobertura nacional
-                    {professional.city ? ` (base em ${professional.city}${professional.state ? ` - ${professional.state}` : ''})` : ''}.
+                    {professional.offersHomeCare ? (
+                      <>
+                        Este profissional realiza atendimento presencial na modalidade <strong>Home Care</strong> (diretamente na casa do paciente)
+                        {professional.city ? ` em ${professional.city}${professional.state ? ` - ${professional.state}` : ''} e região` : ''}.
+                      </>
+                    ) : (
+                      <>
+                        Este profissional realiza atendimento presencial <strong>na clínica/consultório</strong>
+                        {professional.city ? ` em ${professional.city}${professional.state ? ` - ${professional.state}` : ''}` : ''}. Confirme o endereço diretamente após o agendamento.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
             )}
           </section>
 
-          {/* 6. FERRAMENTAS DE ATENDIMENTO ON-LINE */}
+          {/* 6. RECURSOS DIGITAIS DE ACOMPANHAMENTO */}
           <section
             id="ferramentas"
             className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-5 scroll-mt-24"
@@ -1406,10 +1417,10 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  Ferramentas de Atendimento On-line
+                  Recursos Digitais de Acompanhamento
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Recursos digitais integrados utilizados nas teleconsultas e acompanhamento entre sessões.
+                  Recursos digitais integrados utilizados no acompanhamento entre as sessões presenciais.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">

@@ -35,6 +35,7 @@ import {
   Award,
   Stethoscope,
   Dumbbell,
+  Home,
 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -78,6 +79,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   );
   const [customApproach, setCustomApproach] = useState('');
   const [hourlyRate, setHourlyRate] = useState<string>('180,00');
+  const [offersHomeCare, setOffersHomeCare] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -316,6 +318,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           updatedAt: new Date().toISOString(),
         },
         isAcceptingNewPatients: true,
+        offersHomeCare,
         hourlyRate: finalHourlyRate,
         sessionDuration: currentProfConfig.defaultDuration,
         defaultMeetingType: 'native',
@@ -803,6 +806,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       />
                     </div>
                   )}
+
+                  {/* Opção Home Care */}
+                  <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-teal-400 dark:hover:border-teal-600 transition-colors cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={offersHomeCare}
+                      onChange={e => setOffersHomeCare(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                        <Home className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                        <span>Home Care</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                        Ative esta opção se você realiza atendimentos na casa do paciente.
+                      </p>
+                    </div>
+                  </label>
                 </div>
 
                 {/* 1. Formações Acadêmicas */}

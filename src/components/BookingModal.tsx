@@ -11,6 +11,7 @@ import {
   isProfessionalAcceptingPatients,
 } from '../types';
 import { addLocalDaysYYYYMMDD } from '../utils/dateUtils';
+import { maskCEP, fetchAddressByCEP } from '../utils/maskUtils';
 import {
   X,
   Calendar,
@@ -23,6 +24,10 @@ import {
   Dumbbell,
   Building2,
   HeartHandshake,
+  Home,
+  MapPin,
+  Search,
+  Loader2,
 } from 'lucide-react';
 
 interface BookingModalProps {
@@ -69,8 +74,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   );
   const [selectedTime, setSelectedTime] = useState<string>(initialTime || '');
   const [patientNotes, setPatientNotes] = useState<string>('');
+  const [isHomeCare, setIsHomeCare] = useState<boolean>(false);
+  const [homeCareCep, setHomeCareCep] = useState<string>('');
+  const [homeCareStreet, setHomeCareStreet] = useState<string>('');
+  const [homeCareNumber, setHomeCareNumber] = useState<string>('');
+  const [homeCareComplement, setHomeCareComplement] = useState<string>('');
+  const [homeCareNeighborhood, setHomeCareNeighborhood] = useState<string>('');
+  const [homeCareCityState, setHomeCareCityState] = useState<string>('');
+  const [isFetchingCep, setIsFetchingCep] = useState<boolean>(false);
+  const [cepFeedback, setCepFeedback] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const supportsHomeCare = Boolean(psychologist.offersHomeCare);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -80,8 +96,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (initialTime) {
       setSelectedTime(initialTime);
     }
+    setIsHomeCare(false);
+    setCepFeedback('');
     setErrorMsg('');
-  }, [isOpen, initialDate, initialTime]);
+  }, [isOpen, initialDate, initialTime, psychologist.id]);
 
   if (!isOpen) return null;
 
@@ -106,6 +124,38 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const currentSelectedSlot = slots.find(s => s.startTime === selectedTime);
   const credential = psychologist.registrationNumber || psychologist.crp;
 
+  const handleCepLookup = async (rawCep?: string) => {
+    const cepValue = rawCep ?? homeCareCep;
+    const digits = cepValue.replace(/\D/g, '');
+    if (digits.length !== 8) {
+      setCepFeedback('Informe um CEP válido com 8 dígitos.');
+      return;
+    }
+    setIsFetchingCep(true);
+    setCepFeedback('');
+    const result = await fetchAddressByCEP(digits);
+    setIsFetchingCep(false);
+    if (!result) {
+      setCepFeedback('CEP não encontrado. Preencha o endereço manualmente.');
+      return;
+    }
+    if (result.street) setHomeCareStreet(result.street);
+    if (result.neighborhood) setHomeCareNeighborhood(result.neighborhood);
+    const cityUf = [result.city, result.state].filter(Boolean).join('/');
+    if (cityUf) setHomeCareCityState(cityUf);
+    if (result.complement && !homeCareComplement) setHomeCareComplement(result.complement);
+    setCepFeedback('Endereço preenchido automaticamente.');
+  };
+
+  const buildHomeCareAddress = (): string => {
+    const streetLine = [homeCareStreet.trim(), homeCareNumber.trim()].filter(Boolean).join(', ');
+    const detailsLine = [homeCareComplement.trim(), homeCareNeighborhood.trim()].filter(Boolean).join(' - ');
+    const parts = [streetLine, detailsLine, homeCareCityState.trim()].filter(Boolean);
+    const base = parts.join(' · ');
+    const cepTrimmed = homeCareCep.trim();
+    return cepTrimmed ? `${base} (CEP: ${cepTrimmed})` : base;
+  };
+
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -123,6 +173,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (!selectedTime) {
       setErrorMsg('Por favor, selecione um horário para o atendimento.');
       return;
+    }
+
+    const useHomeCare = supportsHomeCare && isHomeCare;
+    let homeCareAddress: string | undefined;
+
+    if (useHomeCare) {
+      if (!homeCareStreet.trim() || !homeCareNumber.trim()) {
+        setErrorMsg('Para atendimento Home Care, informe o endereço (rua/avenida) e o número.');
+        return;
+      }
+      homeCareAddress = buildHomeCareAddress();
+      if (homeCareAddress.length < 5 || homeCareAddress.length > 500) {
+        setErrorMsg('Informe um endereço completo válido para o atendimento Home Care.');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -148,11 +213,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         date: selectedDate,
         time: selectedTime,
         endTime,
-        meetingType: psychologist.defaultMeetingType || 'native',
-        meetingUrl: psychologist.externalMeetingUrl,
+        meetingType: 'native',
+        meetingUrl: undefined,
         notesFromPatient: patientNotes,
         isSocial: currentSelectedSlot?.isSocial || false,
         socialRate: currentSelectedSlot?.isSocial ? currentSelectedSlot.socialRate : undefined,
+        isHomeCare: useHomeCare,
+        homeCareAddress,
       });
 
       setIsSubmitting(false);
@@ -214,7 +281,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </>
                 )}
                 <span>·</span>
-                <span>{psychologist.city || 'Atendimento Online'}</span>
+                <span>{psychologist.city || 'Atendimento Presencial'}</span>
               </div>
               {psychologist.ministryOrChurch && (
                 <div className="text-[11px] text-teal-800 dark:text-teal-300 flex items-center gap-1 mt-0.5">
@@ -376,10 +443,194 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               )}
             </div>
 
-            {/* 3. Motivo ou Objetivo */}
+            {/* 3. Modalidade de Atendimento (Presencial: Clínica ou Home Care) */}
+            <div className="space-y-3">
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                3. Local / Modalidade do Atendimento
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsHomeCare(false)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    !isHomeCare
+                      ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/50 text-teal-950 dark:text-teal-100 ring-1 ring-teal-600'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-teal-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold">
+                    <Building2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                    <span>Na clínica do profissional</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                    {psychologist.inPersonLocation?.enabled && psychologist.inPersonLocation.placeName
+                      ? psychologist.inPersonLocation.placeName
+                      : psychologist.ministryOrChurch ||
+                        (psychologist.city
+                          ? `Atendimento presencial em ${psychologist.city}${psychologist.state ? `/${psychologist.state}` : ''}`
+                          : 'Atendimento presencial no consultório do profissional.')}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!supportsHomeCare}
+                  onClick={() => {
+                    if (supportsHomeCare) setIsHomeCare(true);
+                  }}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    !supportsHomeCare
+                      ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      : isHomeCare
+                      ? 'border-sky-600 bg-sky-50/80 dark:bg-sky-950/50 text-sky-950 dark:text-sky-100 ring-1 ring-sky-600 cursor-pointer'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-sky-400 cursor-pointer'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold">
+                    <Home
+                      className={`w-4 h-4 shrink-0 ${
+                        supportsHomeCare ? 'text-sky-600 dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    />
+                    <span>Home Care</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                    {supportsHomeCare
+                      ? 'Atendimento presencial na sua casa (endereço obrigatório abaixo).'
+                      : 'Não disponível para este profissional.'}
+                  </p>
+                </button>
+              </div>
+
+              {supportsHomeCare && isHomeCare && (
+                <div className="p-3.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/30 space-y-3">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-sky-900 dark:text-sky-200">
+                    <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                    <span>Endereço para Atendimento Home Care *</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        CEP (Opcional)
+                      </label>
+                      <div className="flex gap-1">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={homeCareCep}
+                          onChange={e => {
+                            const masked = maskCEP(e.target.value);
+                            setHomeCareCep(masked);
+                            setCepFeedback('');
+                          }}
+                          onBlur={() => {
+                            if (homeCareCep.replace(/\D/g, '').length === 8 && !homeCareStreet.trim()) {
+                              handleCepLookup(homeCareCep);
+                            }
+                          }}
+                          placeholder="00000-000"
+                          className="w-full min-w-0 px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleCepLookup()}
+                          disabled={isFetchingCep}
+                          title="Buscar CEP"
+                          aria-label="Buscar CEP"
+                          className="px-2.5 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 shrink-0 cursor-pointer"
+                        >
+                          {isFetchingCep ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Search className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Rua / Avenida *
+                      </label>
+                      <input
+                        type="text"
+                        required={isHomeCare}
+                        value={homeCareStreet}
+                        onChange={e => setHomeCareStreet(e.target.value)}
+                        placeholder="Ex: Rua das Flores"
+                        className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                  </div>
+
+                  {cepFeedback && (
+                    <p className="text-[11px] text-sky-800 dark:text-sky-300">{cepFeedback}</p>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Número *
+                      </label>
+                      <input
+                        type="text"
+                        required={isHomeCare}
+                        value={homeCareNumber}
+                        onChange={e => setHomeCareNumber(e.target.value)}
+                        placeholder="Ex: 123"
+                        className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Complemento / Apto / Ref.
+                      </label>
+                      <input
+                        type="text"
+                        value={homeCareComplement}
+                        onChange={e => setHomeCareComplement(e.target.value)}
+                        placeholder="Ex: Apto 45, Bloco B"
+                        className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Bairro
+                      </label>
+                      <input
+                        type="text"
+                        value={homeCareNeighborhood}
+                        onChange={e => setHomeCareNeighborhood(e.target.value)}
+                        placeholder="Ex: Centro"
+                        className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Cidade / UF
+                      </label>
+                      <input
+                        type="text"
+                        value={homeCareCityState}
+                        onChange={e => setHomeCareCityState(e.target.value)}
+                        placeholder="Ex: São Paulo/SP"
+                        className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Motivo ou Objetivo */}
             <div>
               <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1.5">
-                3. Queixa Principal, Região de Dor ou Objetivo (Opcional)
+                4. Queixa Principal, Região de Dor ou Objetivo (Opcional)
               </label>
               <textarea
                 rows={2}

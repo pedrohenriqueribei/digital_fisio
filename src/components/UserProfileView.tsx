@@ -66,7 +66,8 @@ import {
   ChevronRight,
   Loader2,
   Search,
-  Activity
+  Activity,
+  Home
 } from 'lucide-react';
 import { ClinicUnitModule } from './clinicUnit/ClinicUnitModule';
 import { CameraCaptureModal } from './CameraCaptureModal';
@@ -298,10 +299,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       }
     }
   };
-  const [defaultMeetingType, setDefaultMeetingType] = useState<'native' | 'external'>(
-    user.defaultMeetingType || 'native'
-  );
-  const [externalMeetingUrl, setExternalMeetingUrl] = useState(user.externalMeetingUrl || '');
 
   // Formations & Specializations for professionals
   const [formations, setFormations] = useState<string[]>(user.formations || []);
@@ -385,12 +382,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   const [onlineTools, setOnlineTools] = useState<string[]>(() => {
     if (user.onlineTools && user.onlineTools.length > 0) {
-      return user.onlineTools;
+      return user.onlineTools.filter(
+        t => t !== 'native_webrtc' && t !== 'external_video' && t !== 'session_chat'
+      );
     }
-    const base = ['clinical_forms', 'mood_tracker', 'encrypted_pep', 'session_chat'];
-    return user.defaultMeetingType === 'external'
-      ? ['external_video', ...base]
-      : ['native_webrtc', ...base];
+    return ['clinical_forms', 'mood_tracker', 'encrypted_pep', 'therapeutic_exercises'];
   });
   const [customOnlineTools, setCustomOnlineTools] = useState<string[]>(
     user.customOnlineTools || []
@@ -411,6 +407,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     arrivalInstructions: user.inPersonLocation?.arrivalInstructions || '',
     coordinates: user.inPersonLocation?.coordinates,
   }));
+  const [offersHomeCare, setOffersHomeCare] = useState<boolean>(user.offersHomeCare ?? false);
   const [isFetchingCep, setIsFetchingCep] = useState(false);
   const [cepFeedback, setCepFeedback] = useState<string | null>(null);
 
@@ -731,8 +728,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       updatedData.formations = formations;
       updatedData.specializations = specializations;
       updatedData.clinicalTags = clinicalTags;
-      updatedData.defaultMeetingType = defaultMeetingType;
-      updatedData.externalMeetingUrl = externalMeetingUrl.trim();
       updatedData.galleryPhotos = normalizeGalleryList(galleryPhotos);
       updatedData.professionalReferences = professionalReferences;
       updatedData.onlineTools = onlineTools;
@@ -750,6 +745,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         accessibilityNotes: inPersonLocation.accessibilityNotes?.trim() || undefined,
         arrivalInstructions: inPersonLocation.arrivalInstructions?.trim() || undefined,
       };
+      updatedData.offersHomeCare = offersHomeCare;
 
       const currentAccepting = isProfessionalAcceptingPatients(user);
       updatedData.isAcceptingNewPatients = currentAccepting;
@@ -1455,10 +1451,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <Briefcase className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                    Configuração de Atuação Profissional & Teleconsulta
+                    Configuração de Atuação Profissional
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Defina suas credenciais, honorários, modalidade de videochamada e apresentação clínica.
+                    Defina suas credenciais, honorários, atendimento Home Care e apresentação clínica.
                   </p>
                 </div>
 
@@ -1543,64 +1539,30 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   </div>
                 </div>
 
-                {/* Teleconsulta Preference */}
-                <div className="p-4 bg-teal-50/60 dark:bg-teal-950/40 rounded-2xl border border-teal-200/80 dark:border-teal-800 space-y-3">
-                  <h4 className="text-xs font-bold text-teal-950 dark:text-teal-200 flex items-center gap-1.5">
-                    <Video className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    Plataforma de Videochamada para Teleconsultas
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setDefaultMeetingType('native')}
-                      className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                        defaultMeetingType === 'native'
-                          ? 'border-teal-600 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 ring-2 ring-teal-500/30 font-semibold'
-                          : 'border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <div className="font-bold flex items-center justify-between">
-                        <span>🔒 Sala Virtual Nativa Digital Fisio</span>
-                        {defaultMeetingType === 'native' && <Check className="w-4 h-4 text-teal-600" />}
+                {/* Home Care Toggle */}
+                <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <Home className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        Home Care (atendimento na casa do paciente)
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        Criptografia WebRTC em tempo real integrada ao prontuário eletrônico na mesma tela.
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Quando ativado, o paciente poderá escolher atendimento domiciliar e informar o endereço no agendamento.
                       </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDefaultMeetingType('external')}
-                      className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                        defaultMeetingType === 'external'
-                          ? 'border-teal-600 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 ring-2 ring-teal-500/30 font-semibold'
-                          : 'border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <div className="font-bold flex items-center justify-between">
-                        <span>🌐 Link Externo (Google Meet / Zoom)</span>
-                        {defaultMeetingType === 'external' && <Check className="w-4 h-4 text-teal-600" />}
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        Utilize sua própria sala permanente do Google Meet ou serviço de sua preferência.
-                      </p>
-                    </button>
-                  </div>
-
-                  {defaultMeetingType === 'external' && (
-                    <div className="pt-2">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        URL da Sala Externa (Google Meet / Zoom)
-                      </label>
-                      <input
-                        type="url"
-                        value={externalMeetingUrl}
-                        onChange={e => setExternalMeetingUrl(e.target.value)}
-                        placeholder="https://meet.google.com/sua-sala"
-                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
-                      />
                     </div>
-                  )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOffersHomeCare(prev => !prev)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 cursor-pointer ${
+                      offersHomeCare
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600'
+                    }`}
+                  >
+                    {offersHomeCare ? 'Ativo' : 'Inativo'}
+                  </button>
                 </div>
 
                 {/* Biografia */}
@@ -1990,7 +1952,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <ImageIcon className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                    <span>Galeria do Espaço & Teleatendimento (até 9 fotos)</span>
+                    <span>Galeria do Espaço & Atendimentos (até 9 fotos)</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Exibida em grade editorial 3×3 na sua página pública global. Slots vazios são completados automaticamente com fotos do consultório modelo ou unidade clínica.
@@ -2122,7 +2084,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           className="w-full px-2.5 py-1.5 text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
                         >
                           <option value="consultorio">Consultório</option>
-                          <option value="teleconsulta">Teleatendimento</option>
+                          <option value="teleconsulta">Home Care / Atendimento</option>
                           <option value="recepcao">Recepção</option>
                           <option value="ambiente">Ambiente</option>
                           <option value="certificacao">Formação & Acervo</option>
@@ -2170,7 +2132,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   className="sm:col-span-2 px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200"
                 >
                   <option value="consultorio">Consultório</option>
-                  <option value="teleconsulta">Teleconsulta</option>
+                  <option value="teleconsulta">Home Care / Atendimento</option>
                   <option value="recepcao">Recepção</option>
                   <option value="ambiente">Ambiente</option>
                   <option value="certificacao">Acervo</option>
@@ -2522,15 +2484,15 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               </div>
             </div>
 
-            {/* 4. Ferramentas de Atendimento On-line */}
+            {/* 4. Recursos Digitais de Acompanhamento */}
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-5 shadow-xs">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Video className="w-5 h-5 text-teal-700 dark:text-teal-400" />
-                  <span>Ferramentas de Atendimento On-line</span>
+                  <Activity className="w-5 h-5 text-teal-700 dark:text-teal-400" />
+                  <span>Recursos Digitais de Acompanhamento</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Selecione os recursos digitais integrados que você oferece aos pacientes em teleconsulta.
+                  Selecione os recursos digitais integrados que você utiliza para acompanhar pacientes entre as sessões presenciais.
                 </p>
               </div>
 
@@ -2643,7 +2605,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     Oferecer endereço presencial dedicado no perfil público
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Desative se atender exclusivamente por teleconsulta on-line (sem unidade física).
+                    Desative caso atenda exclusivamente via Home Care (sem consultório físico).
                   </div>
                 </div>
                 <button
@@ -2658,6 +2620,31 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   }`}
                 >
                   {inPersonLocation.enabled ? 'Ativo' : 'Inativo'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div className="flex items-start gap-2.5 pr-3">
+                  <Home className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                      Home Care (atendimento na casa do paciente)
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Quando ativado, o paciente poderá escolher atendimento domiciliar e informar o endereço no agendamento.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOffersHomeCare(prev => !prev)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shrink-0 cursor-pointer ${
+                    offersHomeCare
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {offersHomeCare ? 'Ativo' : 'Inativo'}
                 </button>
               </div>
 

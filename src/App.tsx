@@ -42,12 +42,17 @@ const LoginPage = lazy(() =>
 const AdminConsole = lazy(() =>
   import('./components/AdminConsole').then(m => ({ default: m.AdminConsole }))
 );
+const AgendaPage = lazy(() =>
+  import('./components/agenda/AgendaPage').then(m => ({ default: m.AgendaPage }))
+);
 
 const PENDING_REDIRECT_STORAGE_KEY = 'digitalfisio_pending_redirect';
 
 const PROF_TABS = new Set([
   'agenda',
   'matching',
+  'patients',
+  'patient-detail',
   'availability',
   'records',
   'forms',
@@ -69,10 +74,20 @@ const PATIENT_TABS = new Set([
   'contact',
 ]);
 
-const PUBLIC_TABS = new Set(['home', 'catalog', 'contact', 'public-profile', 'login', 'admin']);
+const PUBLIC_TABS = new Set(['home', 'catalog', 'agenda', 'contact', 'public-profile', 'login', 'admin']);
 
 const extractProfessionalIdFromPath = (pathname: string): string | null => {
   const match = pathname.match(/^\/profissional\/([^/?#]+)/i);
+  if (!match || !match[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+};
+
+const extractPatientIdFromPath = (pathname: string): string | null => {
+  const match = pathname.match(/^\/(?:meus-pacientes|pacientes)\/([^/?#]+)/i);
   if (!match || !match[1]) return null;
   try {
     return decodeURIComponent(match[1]);
@@ -151,6 +166,9 @@ const resolveTabFromPathname = (
   if (extractProfessionalIdFromPath(pathname)) {
     return resolveTabForAuthState('public-profile', currentUser);
   }
+  if (extractPatientIdFromPath(pathname)) {
+    return resolveTabForAuthState('patient-detail', currentUser);
+  }
 
   const clean = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   let mapped = 'home';
@@ -185,6 +203,11 @@ const resolveTabFromPathname = (
     case '/pacientes-sugeridos':
     case '/matching':
       mapped = 'matching';
+      break;
+    case '/meus-pacientes':
+    case '/pacientes':
+    case '/patients':
+      mapped = 'patients';
       break;
     case '/disponibilidade':
     case '/availability':
@@ -242,12 +265,18 @@ const resolveTabFromPathname = (
 const getPathForTab = (
   tab: string,
   currentUser: User | null,
-  publicProfileId?: string | null
+  publicProfileId?: string | null,
+  patientDetailId?: string | null
 ): string => {
   if (tab === 'public-profile') {
     return publicProfileId
       ? `/profissional/${encodeURIComponent(publicProfileId)}`
       : '/especialistas';
+  }
+  if (tab === 'patient-detail') {
+    return patientDetailId
+      ? `/meus-pacientes/${encodeURIComponent(patientDetailId)}`
+      : '/meus-pacientes';
   }
   if (tab === 'login') {
     return '/login';
@@ -258,7 +287,7 @@ const getPathForTab = (
 
   if (currentUser) {
     const prof = isProfessionalRole(currentUser.role);
-    if ((prof && tab === 'agenda') || (!prof && tab === 'catalog')) {
+    if (!prof && tab === 'catalog') {
       return '/painel';
     }
   }
@@ -269,9 +298,11 @@ const getPathForTab = (
     case 'catalog':
       return '/especialistas';
     case 'agenda':
-      return '/painel';
+      return '/agenda';
     case 'matching':
       return '/pacientes-sugeridos';
+    case 'patients':
+      return '/meus-pacientes';
     case 'availability':
       return '/disponibilidade';
     case 'records':
@@ -300,14 +331,18 @@ const getPathForTab = (
 };
 
 const MainApp: React.FC = () => {
-  const { user, role, isAdmin, emailVerified, resendVerificationEmail, refreshEmailVerification } = useAuth();
+  const { user, role, isAdmin, authLoading, emailVerified, resendVerificationEmail, refreshEmailVerification } = useAuth();
   const isProf = isProfessionalRole(role);
+  const didRestoreRouteRef = React.useRef(false);
   const [verifyBannerMsg, setVerifyBannerMsg] = useState<string | null>(null);
   const [verifyBannerLoading, setVerifyBannerLoading] = useState(false);
 
   // Tab state: redirects to dashboard panel when logged in, or 'home' when logged out
   const [publicProfileId, setPublicProfileId] = useState<string | null>(() =>
     extractProfessionalIdFromPath(window.location.pathname)
+  );
+  const [selectedPatientDetailId, setSelectedPatientDetailId] = useState<string | null>(() =>
+    extractPatientIdFromPath(window.location.pathname)
   );
   const [pendingAuthRedirect, setPendingAuthRedirect] = useState<AuthRedirectContext | null>(() =>
     readAuthRedirectFromLocationOrStorage()
@@ -424,6 +459,23 @@ const MainApp: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navigateToPatientDetail = (patientId: string) => {
+    const cleanId = patientId.trim();
+    if (!cleanId) return;
+    const targetPath = `/meus-pacientes/${encodeURIComponent(cleanId)}`;
+    setSelectedPatientDetailId(cleanId);
+    if (window.location.pathname !== targetPath || window.location.search) {
+      window.history.pushState(
+        { tab: 'patient-detail', patientId: cleanId },
+        '',
+        targetPath
+      );
+    }
+    setActiveTab('patient-detail');
+    setNavNonce(n => n + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateToLogin = (
     redirectCtx?: AuthRedirectContext | null,
     mode: 'login' | 'register' = 'login',
@@ -493,6 +545,26 @@ const MainApp: React.FC = () => {
 
   // Enforce route guards & redirect logged-in users from '/' or '/login' cleanly
   React.useEffect(() => {
+    if (authLoading) return;
+
+    if (!didRestoreRouteRef.current) {
+      didRestoreRouteRef.current = true;
+      const initialTab = resolveTabFromPathname(window.location.pathname, user);
+      if (initialTab !== activeTab) {
+        setActiveTab(initialTab);
+      }
+      const initialPath = getPathForTab(initialTab, user, publicProfileId, selectedPatientDetailId);
+      if (window.location.pathname !== initialPath) {
+        const keepSearch = initialTab === 'login' ? window.location.search : '';
+        window.history.replaceState(
+          { tab: initialTab, professionalId: publicProfileId, patientId: selectedPatientDetailId },
+          '',
+          `${initialPath}${keepSearch}${window.location.hash}`
+        );
+      }
+      return;
+    }
+
     if (user && activeTab === 'login') {
       const pending = pendingAuthRedirect || readAuthRedirectFromLocationOrStorage();
       if (pending?.returnTo) {
@@ -505,33 +577,35 @@ const MainApp: React.FC = () => {
     if (resolvedTab !== activeTab) {
       setActiveTab(resolvedTab);
     }
-    const targetPath = getPathForTab(resolvedTab, user, publicProfileId);
+    const targetPath = getPathForTab(resolvedTab, user, publicProfileId, selectedPatientDetailId);
     if (window.location.pathname !== targetPath) {
       const keepSearch = resolvedTab === 'login' ? window.location.search : '';
       window.history.replaceState(
-        { tab: resolvedTab, professionalId: publicProfileId },
+        { tab: resolvedTab, professionalId: publicProfileId, patientId: selectedPatientDetailId },
         '',
         `${targetPath}${keepSearch}${window.location.hash}`
       );
     }
-  }, [user, activeTab, publicProfileId, isAdmin]);
+  }, [authLoading, user, activeTab, publicProfileId, selectedPatientDetailId, isAdmin]);
 
   // Sync browser Back/Forward navigation
   React.useEffect(() => {
     const handlePopState = () => {
       const nextProfId = extractProfessionalIdFromPath(window.location.pathname);
+      const nextPatientId = extractPatientIdFromPath(window.location.pathname);
       setPublicProfileId(nextProfId);
+      setSelectedPatientDetailId(nextPatientId);
       if (window.location.pathname.toLowerCase().startsWith('/login')) {
         setPendingAuthRedirect(readAuthRedirectFromLocationOrStorage());
       }
       const nextTab = resolveTabFromPathname(window.location.pathname, user);
       setActiveTab(nextTab);
       setNavNonce(n => n + 1);
-      const targetPath = getPathForTab(nextTab, user, nextProfId);
+      const targetPath = getPathForTab(nextTab, user, nextProfId, nextPatientId);
       if (window.location.pathname !== targetPath) {
         const keepSearch = nextTab === 'login' ? window.location.search : '';
         window.history.replaceState(
-          { tab: nextTab, professionalId: nextProfId },
+          { tab: nextTab, professionalId: nextProfId, patientId: nextPatientId },
           '',
           `${targetPath}${keepSearch}${window.location.hash}`
         );
@@ -550,10 +624,10 @@ const MainApp: React.FC = () => {
     }
     const effectiveUser = overrideUser !== undefined ? overrideUser : user;
     const resolvedTab = resolveTabForAuthState(tab, effectiveUser);
-    const targetPath = getPathForTab(resolvedTab, effectiveUser, publicProfileId);
+    const targetPath = getPathForTab(resolvedTab, effectiveUser, publicProfileId, selectedPatientDetailId);
     if (window.location.pathname !== targetPath || window.location.search) {
       window.history.pushState(
-        { tab: resolvedTab, professionalId: publicProfileId },
+        { tab: resolvedTab, professionalId: publicProfileId, patientId: selectedPatientDetailId },
         '',
         `${targetPath}${window.location.hash}`
       );
@@ -593,6 +667,18 @@ const MainApp: React.FC = () => {
     }
     handleNavigateTab(targetTab);
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400">
+        <BrandLogo size="md" animated={false} />
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-teal-600" />
+          <span>Restaurando sua sessão...</span>
+        </div>
+      </div>
+    );
+  }
 
   // If in an active video consultation
   if (activeRoomAppointment) {
@@ -775,6 +861,9 @@ const MainApp: React.FC = () => {
               <PsychologistDashboard
                 onJoinRoom={apt => setActiveRoomAppointment(apt)}
                 onViewPublicProfile={() => navigateToProfessionalProfile(user.id)}
+                onNavigateTab={tab => handleNavigateTab(tab)}
+                selectedPatientDetailId={selectedPatientDetailId}
+                onOpenPatientDetail={patientId => navigateToPatientDetail(patientId)}
                 activeSubTab={activeTab === 'home' ? 'agenda' : activeTab}
                 navNonce={navNonce}
               />
@@ -789,7 +878,9 @@ const MainApp: React.FC = () => {
             )
           ) : (
             <>
-              {activeTab === 'catalog' ? (
+              {activeTab === 'agenda' ? (
+                <AgendaPage />
+              ) : activeTab === 'catalog' ? (
                 <PatientDashboard
                   onJoinRoom={apt => setActiveRoomAppointment(apt)}
                   onOpenAuth={handleOpenLogin}

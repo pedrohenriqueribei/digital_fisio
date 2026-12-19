@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
   online_tools_json JSON NULL,
   custom_online_tools_json JSON NULL,
   in_person_location_json JSON NULL,
+  offers_home_care TINYINT(1) NOT NULL DEFAULT 0,
   verification_status ENUM('none', 'pending', 'approved', 'rejected') NOT NULL DEFAULT 'none',
   verified_at VARCHAR(40) NULL,
   verified_by VARCHAR(128) NULL,
@@ -77,6 +78,7 @@ CREATE TABLE IF NOT EXISTS public_professionals (
   online_tools_json JSON NULL,
   custom_online_tools_json JSON NULL,
   in_person_location_json JSON NULL,
+  offers_home_care TINYINT(1) NOT NULL DEFAULT 0,
   is_accepting_new_patients TINYINT(1) NOT NULL DEFAULT 1,
   clinic_unit_id VARCHAR(128) NULL,
   verification_status ENUM('none', 'pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
@@ -185,6 +187,8 @@ CREATE TABLE IF NOT EXISTS appointments (
   notes_from_patient TEXT NULL,
   is_social TINYINT(1) NOT NULL DEFAULT 0,
   social_rate DECIMAL(10, 2) NULL,
+  is_home_care TINYINT(1) NOT NULL DEFAULT 0,
+  home_care_address TEXT NULL,
   price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_active_slot_key (active_slot_key),
@@ -424,3 +428,15 @@ CREATE TABLE IF NOT EXISTS call_sessions (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_call_apt FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token_hash CHAR(64) PRIMARY KEY,
+  user_id VARCHAR(128) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_sessions_user (user_id),
+  INDEX idx_user_sessions_expires (expires_at),
+  CONSTRAINT fk_user_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

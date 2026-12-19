@@ -13,12 +13,16 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   if (options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'DigitalFisio');
+  }
   if (memoryAuthToken && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${memoryAuthToken}`);
   }
 
   const response = await fetch(path, {
     ...options,
+    credentials: 'same-origin',
     headers,
   });
 

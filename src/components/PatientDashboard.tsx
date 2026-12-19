@@ -40,6 +40,9 @@ import {
   Sparkles,
   Edit3,
   Smile,
+  Home,
+  MapPin,
+  Building2,
 } from 'lucide-react';
 
 interface PatientDashboardProps {
@@ -617,7 +620,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                 Minhas Sessões e Avaliações Agendadas
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Acesse suas teleconsultas online e visualize o histórico de atendimentos de reabilitação, nutrição e movimento.
+                Acompanhe suas sessões presenciais na clínica ou em Home Care e visualize seu histórico de reabilitação, nutrição e movimento.
               </p>
             </div>
           </div>
@@ -754,6 +757,17 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                                 </span>
                               </span>
                             )}
+                            {apt.isHomeCare ? (
+                              <span className="text-[10px] font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded inline-flex items-center gap-1 shadow-2xs">
+                                <Home className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                                <span>Home Care</span>
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded inline-flex items-center gap-1">
+                                <Building2 className="w-3 h-3 text-teal-700 dark:text-teal-400" />
+                                <span>Na clínica</span>
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300 mt-1 tabular-nums">
@@ -767,6 +781,15 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                             </span>
                           </div>
 
+                          {apt.isHomeCare && apt.homeCareAddress && (
+                            <div className="flex items-start gap-1.5 text-xs text-sky-900 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/40 p-2 rounded-lg border border-sky-200 dark:border-sky-800 mt-2">
+                              <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                              <span>
+                                <strong>Endereço Home Care:</strong> {apt.homeCareAddress}
+                              </span>
+                            </div>
+                          )}
+
                           {apt.notesFromPatient && (
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
                               Sua demanda inicial: "{apt.notesFromPatient}"
@@ -775,29 +798,27 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
                         </div>
                       </div>
 
-                      {/* Action buttons */}
+                      {/* Modality indicator */}
                       <div className="flex items-center gap-2 flex-wrap self-end sm:self-center">
-                        {apt.status === 'scheduled' && (
-                          <button
-                            onClick={() => onJoinRoom(apt)}
-                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg shadow-xs transition-colors"
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            Entrar no Teleatendimento
-                          </button>
-                        )}
-
-                        {apt.meetingUrl && (
-                          <a
-                            href={apt.meetingUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                            Google Meet
-                          </a>
-                        )}
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border ${
+                            apt.isHomeCare
+                              ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          {apt.isHomeCare ? (
+                            <>
+                              <Home className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                              Atendimento em Domicílio
+                            </>
+                          ) : (
+                            <>
+                              <Building2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                              Na clínica do profissional
+                            </>
+                          )}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -873,7 +894,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Teleatendimentos e sessões de reabilitação não substituem pronto-atendimento hospitalar em situações de trauma agudo, dor torácica, perda súbita de força ou risco imediato.
+              Atendimentos presenciais, Home Care e sessões de reabilitação não substituem pronto-atendimento hospitalar em situações de trauma agudo, dor torácica, perda súbita de força ou risco imediato.
             </p>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 space-y-1.5">
               <div className="font-bold flex items-center justify-between">

@@ -157,8 +157,8 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
         {
           id: 'panel-agenda',
           title: 'Minha Agenda de Atendimentos',
-          description: 'Teleconsultas agendadas, horários de hoje e salas virtuais de vídeo.',
-          keywords: ['agenda', 'consultas', 'teleconsulta', 'sessões', 'vídeo', 'atendimentos', 'hoje'],
+          description: 'Consultas presenciais na clínica e atendimentos Home Care agendados.',
+          keywords: ['agenda', 'consultas', 'home care', 'presencial', 'clínica', 'sessões', 'atendimentos', 'hoje'],
           badge: 'Painel',
           icon: Calendar,
           action: { type: 'tab', tab: 'agenda' },

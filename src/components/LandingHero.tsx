@@ -112,7 +112,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </span>
               <span className="flex items-center gap-1.5 font-medium">
                 <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                Teleatendimento & Presencial
+                Na Clínica & Home Care
               </span>
             </div>
           </div>
@@ -121,7 +121,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="lg:col-span-5 relative min-h-[320px] lg:min-h-full rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-xs">
             <img
               src={heroClinicImg}
-              alt="Estúdio clínico integrado para fisioterapia, avaliação física e teleatendimento"
+              alt="Estúdio clínico integrado para fisioterapia, avaliação física e atendimento presencial"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
