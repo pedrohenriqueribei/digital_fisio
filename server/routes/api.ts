@@ -298,6 +298,10 @@ function mapUserRow(row: RowDataPacket) {
     customOnlineTools: parseJsonCol(row.custom_online_tools_json, undefined),
     inPersonLocation: parseJsonCol(row.in_person_location_json, undefined),
     offersHomeCare: Boolean(row.offers_home_care),
+    minAdvanceHours:
+      row.min_advance_hours !== null && row.min_advance_hours !== undefined
+        ? Number(row.min_advance_hours)
+        : 24,
     accountStatus: row.account_status === 'suspended' ? 'suspended' : 'active',
     subscriptionPlanId: row.subscription_plan_id || undefined,
     subscriptionStatus: row.subscription_status || 'active',
@@ -428,6 +432,10 @@ function mapPublicProfessionalRow(row: RowDataPacket) {
     customOnlineTools: parseJsonCol(row.custom_online_tools_json, undefined),
     inPersonLocation: parseJsonCol(row.in_person_location_json, undefined),
     offersHomeCare: Boolean(row.offers_home_care),
+    minAdvanceHours:
+      row.min_advance_hours !== null && row.min_advance_hours !== undefined
+        ? Number(row.min_advance_hours)
+        : 24,
     verifiedAt: row.verified_at || undefined,
     joinedAt: toIsoString(row.joined_at),
   };
@@ -627,9 +635,9 @@ async function syncPublicProfessionalAndMatchingTx(
         approaches_json, formations_json, specializations_json, clinical_tags_json,
         avatar, city, state, default_meeting_type, external_meeting_url,
         professional_profile_json, gallery_photos_json, professional_references_json,
-        online_tools_json, custom_online_tools_json, in_person_location_json, offers_home_care,
+        online_tools_json, custom_online_tools_json, in_person_location_json, offers_home_care, min_advance_hours,
         is_accepting_new_patients, clinic_unit_id, verification_status, verified_at, joined_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
         name = VALUES(name),
         role = VALUES(role),
@@ -657,6 +665,7 @@ async function syncPublicProfessionalAndMatchingTx(
         custom_online_tools_json = VALUES(custom_online_tools_json),
         in_person_location_json = VALUES(in_person_location_json),
         offers_home_care = VALUES(offers_home_care),
+        min_advance_hours = VALUES(min_advance_hours),
         is_accepting_new_patients = VALUES(is_accepting_new_patients),
         clinic_unit_id = VALUES(clinic_unit_id),
         verification_status = VALUES(verification_status),
@@ -689,6 +698,9 @@ async function syncPublicProfessionalAndMatchingTx(
         jsonOrNull(user.customOnlineTools),
         jsonOrNull(user.inPersonLocation),
         user.offersHomeCare ? 1 : 0,
+        typeof user.minAdvanceHours === 'number' && Number.isFinite(user.minAdvanceHours) && user.minAdvanceHours >= 0
+          ? Math.min(720, Math.floor(user.minAdvanceHours))
+          : 24,
         user.isAcceptingNewPatients === false ? 0 : 1,
         user.clinicUnitId ?? null,
         user.verificationStatus || 'approved',
@@ -974,6 +986,11 @@ export function registerApiRoutes(app: Express): void {
             ? platformSettings.defaultSessionDuration
             : null;
 
+        const minAdvanceHours =
+          b.minAdvanceHours !== undefined && b.minAdvanceHours !== null && Number.isFinite(Number(b.minAdvanceHours)) && Number(b.minAdvanceHours) >= 0
+            ? Math.min(720, Math.floor(Number(b.minAdvanceHours)))
+            : 24;
+
         await conn.execute(
           `INSERT INTO users (
             id, name, email, password_hash, role, requested_role, is_admin, email_verified,
@@ -983,9 +1000,9 @@ export function registerApiRoutes(app: Express): void {
             avatar, city, state, phone, default_meeting_type, external_meeting_url,
             patient_profile_json, professional_profile_json, gallery_photos_json,
             professional_references_json, online_tools_json, custom_online_tools_json,
-            in_person_location_json, offers_home_care, verification_status, verified_at,
+            in_person_location_json, offers_home_care, min_advance_hours, verification_status, verified_at,
             is_accepting_new_patients, clinic_unit_id, account_status, joined_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,
           [
             uid,
             name,
@@ -1020,6 +1037,7 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(b.customOnlineTools),
             jsonOrNull(b.inPersonLocation),
             requestedProf && b.offersHomeCare === true ? 1 : 0,
+            minAdvanceHours,
             verificationStatus,
             requestedProf && !requireApproval ? nowIso : null,
             b.isAcceptingNewPatients === false ? 0 : 1,
@@ -1316,7 +1334,7 @@ export function registerApiRoutes(app: Express): void {
             avatar = ?, city = ?, state = ?, phone = ?, default_meeting_type = ?, external_meeting_url = ?,
             patient_profile_json = ?, professional_profile_json = ?, gallery_photos_json = ?,
             professional_references_json = ?, online_tools_json = ?, custom_online_tools_json = ?,
-            in_person_location_json = ?, offers_home_care = ?, is_accepting_new_patients = ?, clinic_unit_id = ?
+            in_person_location_json = ?, offers_home_care = ?, min_advance_hours = ?, is_accepting_new_patients = ?, clinic_unit_id = ?
            WHERE id = ?`,
           [
             String(merged.name || current.name).trim(),
@@ -1352,6 +1370,9 @@ export function registerApiRoutes(app: Express): void {
             jsonOrNull(merged.customOnlineTools),
             jsonOrNull(merged.inPersonLocation),
             merged.offersHomeCare === true ? 1 : 0,
+            merged.minAdvanceHours !== undefined && merged.minAdvanceHours !== null && Number.isFinite(Number(merged.minAdvanceHours)) && Number(merged.minAdvanceHours) >= 0
+              ? Math.min(720, Math.floor(Number(merged.minAdvanceHours)))
+              : 24,
             merged.isAcceptingNewPatients === false ? 0 : 1,
             merged.clinicUnitId ?? null,
             targetId,
@@ -2294,13 +2315,48 @@ export function registerApiRoutes(app: Express): void {
       }
 
       const result = await withMysqlTransaction(async (conn) => {
-        if (isHomeCare) {
-          const [profRows] = await conn.execute<RowDataPacket[]>(
-            'SELECT offers_home_care FROM users WHERE id = ? LIMIT 1',
-            [psychologistId]
+        const [profRows] = await conn.execute<RowDataPacket[]>(
+          'SELECT offers_home_care, min_advance_hours FROM users WHERE id = ? LIMIT 1',
+          [psychologistId]
+        );
+        if (profRows.length === 0) {
+          return { professionalNotFound: true as const };
+        }
+        if (isHomeCare && !Boolean(profRows[0].offers_home_care)) {
+          return { homeCareUnavailable: true as const };
+        }
+
+        const minAdvanceHours =
+          profRows[0].min_advance_hours !== null &&
+          profRows[0].min_advance_hours !== undefined &&
+          Number.isFinite(Number(profRows[0].min_advance_hours)) &&
+          Number(profRows[0].min_advance_hours) >= 0
+            ? Math.min(720, Math.floor(Number(profRows[0].min_advance_hours)))
+            : 24;
+
+        const [yr, mo, dy] = dateStr.split('-').map(Number);
+        const [hr, mn] = startTime.split(':').map(Number);
+        if (
+          Number.isFinite(yr) &&
+          Number.isFinite(mo) &&
+          Number.isFinite(dy) &&
+          Number.isFinite(hr) &&
+          Number.isFinite(mn)
+        ) {
+          const slotDate = new Date(yr, mo - 1, dy, hr, mn, 0, 0);
+          const now = new Date();
+          const baseNow = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+            now.getHours(),
+            now.getMinutes(),
+            0,
+            0
           );
-          if (profRows.length === 0 || !Boolean(profRows[0].offers_home_care)) {
-            return { homeCareUnavailable: true as const };
+          const cutoffMs = baseNow.getTime() + minAdvanceHours * 60 * 60 * 1000;
+          if (!isNaN(slotDate.getTime()) && slotDate.getTime() < cutoffMs) {
+            return { tooClose: true as const, minAdvanceHours };
           }
         }
 
@@ -2351,10 +2407,24 @@ export function registerApiRoutes(app: Express): void {
         return { conflict: false as const, appointment: mapAppointmentRow(rows[0]) };
       });
 
+      if ('professionalNotFound' in result && result.professionalNotFound) {
+        return res.status(404).json({
+          error: 'PROFESSIONAL_NOT_FOUND',
+          message: 'Profissional não encontrado.',
+        });
+      }
       if ('homeCareUnavailable' in result && result.homeCareUnavailable) {
         return res.status(400).json({
           error: 'HOME_CARE_NOT_AVAILABLE',
           message: 'Este profissional não oferece atendimento Home Care.',
+        });
+      }
+      if ('tooClose' in result && result.tooClose) {
+        const hrs = result.minAdvanceHours;
+        const label = hrs === 1 ? '1 hora' : `${hrs} horas`;
+        return res.status(400).json({
+          error: 'MIN_ADVANCE_NOT_MET',
+          message: `Este horário não respeita a antecedência mínima de ${label} exigida pelo profissional. Por favor, escolha outro horário.`,
         });
       }
       if (result.conflict) {

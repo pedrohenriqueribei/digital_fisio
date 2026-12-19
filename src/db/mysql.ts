@@ -288,6 +288,7 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'users', 'custom_online_tools_json', 'ALTER TABLE users ADD COLUMN custom_online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'users', 'in_person_location_json', 'ALTER TABLE users ADD COLUMN in_person_location_json JSON NULL');
   await ensureColumn(connection, database, 'users', 'offers_home_care', 'ALTER TABLE users ADD COLUMN offers_home_care TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'users', 'min_advance_hours', 'ALTER TABLE users ADD COLUMN min_advance_hours INT NOT NULL DEFAULT 24');
   await ensureColumn(connection, database, 'users', 'verified_at', 'ALTER TABLE users ADD COLUMN verified_at VARCHAR(40) NULL');
   await ensureColumn(connection, database, 'users', 'verified_by', 'ALTER TABLE users ADD COLUMN verified_by VARCHAR(128) NULL');
   await ensureColumn(connection, database, 'users', 'verification_rejection_reason', 'ALTER TABLE users ADD COLUMN verification_rejection_reason VARCHAR(500) NULL');
@@ -312,6 +313,7 @@ async function applyIncrementalMysqlMigrations(connection: Connection, database:
   await ensureColumn(connection, database, 'public_professionals', 'custom_online_tools_json', 'ALTER TABLE public_professionals ADD COLUMN custom_online_tools_json JSON NULL');
   await ensureColumn(connection, database, 'public_professionals', 'in_person_location_json', 'ALTER TABLE public_professionals ADD COLUMN in_person_location_json JSON NULL');
   await ensureColumn(connection, database, 'public_professionals', 'offers_home_care', 'ALTER TABLE public_professionals ADD COLUMN offers_home_care TINYINT(1) NOT NULL DEFAULT 0');
+  await ensureColumn(connection, database, 'public_professionals', 'min_advance_hours', 'ALTER TABLE public_professionals ADD COLUMN min_advance_hours INT NOT NULL DEFAULT 24');
   await ensureColumn(connection, database, 'public_professionals', 'verified_at', 'ALTER TABLE public_professionals ADD COLUMN verified_at VARCHAR(40) NULL');
   await ensureColumn(connection, database, 'public_professionals', 'joined_at', 'ALTER TABLE public_professionals ADD COLUMN joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP');
   await safeAlterQuery(connection, 'public_professionals.avatar', 'ALTER TABLE public_professionals MODIFY COLUMN avatar LONGTEXT NULL');

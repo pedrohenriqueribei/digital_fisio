@@ -715,12 +715,23 @@ export interface User {
   customOnlineTools?: string[];
   inPersonLocation?: InPersonLocation;
   offersHomeCare?: boolean;
+  minAdvanceHours?: number;
   accountStatus?: 'active' | 'suspended';
   subscriptionPlanId?: string;
   subscriptionStatus?: 'trial' | 'active' | 'past_due' | 'cancelled';
   subscriptionBillingCycle?: 'monthly' | 'annual';
   subscriptionStartedAt?: string;
   joinedAt: string;
+}
+
+export const DEFAULT_MIN_ADVANCE_HOURS = 24;
+export const MIN_ADVANCE_PRESET_HOURS = [2, 24, 48] as const;
+
+export function resolveMinAdvanceHours(value?: number | null): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return DEFAULT_MIN_ADVANCE_HOURS;
+  }
+  return Math.min(720, Math.floor(value));
 }
 
 export interface PublicProfessional {
@@ -753,6 +764,7 @@ export interface PublicProfessional {
   customOnlineTools?: string[];
   inPersonLocation?: InPersonLocation;
   offersHomeCare?: boolean;
+  minAdvanceHours?: number;
   verifiedAt?: string;
   joinedAt: string;
 }

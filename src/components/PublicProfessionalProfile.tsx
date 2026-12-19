@@ -10,6 +10,7 @@ import {
   Appointment,
   AvailabilitySlot,
   isProfessionalAcceptingPatients,
+  resolveMinAdvanceHours,
 } from '../types';
 import { ClinicUnit } from '../types/clinicUnit';
 import { storage } from '../services/storage';
@@ -21,7 +22,12 @@ import {
 } from '../services/clinicMapService';
 import { buildNinePhotoGallery } from '../data/professionalGalleryPresets';
 import { maskCEP } from '../utils/maskUtils';
-import { formatDateBR, addLocalDaysYYYYMMDD } from '../utils/dateUtils';
+import {
+  formatDateBR,
+  addLocalDaysYYYYMMDD,
+  isSlotAllowedByMinAdvance,
+  formatMinAdvanceLabel,
+} from '../utils/dateUtils';
 import { ClinicMapView } from './clinicUnit/ClinicMapView';
 import { BookingModal } from './BookingModal';
 import {
@@ -132,14 +138,22 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
   const [portraitLightboxOpen, setPortraitLightboxOpen] = useState(false);
 
   // Schedule & Booking states
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const minAdvanceHours = resolveMinAdvanceHours(professional?.minAdvanceHours);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const upcomingDays = useMemo(() => {
-    return Array.from({ length: 14 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() + i + 1);
+    const today = new Date();
+    return Array.from({ length: 15 }, (_, i) => {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
       return {
-        dateStr: addLocalDaysYYYYMMDD(i + 1),
+        dateStr: addLocalDaysYYYYMMDD(i, today),
         dayOfWeek: d.getDay(),
-        dayName: d.toLocaleDateString('pt-BR', { weekday: 'short' }),
+        dayName: i === 0 ? 'Hoje' : d.toLocaleDateString('pt-BR', { weekday: 'short' }),
         dateFormatted: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
       };
     });
@@ -312,14 +326,24 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, galleryPhotos.length]);
 
-  // Helper to compute open slots for any given day
-  const getOpenSlotsForDay = (dateStr: string, dayOfWeek: number) => {
-    const activeSlots = slots.filter(s => {
+  // Helper to compute active slots for any given day (filtered by minimum advance notice)
+  const getDayRawActiveSlotsCount = (dateStr: string, dayOfWeek: number) =>
+    slots.filter(s => {
       if (!s.isActive) return false;
       if (s.dayOfWeek !== dayOfWeek) return false;
       if (s.startDate && dateStr < s.startDate) return false;
       if (s.endDate && dateStr > s.endDate) return false;
       return true;
+    }).length;
+
+  const getOpenSlotsForDay = (dateStr: string, dayOfWeek: number) => {
+    const nowDate = new Date(nowMs);
+    const activeSlots = slots.filter(s => {
+      if (!s.isActive) return false;
+      if (s.dayOfWeek !== dayOfWeek) return false;
+      if (s.startDate && dateStr < s.startDate) return false;
+      if (s.endDate && dateStr > s.endDate) return false;
+      return isSlotAllowedByMinAdvance(dateStr, s.startTime, minAdvanceHours, nowDate);
     });
 
     const bookedTimes = new Set(
@@ -345,11 +369,21 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
     if (firstWithOpen) {
       setSelectedDate(firstWithOpen.dateStr);
     }
-  }, [slots.length, appointments.length, upcomingDays, preselectedSlot?.date]);
+  }, [slots.length, appointments.length, upcomingDays, preselectedSlot?.date, minAdvanceHours]);
+
+  // Clear selectedTime if it expired due to minimum advance notice while page remained open
+  useEffect(() => {
+    if (!selectedTime) return;
+    if (!isSlotAllowedByMinAdvance(selectedDate, selectedTime, minAdvanceHours, new Date(nowMs))) {
+      setSelectedTime('');
+    }
+  }, [nowMs, selectedDate, selectedTime, minAdvanceHours]);
 
   const selectedDayObj =
     upcomingDays.find(d => d.dateStr === selectedDate) || upcomingDays[0];
   const daySlots = getOpenSlotsForDay(selectedDayObj.dateStr, selectedDayObj.dayOfWeek);
+  const hasFilteredByAdvance =
+    getDayRawActiveSlotsCount(selectedDayObj.dateStr, selectedDayObj.dayOfWeek) > daySlots.length;
   const selectedSlotObj = daySlots.find(s => s.startTime === selectedTime && !s.isBooked);
   const hasSocialSlots = slots.some(s => s.isActive && s.isSocial);
 
@@ -966,7 +1000,11 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
 
               {daySlots.length === 0 ? (
                 <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center bg-slate-50 dark:bg-slate-800/50 rounded-xl">
-                  Sem horários publicados para esta data. Selecione outro dia acima.
+                  {hasFilteredByAdvance
+                    ? `Sem horários disponíveis dentro da antecedência mínima de ${formatMinAdvanceLabel(
+                        minAdvanceHours
+                      )}. Selecione outro dia acima.`
+                    : 'Sem horários publicados para esta data. Selecione outro dia acima.'}
                 </p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
@@ -1602,7 +1640,11 @@ export const PublicProfessionalProfile: React.FC<PublicProfessionalProfileProps>
 
               {daySlots.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Nenhum horário disponível nesta data. Escolha outro dia acima ou clique em Agendar.
+                  {hasFilteredByAdvance
+                    ? `Nenhum horário disponível nesta data com antecedência mínima de ${formatMinAdvanceLabel(
+                        minAdvanceHours
+                      )}. Escolha outro dia acima.`
+                    : 'Nenhum horário disponível nesta data. Escolha outro dia acima ou clique em Agendar.'}
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-0.5">

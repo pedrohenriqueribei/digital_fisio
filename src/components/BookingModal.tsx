@@ -9,8 +9,13 @@ import {
   resolveProfessionalType,
   resolveCareCategory,
   isProfessionalAcceptingPatients,
+  resolveMinAdvanceHours,
 } from '../types';
-import { addLocalDaysYYYYMMDD } from '../utils/dateUtils';
+import {
+  addLocalDaysYYYYMMDD,
+  isSlotAllowedByMinAdvance,
+  formatMinAdvanceLabel,
+} from '../utils/dateUtils';
 import { maskCEP, fetchAddressByCEP } from '../utils/maskUtils';
 import {
   X,
@@ -55,17 +60,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const currentProfConfig = PROFESSIONAL_TYPES_CONFIG[pType];
   const careCategory = psychologist.careCategory || resolveCareCategory(pType);
   const sessionDuration = psychologist.sessionDuration ?? currentProfConfig.defaultDuration;
+  const minAdvanceHours = resolveMinAdvanceHours(psychologist.minAdvanceHours);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  const availableDays = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() + i + 1);
-    return {
-      dateStr: addLocalDaysYYYYMMDD(i + 1),
-      dayOfWeek: d.getDay(),
-      dayName: d.toLocaleDateString('pt-BR', { weekday: 'short' }),
-      dateFormatted: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-    };
-  });
+  const availableDays = React.useMemo(() => {
+    const today = new Date();
+    return Array.from({ length: 15 }, (_, i) => {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      return {
+        dateStr: addLocalDaysYYYYMMDD(i, today),
+        dayOfWeek: d.getDay(),
+        dayName: i === 0 ? 'Hoje' : d.toLocaleDateString('pt-BR', { weekday: 'short' }),
+        dateFormatted: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+      };
+    });
+  }, []);
 
   const [selectedDate, setSelectedDate] = useState<string>(
     initialDate && availableDays.some(d => d.dateStr === initialDate)
@@ -90,23 +99,54 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   React.useEffect(() => {
     if (!isOpen) return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const now = new Date();
+    const allProfSlots = storage.getAvailabilitySlots(psychologist.id);
+    const allProfApts = storage.getAppointments(psychologist.id, 'psychologist');
+
+    const getDayAvailableCount = (dateStr: string, dayOfWeek: number) => {
+      const booked = new Set(
+        allProfApts.filter(a => a.date === dateStr && a.status !== 'cancelled').map(a => a.time)
+      );
+      return allProfSlots.filter(s => {
+        if (!s.isActive || s.dayOfWeek !== dayOfWeek) return false;
+        if (s.startDate && dateStr < s.startDate) return false;
+        if (s.endDate && dateStr > s.endDate) return false;
+        if (booked.has(s.startTime)) return false;
+        return isSlotAllowedByMinAdvance(dateStr, s.startTime, minAdvanceHours, now);
+      }).length;
+    };
+
     if (initialDate && availableDays.some(d => d.dateStr === initialDate)) {
       setSelectedDate(initialDate);
-    }
-    if (initialTime) {
-      setSelectedTime(initialTime);
+      if (initialTime && isSlotAllowedByMinAdvance(initialDate, initialTime, minAdvanceHours, now)) {
+        setSelectedTime(initialTime);
+      } else {
+        setSelectedTime('');
+      }
+    } else {
+      const firstOpenDay = availableDays.find(d => getDayAvailableCount(d.dateStr, d.dayOfWeek) > 0);
+      setSelectedDate(firstOpenDay ? firstOpenDay.dateStr : availableDays[0].dateStr);
+      setSelectedTime('');
     }
     setIsHomeCare(false);
     setCepFeedback('');
     setErrorMsg('');
-  }, [isOpen, initialDate, initialTime, psychologist.id]);
+  }, [isOpen, initialDate, initialTime, psychologist.id, minAdvanceHours, availableDays]);
 
   if (!isOpen) return null;
 
   const currentSelectedDayObj = availableDays.find(d => d.dateStr === selectedDate);
   const selectedDayOfWeek = currentSelectedDayObj ? currentSelectedDayObj.dayOfWeek : 1;
+  const nowDate = new Date(nowMs);
 
-  const slots: AvailabilitySlot[] = storage
+  const dayActiveSlots: AvailabilitySlot[] = storage
     .getAvailabilitySlots(psychologist.id)
     .filter(s => {
       if (!s.isActive) return false;
@@ -114,7 +154,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       if (s.startDate && selectedDate < s.startDate) return false;
       if (s.endDate && selectedDate > s.endDate) return false;
       return true;
-    });
+    })
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  const slots: AvailabilitySlot[] = dayActiveSlots.filter(s =>
+    isSlotAllowedByMinAdvance(selectedDate, s.startTime, minAdvanceHours, nowDate)
+  );
+  const hasFilteredByAdvance = dayActiveSlots.length > slots.length;
 
   const existingApts = storage
     .getAppointments(psychologist.id, 'psychologist')
@@ -172,6 +218,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
     if (!selectedTime) {
       setErrorMsg('Por favor, selecione um horário para o atendimento.');
+      return;
+    }
+
+    const confirmationNow = new Date();
+    setNowMs(confirmationNow.getTime());
+    if (!isSlotAllowedByMinAdvance(selectedDate, selectedTime, minAdvanceHours, confirmationNow)) {
+      setSelectedTime('');
+      setErrorMsg(
+        `Este horário expirou ou não respeita a antecedência mínima de ${formatMinAdvanceLabel(
+          minAdvanceHours
+        )} exigida pelo profissional. Por favor, escolha outro horário disponível.`
+      );
       return;
     }
 
@@ -400,45 +458,56 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               {slots.length === 0 ? (
                 <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
-                  O profissional não atende neste dia da semana ou para este período. Por favor, escolha outra data acima.
+                  {hasFilteredByAdvance
+                    ? `Não há horários disponíveis nesta data que atendam à antecedência mínima de ${formatMinAdvanceLabel(
+                        minAdvanceHours
+                      )}. Escolha uma data futura acima.`
+                    : 'O profissional não atende neste dia da semana ou para este período. Por favor, escolha outra data acima.'}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                  {slots.map(slot => {
-                    const isBooked = bookedTimes.has(slot.startTime);
-                    const isSelected = selectedTime === slot.startTime;
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {slots.map(slot => {
+                      const isBooked = bookedTimes.has(slot.startTime);
+                      const isSelected = selectedTime === slot.startTime;
 
-                    return (
-                      <button
-                        key={slot.id}
-                        type="button"
-                        disabled={isBooked}
-                        onClick={() => setSelectedTime(slot.startTime)}
-                        className={`py-2 px-2.5 text-xs rounded-xl border font-semibold tabular-nums transition-all flex flex-col items-center justify-center gap-0.5 ${
-                          isBooked
-                            ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 cursor-not-allowed line-through'
-                            : isSelected
-                            ? slot.isSocial
-                              ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-300'
-                              : 'border-teal-700 bg-teal-700 text-white shadow-xs ring-2 ring-teal-300'
-                            : slot.isSocial
-                            ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 hover:border-emerald-500'
-                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500 hover:bg-teal-50/50 dark:hover:bg-slate-700'
-                        }`}
-                      >
-                        <span className="font-bold">{slot.startTime}</span>
-                        {slot.isSocial && (
-                          <span
-                            className={`text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 rounded ${
-                              isSelected ? 'bg-white/20 text-white' : 'bg-emerald-200/80 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200'
-                            }`}
-                          >
-                            Social{slot.socialRate !== undefined ? ` · R$ ${slot.socialRate}` : ''}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          disabled={isBooked}
+                          onClick={() => setSelectedTime(slot.startTime)}
+                          className={`py-2 px-2.5 text-xs rounded-xl border font-semibold tabular-nums transition-all flex flex-col items-center justify-center gap-0.5 ${
+                            isBooked
+                              ? 'border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 cursor-not-allowed line-through'
+                              : isSelected
+                              ? slot.isSocial
+                                ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-300'
+                                : 'border-teal-700 bg-teal-700 text-white shadow-xs ring-2 ring-teal-300'
+                              : slot.isSocial
+                              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 hover:border-emerald-500'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500 hover:bg-teal-50/50 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          <span className="font-bold">{slot.startTime}</span>
+                          {slot.isSocial && (
+                            <span
+                              className={`text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 rounded ${
+                                isSelected ? 'bg-white/20 text-white' : 'bg-emerald-200/80 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200'
+                              }`}
+                            >
+                              Social{slot.socialRate !== undefined ? ` · R$ ${slot.socialRate}` : ''}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {hasFilteredByAdvance && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Horários com menos de {formatMinAdvanceLabel(minAdvanceHours)} de antecedência ficam ocultos.
+                    </p>
+                  )}
                 </div>
               )}
             </div>

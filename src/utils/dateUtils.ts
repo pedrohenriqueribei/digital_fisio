@@ -179,3 +179,79 @@ export function countSlotVagas(slot: {
   }
   return 1;
 }
+
+/**
+ * Converte uma data ('YYYY-MM-DD') e hora ('HH:mm') para um Date no horário local.
+ */
+export function parseSlotLocalDateTime(dateStr: string, timeStr: string): Date | null {
+  const dateMatch = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const timeMatch = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!dateMatch || !timeMatch) return null;
+
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const hour = Number(timeMatch[1]);
+  const minute = Number(timeMatch[2]);
+
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+
+  const dt = new Date(year, month - 1, day, hour, minute, 0, 0);
+  if (
+    isNaN(dt.getTime()) ||
+    dt.getFullYear() !== year ||
+    dt.getMonth() !== month - 1 ||
+    dt.getDate() !== day
+  ) {
+    return null;
+  }
+  return dt;
+}
+
+/**
+ * Calcula o limite mínimo de data/hora permitido para agendamento a partir do momento atual
+ * (com segundos/milissegundos zerados para consistência visual com horários em HH:mm).
+ */
+export function getMinAdvanceCutoff(minAdvanceHours: number, now: Date = new Date()): Date {
+  const safeHours =
+    typeof minAdvanceHours === 'number' && Number.isFinite(minAdvanceHours) && minAdvanceHours >= 0
+      ? Math.floor(minAdvanceHours)
+      : 24;
+  const baseNow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours(),
+    now.getMinutes(),
+    0,
+    0
+  );
+  return new Date(baseNow.getTime() + safeHours * 60 * 60 * 1000);
+}
+
+/**
+ * Verifica se um horário (dateStr + timeStr) atende à regra de antecedência mínima do profissional.
+ * Permite horários a partir do horário atual + antecedência mínima (ex: às 14:00 com 24h,
+ * libera horários a partir de 14:00 do dia seguinte; dias futuros fora da janela seguem liberados).
+ */
+export function isSlotAllowedByMinAdvance(
+  dateStr: string,
+  timeStr: string,
+  minAdvanceHours: number,
+  now: Date = new Date()
+): boolean {
+  const slotDt = parseSlotLocalDateTime(dateStr, timeStr);
+  if (!slotDt) return false;
+  const cutoff = getMinAdvanceCutoff(minAdvanceHours, now);
+  return slotDt.getTime() >= cutoff.getTime();
+}
+
+/**
+ * Formata a mensagem de erro/orientação para antecedência mínima.
+ */
+export function formatMinAdvanceLabel(minAdvanceHours: number): string {
+  const hours = Math.max(0, Math.floor(minAdvanceHours));
+  if (hours === 1) return '1 hora';
+  return `${hours} horas`;
+}
+

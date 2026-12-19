@@ -19,7 +19,9 @@ import {
   InPersonLocation,
   ONLINE_CARE_TOOL_OPTIONS,
   isProfessionalRole,
-  isProfessionalAcceptingPatients
+  isProfessionalAcceptingPatients,
+  MIN_ADVANCE_PRESET_HOURS,
+  resolveMinAdvanceHours
 } from '../types';
 import {
   PROFESSIONAL_AFFINITY_TAGS,
@@ -67,7 +69,8 @@ import {
   Loader2,
   Search,
   Activity,
-  Home
+  Home,
+  Clock
 } from 'lucide-react';
 import { ClinicUnitModule } from './clinicUnit/ClinicUnitModule';
 import { CameraCaptureModal } from './CameraCaptureModal';
@@ -408,6 +411,13 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     coordinates: user.inPersonLocation?.coordinates,
   }));
   const [offersHomeCare, setOffersHomeCare] = useState<boolean>(user.offersHomeCare ?? false);
+  const initialMinAdvance = resolveMinAdvanceHours(user.minAdvanceHours);
+  const isInitialPreset = (MIN_ADVANCE_PRESET_HOURS as readonly number[]).includes(initialMinAdvance);
+  const [minAdvanceHours, setMinAdvanceHours] = useState<number>(initialMinAdvance);
+  const [isCustomMinAdvance, setIsCustomMinAdvance] = useState<boolean>(!isInitialPreset);
+  const [customMinAdvanceInput, setCustomMinAdvanceInput] = useState<string>(
+    !isInitialPreset ? String(initialMinAdvance) : ''
+  );
   const [isFetchingCep, setIsFetchingCep] = useState(false);
   const [cepFeedback, setCepFeedback] = useState<string | null>(null);
 
@@ -746,6 +756,27 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         arrivalInstructions: inPersonLocation.arrivalInstructions?.trim() || undefined,
       };
       updatedData.offersHomeCare = offersHomeCare;
+
+      let resolvedAdvance = resolveMinAdvanceHours(minAdvanceHours);
+      if (isCustomMinAdvance) {
+        const trimmedCustom = customMinAdvanceInput.trim();
+        const parsedCustom = Number(trimmedCustom);
+        if (
+          trimmedCustom === '' ||
+          !Number.isFinite(parsedCustom) ||
+          parsedCustom < 0 ||
+          parsedCustom > 720
+        ) {
+          setSaveLoading(false);
+          setSaveError(
+            'Informe um tempo personalizado válido em horas (entre 0 e 720) para a antecedência mínima de agendamento.'
+          );
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        resolvedAdvance = Math.floor(parsedCustom);
+      }
+      updatedData.minAdvanceHours = resolvedAdvance;
 
       const currentAccepting = isProfessionalAcceptingPatients(user);
       updatedData.isAcceptingNewPatients = currentAccepting;
@@ -1563,6 +1594,92 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   >
                     {offersHomeCare ? 'Ativo' : 'Inativo'}
                   </button>
+                </div>
+
+                {/* Antecedência mínima para agendamento */}
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <Clock className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <label className="block text-xs font-bold text-slate-900 dark:text-white">
+                        Antecedência mínima para agendamento
+                      </label>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Impede que pacientes agendem horários muito próximos ao momento atual.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {MIN_ADVANCE_PRESET_HOURS.map(hours => {
+                      const active = !isCustomMinAdvance && minAdvanceHours === hours;
+                      return (
+                        <button
+                          key={hours}
+                          type="button"
+                          onClick={() => {
+                            setIsCustomMinAdvance(false);
+                            setMinAdvanceHours(hours);
+                          }}
+                          className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all text-center cursor-pointer ${
+                            active
+                              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 ring-2 ring-teal-500/40'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {hours} horas
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomMinAdvance(true);
+                        if (!customMinAdvanceInput.trim()) {
+                          setCustomMinAdvanceInput(String(minAdvanceHours));
+                        }
+                      }}
+                      className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all text-center cursor-pointer ${
+                        isCustomMinAdvance
+                          ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 ring-2 ring-teal-500/40'
+                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      Personalizado
+                    </button>
+                  </div>
+
+                  {isCustomMinAdvance && (
+                    <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={0}
+                          max={720}
+                          step={1}
+                          required
+                          value={customMinAdvanceInput}
+                          onChange={e => {
+                            const raw = e.target.value;
+                            setCustomMinAdvanceInput(raw);
+                            const num = Number(raw);
+                            if (raw.trim() !== '' && Number.isFinite(num) && num >= 0 && num <= 720) {
+                              setMinAdvanceHours(Math.floor(num));
+                            }
+                          }}
+                          placeholder="Ex: 12"
+                          className="w-28 px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-semibold focus:outline-hidden focus:ring-2 focus:ring-teal-600"
+                        />
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                          hora(s) de antecedência
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Informe um valor entre 0 e 720 horas.
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Biografia */}
